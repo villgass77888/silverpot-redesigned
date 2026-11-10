@@ -11,6 +11,8 @@ import { useCatalog } from '../catalog-context';
 import { useUI } from '../ui-store';
 import { useQuote } from '../quote/store';
 import { IconSearch, IconWhatsApp } from '../icons';
+import { PopArt } from '../pop/Art';
+import { Ticket } from '../pop/Shapes';
 import { ProductThumbFallback } from '../catalogue/PhotoComingSoon';
 import { waHref } from '@/lib/whatsapp';
 import { track } from '@/lib/analytics';
@@ -64,10 +66,10 @@ export function CommandSearch({ open }: { open: boolean }) {
   return (
     <Dialog.Root open={open} onOpenChange={finish}>
       <Dialog.Portal>
-        <Dialog.Overlay className="search-overlay fixed inset-0 z-[85] bg-blue/40" />
+        <Dialog.Overlay className="search-overlay fixed inset-0 z-[85] bg-night/80" />
         <Dialog.Content
           {...returnFocus}
-          className="search-panel on-light fixed inset-x-3 top-3 z-[86] mx-auto max-w-[640px] overflow-hidden rounded-[18px] border-2 border-blue bg-white text-blue shadow-hard-lg md:top-[12vh]"
+          className="search-panel pop-search on-light fixed inset-x-3 top-3 z-[86] mx-auto max-w-[680px] md:top-[12vh]"
           aria-describedby={undefined}
         >
           <Dialog.Title className="sr-only">{t('label')}</Dialog.Title>
@@ -84,41 +86,46 @@ export function CommandSearch({ open }: { open: boolean }) {
               }
             }}
           >
-            <div className="flex items-center gap-3 border-b-2 border-blue px-4">
-              <IconSearch size={24} className="shrink-0" />
+            <div className="flex items-center gap-3 rounded-t-[27px] border-b-[3px] border-ink bg-yellow px-5">
+              <IconSearch size={28} className="shrink-0" />
               <Command.Input
                 value={q}
                 onValueChange={setQ}
                 placeholder={t('placeholder')}
-                className="h-16 w-full bg-transparent text-lg font-semibold outline-none placeholder:text-blue/45"
+                className="h-18 w-full min-w-0 bg-transparent text-xl font-extrabold tracking-[-0.03em] outline-none placeholder:text-ink/60 md:h-20 md:text-[1.625rem] rtl:tracking-normal"
               />
-              <kbd className="hidden shrink-0 rounded-[5px] border border-blue/30 bg-foil px-1.5 py-0.5 text-[0.6875rem] font-bold sm:inline">
+              <kbd className="hidden shrink-0 rounded-[8px] border-[2.5px] border-ink bg-white px-2 py-0.5 text-xs font-extrabold sm:inline">
                 Esc
               </kbd>
             </div>
-            <Command.List className="max-h-[min(60vh,520px)] overflow-y-auto overscroll-contain p-2">
+            <Command.List className="max-h-[min(58vh,540px)] overflow-y-auto overscroll-contain p-3">
               {!ready && (
                 <Command.Loading>
                   <div className="space-y-2 p-2" aria-hidden>
                     {[0, 1, 2].map((i) => (
-                      <div key={i} className="shimmer h-14 rounded-[12px]" />
+                      <div key={i} className="shimmer h-16 rounded-[18px]" />
                     ))}
                   </div>
                 </Command.Loading>
               )}
               {ready && (
-                <Command.Empty className="px-4 py-8 text-center">
-                  <p className="type-body">{t('empty', { q })}</p>
+                <Command.Empty className="flex flex-col items-center px-4 py-8 text-center">
+                  <PopArt name="aloom/think" ratio={0.7} sizes="120px" className="!w-28" />
+                  <p className="mt-4 max-w-[34ch] text-lg leading-snug font-bold">{t('empty', { q })}</p>
                   <a
                     href={waHref(q)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-4 inline-flex min-h-11 press items-center gap-2 rounded-btn border-2 border-blue bg-white px-4 font-bold"
+                    className="pop-shape-link mt-5 inline-block"
                     data-track="whatsapp_click"
                     data-track-location="search"
                   >
-                    <IconWhatsApp size={20} />
-                    WhatsApp
+                    <Ticket size="sm" fill="blue" ink="yellow" tilt={-2}>
+                      <span className="inline-flex items-center gap-2">
+                        <IconWhatsApp size={20} />
+                        WhatsApp
+                      </span>
+                    </Ticket>
                   </a>
                 </Command.Empty>
               )}
@@ -129,15 +136,15 @@ export function CommandSearch({ open }: { open: boolean }) {
                       key={p.id}
                       value={p.id}
                       onSelect={() => go(p)}
-                      className="flex cursor-pointer items-center gap-3 rounded-[12px] px-2 py-2 data-[selected=true]:bg-yellow"
+                      className="flex cursor-pointer items-center gap-4 px-2 py-2"
                     >
-                      <span className="rim relative size-12 shrink-0 overflow-hidden bg-foil">
+                      <span className="pop-thumb size-14 shrink-0">
                         {p.image ? (
                           <Image
                             src={p.image.src}
                             alt=""
                             fill
-                            sizes="48px"
+                            sizes="56px"
                             className="object-contain product-cutout"
                             quality={78}
                           />
@@ -147,13 +154,13 @@ export function CommandSearch({ open }: { open: boolean }) {
                       </span>
                       <span className="min-w-0 flex-1">
                         {p.code && (
-                          <span className="block font-display text-[1.375rem] leading-none font-extrabold tabular">
+                          <span className="block font-retro text-xl leading-none">
                             <bdi dir="ltr">{p.code}</bdi>
                           </span>
                         )}
-                        <span className="block truncate text-sm font-semibold">{p.name}</span>
+                        <span className="mt-1 block truncate text-[0.9375rem] leading-tight font-semibold">{p.name}</span>
                       </span>
-                      <span className="hidden shrink-0 rounded-full border-2 border-blue/25 px-2 py-0.5 text-xs font-bold sm:inline">
+                      <span className="hidden shrink-0 rounded-full border-[2.5px] border-ink bg-white px-2.5 py-1 text-xs font-extrabold sm:inline">
                         {p.familyLabel}
                       </span>
                     </Command.Item>
@@ -161,7 +168,7 @@ export function CommandSearch({ open }: { open: boolean }) {
                 </Command.Group>
               )}
             </Command.List>
-            <p className="border-t-2 border-blue/10 bg-foil px-4 py-2.5 text-xs font-semibold text-blue/80">
+            <p className="rounded-b-[27px] border-t-[3px] border-ink bg-cream px-5 py-3 text-[0.8125rem] leading-tight font-semibold">
               {t('hint')}
             </p>
           </Command>

@@ -10,7 +10,7 @@ const MobileMenuPanel = dynamic(() => import('./MobileMenuPanel').then((m) => m.
   ssr: false,
 });
 
-/** Mobile "Menu" button (Yellow fill, Blue outline, shadow-sm) + lazily loaded panel (§6.2). */
+/** Mobile "Menu" ticket + lazily loaded poster panel (§6.2). */
 export function MobileMenu({
   columns,
   navLinks,
@@ -29,7 +29,7 @@ export function MobileMenu({
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="inline-flex min-h-11 press items-center rounded-btn border-2 border-blue bg-yellow px-3 font-bold min-[400px]:px-3.5 lg:hidden"
+        className="tix tix-press -rotate-3 px-3 font-extrabold min-[400px]:px-4 lg:hidden"
       >
         {t('menu')}
       </button>

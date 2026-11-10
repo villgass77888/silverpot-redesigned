@@ -1,8 +1,9 @@
+import type { ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
-import { Logo, LOGO_PEEK, LOGO_PLAQUE_TOP } from '../brand/Logo';
-import { FooterPeek } from '../brand/MascotHandoff';
+import { Marker, YearTab } from '../pop/Shapes';
 import { FooterColumn } from './FooterColumn';
+import { HeaderLogo } from './HeaderLogo';
 import { LanguageToggle } from './LanguageToggle';
 import { Pending, Placeholder, richTags } from '../primitives/Pending';
 import {
@@ -38,11 +39,24 @@ export async function Footer() {
   const year = new Date().getFullYear();
   const socials = (Object.keys(site.socials) as (keyof typeof site.socials)[]).filter((k) => site.socials[k]);
   const showFollow = socials.length > 0 || SHOW_UNCONFIRMED;
-  const link = 'inline-flex min-h-11 items-center underline-offset-4 hover:underline';
+  const link = 'foot-link';
+  const hero = await getTranslations('home.hero');
 
   return (
-    <footer className="on-light bg-white text-blue cv-auto">
-      <div className="shell grid gap-x-8 border-t-2 border-blue pt-10 pb-6 md:grid-cols-2 md:gap-y-8 md:pt-16 lg:grid-cols-4">
+    <footer className="pop-foot on-blue bg-night text-white cv-auto">
+      {/* Label-style header: mark, sign-off, year tab, all on one ruled line */}
+      <div className="shell foot-top">
+        <HeaderLogo className="foot-logo h-auto" edge={18} />
+        <p className="foot-sign">{t.rich('signoff', { m: (c: ReactNode) => <Marker className="text-yellow">{c}</Marker> })}</p>
+        <div className="foot-tab">
+          <YearTab top={hero('since')} year="1997" color="yellow" />
+          <p>{t.rich('signoffA', { b: (c: ReactNode) => <strong className="font-extrabold">{c}</strong> })}</p>
+        </div>
+      </div>
+
+      <div
+        className={`relative z-[2] shell grid gap-x-10 pt-6 pb-8 md:grid-cols-2 md:gap-y-10 md:pt-12 md:pb-14 ${showFollow ? 'lg:grid-cols-4' : 'lg:grid-cols-[1fr_1fr_1.6fr]'}`}
+      >
         <FooterColumn title={t('products')}>
           <ul>
             <li>
@@ -172,7 +186,7 @@ export async function Footer() {
                         href={url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="grid size-12 press place-items-center rounded-full border-2 border-blue bg-white"
+                        className="grid size-12 place-items-center rounded-full border-[3px] border-ink bg-yellow text-ink transition-[scale] hover:scale-110"
                         aria-label={SOCIAL_NAMES[k]}
                       >
                         <Icon size={22} />
@@ -190,26 +204,7 @@ export async function Footer() {
         )}
       </div>
 
-      {/* The logo badge, Aloom peeking over the plaque's top edge beside the stars.
-          The badge is wider on phones (and he's drawn larger, --peek) so he reads. */}
-      <div
-        className="relative shell overflow-x-clip pt-10 pb-8 [--peek:0.2] md:pt-12 md:[--peek:0.16]"
-        aria-hidden
-      >
-        <div className="relative mx-auto w-[86%] max-w-[560px] md:w-[56%]">
-          <Logo symbol decorative className="h-auto w-full" />
-          <FooterPeek
-            style={{
-              left: `calc(${LOGO_PEEK.x * 100}% - 50% * var(--peek))`,
-              width: `calc(100% * var(--peek))`,
-              bottom: `${(1 - LOGO_PLAQUE_TOP) * 100}%`,
-              marginBottom: '-0.4%',
-            }}
-          />
-        </div>
-      </div>
-
-      <div className="on-blue bg-blue text-white">
+      <div className="relative z-[2] border-t-[3px] border-ink bg-blue text-white">
         <div className="shell flex flex-col gap-3 py-5 type-small md:flex-row md:items-center md:justify-between">
           <p>
             {t('copyright', { year })} {t.rich('tradingName', richTags())}

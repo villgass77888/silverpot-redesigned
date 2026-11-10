@@ -4,7 +4,6 @@ import { useRef, useState } from 'react';
 import Image from 'next/image';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
-import { RegistrationMarks } from '../primitives/Motifs';
 import { PhotoComingSoon } from './PhotoComingSoon';
 import { IconExpand } from '../icons';
 import { cn } from '@/lib/cn';
@@ -15,14 +14,12 @@ const ZoomDialog = dynamic(() => import('./ZoomDialog').then((m) => m.ZoomDialog
 export type GalleryImage = { src: string; width: number; height: number; alt: string; blur?: string };
 
 /**
- * PDP gallery (§7.4): RimFrame on a Foil Grey blueprint grid, registration marks, a huge
- * 6% Blue watermark of the model code behind the photo. Click to zoom (dialog, pinch-zoom
- * on mobile). Thumbnails on desktop; scroll-snap carousel with dots on mobile.
+ * PDP gallery: the photo on a white label card (2.5px keyline, flat slab) on the page's colour field. Click to zoom (dialog, pinch-zoom on mobile). Thumbnails on desktop;
+ * scroll-snap carousel with dots on mobile.
  * "Show dimensions" only renders once dimensions are confirmed (none yet).
  */
 export function Gallery({
   images,
-  code,
   name,
   category,
 }: {
@@ -44,17 +41,7 @@ export function Gallery({
   };
 
   const frame = (img: GalleryImage | null, i: number, priority: boolean) => (
-    <div className="@container rim relative aspect-square w-full shrink-0 snap-center overflow-hidden bg-foil bg-blueprint">
-      <RegistrationMarks inset={14} size={18} />
-      {code && (
-        <span
-          aria-hidden
-          dir="ltr"
-          className="pointer-events-none absolute inset-x-0 bottom-0 flex translate-y-[14%] justify-center overflow-hidden font-display text-[30cqw] leading-none font-black tracking-tight text-blue/[0.08] select-none"
-        >
-          {code}
-        </span>
-      )}
+    <div className={cn('pd-stage', `pd-stage--${category}`)}>
       {img ? (
         <button
           type="button"
@@ -63,7 +50,7 @@ export function Gallery({
             setZoomLoaded(true);
             setZoom(true);
           }}
-          className="group absolute inset-0 cursor-zoom-in"
+          className="group absolute inset-0 cursor-zoom-in rounded-[22px]"
           aria-label={t('zoom')}
         >
           <Image
@@ -71,14 +58,14 @@ export function Gallery({
             alt={img.alt}
             fill
             priority={priority}
-            sizes="(min-width:1024px) 52vw, 100vw"
+            sizes="(min-width:1024px) 56vw, 100vw"
             quality={78}
             placeholder={img.blur ? 'blur' : 'empty'}
             blurDataURL={img.blur}
-            className="object-contain p-[7%] product-cutout"
+            className="pd-photo"
           />
-          <span className="absolute end-4 bottom-4 z-[4] grid size-11 place-items-center rounded-full border-2 border-blue bg-white opacity-0 shadow-hard-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-            <IconExpand size={20} />
+          <span className="pd-zoom">
+            <IconExpand size={22} />
           </span>
         </button>
       ) : (
@@ -116,13 +103,13 @@ export function Gallery({
               <span
                 key={img.src}
                 className={cn(
-                  'size-2.5 rounded-full border-2 border-blue',
-                  i === active ? 'bg-blue' : 'bg-white',
+                  'size-3.5 rounded-full border-[3px] border-ink',
+                  i === active ? 'bg-ink' : 'bg-white',
                 )}
               />
             ))}
           </div>
-          <div className="mt-4 hidden gap-3 md:flex">
+          <div className="mt-2 hidden justify-center gap-4 md:flex">
             {images.map((img, i) => (
               <button
                 key={img.src}
@@ -130,18 +117,15 @@ export function Gallery({
                 onClick={() => setActive(i)}
                 aria-label={t('photoOf', { n: i + 1, total: images.length })}
                 aria-pressed={i === active}
-                className={cn(
-                  'relative size-20 press overflow-hidden rounded-[10px] border-2 border-blue bg-foil',
-                  i === active && 'pressed-in bg-yellow',
-                )}
+                className={cn('pd-thumb', i === active && 'pd-thumb--on')}
               >
                 <Image
                   src={img.src}
                   alt=""
                   fill
-                  sizes="80px"
+                  sizes="96px"
                   quality={78}
-                  className="object-contain p-1.5 product-cutout"
+                  className="object-contain p-1.5"
                 />
               </button>
             ))}

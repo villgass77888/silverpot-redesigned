@@ -1,0 +1,779 @@
+/* Pop layer: home hero (a retro packaging label that plays one scroll story) and the conveyor strip.
+   Owned by the hero builder; see docs/POP_DESIGN.md (v2) and references/ (1).mp4 for the choreography.
+   Default = the final label (no JS, reduced motion, old browsers): eyebrow, H1, sub, tickets, the
+   sealed tray, the ruled strip.
+   `@media (scripting: enabled) and (prefers-reduced-motion: no-preference)` = the sticky story,
+   which HeroDirector scrubs. Inside the camera (.hs-safe), bottom to top: fields (z -1) · label ·
+   story words (z 2) · tray back (z 5) · foods (z 6, 7) · tray front (z 8) · lid (z 9) · stamp (z 10).
+   The label must not form a stacking context, so the tray parts inside it can rise above the words. */
+
+.hero-story {
+  --pad: clamp(20px, 4vw, 56px);
+  --gut: clamp(16px, 2.2vw, 32px);
+  --rule: 1px;
+  --deep: #b5121b;
+  --deeper: #8e0e14;
+  --label: color-mix(in srgb, currentcolor 72%, transparent);
+  position: relative;
+  margin-top: calc(-1 * var(--header-h));
+  isolation: isolate;
+}
+.hs-stage {
+  position: relative;
+  overflow: clip;
+}
+.hs-safe,
+.hs-label {
+  position: relative;
+}
+.hs-field,
+.hs-story,
+.hs-food,
+.hs-cue {
+  display: none;
+}
+
+/* ── The frame: shared by the label and the story words ── */
+.hs-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  max-width: 1360px;
+  margin-inline: auto;
+  padding: calc(var(--header-h) + clamp(24px, 4svh, 40px)) var(--pad) clamp(16px, 3.2svh, 32px);
+}
+.hs-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.hs-head > span {
+  color: var(--label);
+}
+.hs-head::after {
+  content: '';
+  flex: 1;
+  height: var(--rule);
+  background: currentcolor;
+}
+.hs-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  column-gap: var(--gut);
+  align-items: center;
+  padding-block: clamp(16px, 3svh, 32px);
+}
+
+/* ── Copy ── */
+.hs-copy {
+  grid-column: 1 / span 7;
+  grid-row: 1;
+  container-type: inline-size;
+}
+.hs-h1 {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  /* "Aluminium containers" is 9.3–9.9em wide (Bricolage widens at small optical sizes): the longest line fills the column */
+  font-size: clamp(1.75rem, min(9.8cqi, 9.4svh), 5.25rem);
+  line-height: 0.97;
+  letter-spacing: -0.035em;
+  color: var(--color-ink);
+}
+.hs-row {
+  display: block;
+}
+.hs-mask {
+  overflow: clip;
+  overflow-clip-margin: 0.08em;
+}
+.hs-mask > span {
+  display: block;
+}
+.hs-row.hs-mask {
+  padding-block: 0.06em;
+  margin-block: -0.06em;
+}
+.hs-hot {
+  color: var(--deep);
+}
+.hs-sub {
+  max-width: 40ch;
+  margin-top: clamp(16px, 3.2svh, 32px);
+  font-size: clamp(1rem, 1.15vw, 1.0625rem);
+  font-weight: 450;
+  line-height: 1.55;
+}
+.hs-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-top: clamp(24px, 4.8svh, 40px);
+}
+.hs-btn {
+  min-height: 48px;
+  padding-inline: 24px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+[lang='ar'] :is(.hs-head, .hs-cell, .hs-side, .hs-ticket-admit) {
+  letter-spacing: 0;
+  text-transform: none;
+}
+[lang='ar'] .hs-head {
+  font-size: 0.875rem;
+}
+[lang='ar'] .hs-h1 {
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0;
+  line-height: 1.12;
+  font-size: clamp(2.25rem, min(14.5cqi, 10.4svh), 5.75rem);
+}
+
+/* ── Vertical side text, like the edge of a label ── */
+.hs-side {
+  display: none;
+  position: absolute;
+  top: calc(50% - 12ch);
+  writing-mode: vertical-rl;
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--label);
+}
+.hs-side-a {
+  left: 24px;
+  rotate: 180deg;
+}
+.hs-side-b {
+  right: 24px;
+}
+@media (min-width: 1280px) {
+  .hs-side {
+    display: block;
+  }
+}
+
+/* ── The ruled info strip ── */
+.hs-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-block: var(--rule) solid currentcolor;
+}
+.hs-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 48px;
+  padding: 8px 16px;
+  color: var(--label);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.hs-cell + .hs-cell {
+  border-inline-start-color: currentcolor;
+}
+.hs-cell + .hs-cell {
+  border-inline-start: var(--rule) solid currentcolor;
+}
+.hs-cell:first-child {
+  padding-inline-start: 0;
+}
+.hs-year {
+  color: var(--color-ink);
+  font-family: var(--font-heading);
+  font-size: 1.3em;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+/* ── The SCROLL ticket (landing only) ── */
+.hs-cue {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  justify-self: center;
+  align-self: center;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.hs-ticket {
+  position: relative;
+  display: inline-block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-white);
+  cursor: pointer;
+}
+.hs-ticket-slab,
+.hs-ticket-face {
+  --bite: clamp(8px, 1vw, 12px);
+}
+.hs-ticket-slab {
+  --tix: var(--color-ink);
+  position: absolute;
+  inset: 0;
+  translate: 8px 8px;
+}
+.hs-ticket-face {
+  align-items: stretch;
+  color: var(--color-white);
+  transition: translate 0.4s cubic-bezier(.16, 1, .3, 1);
+}
+@media (hover: hover) {
+  .hs-ticket:hover .hs-ticket-face {
+    translate: -3px -3px;
+  }
+}
+.hs-ticket:active .hs-ticket-face {
+  translate: 4px 4px;
+}
+.hs-ticket:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 10px;
+}
+.hs-ticket-main {
+  display: flex;
+  align-items: center;
+  margin: 8px 0;
+  margin-inline-start: 8px;
+  padding: clamp(16px, 2.4svh, 24px) clamp(24px, 3.4vw, 48px);
+  border-block: 1px dashed color-mix(in srgb, var(--color-yellow) 70%, transparent);
+}
+.hs-ticket-word {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: clamp(2.5rem, min(6.4vw, 10svh), 5rem);
+  line-height: 0.86;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+[lang='ar'] .hs-ticket-word {
+  font-weight: 400;
+  font-size: clamp(3rem, min(8vw, 12svh), 6rem);
+  letter-spacing: 0;
+  line-height: 1.1;
+  text-transform: none;
+}
+.hs-ticket-stub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-block: 8px;
+  padding-inline: clamp(12px, 1.4vw, 16px);
+  border-inline-start: 1px dashed color-mix(in srgb, var(--color-yellow) 70%, transparent);
+}
+.hs-ticket-admit {
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  color: color-mix(in srgb, var(--color-yellow) 85%, transparent);
+  font-size: 0.5625rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.hs-ticket-arrow {
+  width: 12px;
+  height: 20px;
+  color: var(--color-yellow);
+}
+.hs-cue-note {
+  max-width: 34ch;
+  margin-top: 32px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* ── The tray: parts share one film; slots in % of the box ── */
+.hs-spot {
+  position: relative;
+  grid-column: 8 / span 5;
+  grid-row: 1;
+  justify-self: center;
+  width: min(100%, calc((100svh - var(--header-h)) * 0.66));
+  aspect-ratio: 1.66;
+  margin-top: 6%;
+}
+.hs-tp {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+.hs-tp > img,
+.hs-tp > [data-art-missing] {
+  height: 100%;
+}
+.hs-tp-front {
+  z-index: 8;
+}
+.hs-tp-lid {
+  z-index: 9;
+}
+.hs-tp-stamp {
+  z-index: 10;
+}
+.hs-food {
+  position: absolute;
+  z-index: 6;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  transform-origin: 50% 50%;
+  pointer-events: none;
+}
+[dir='rtl'] .hs-food {
+  left: auto;
+  right: var(--x);
+}
+.hs-food-burger {
+  --x: 34%;
+  --y: 0%;
+  --w: 32%;
+}
+.hs-food-pizza {
+  --x: 5%;
+  --y: 10%;
+  --w: 30%;
+}
+.hs-food-fries {
+  --x: 70%;
+  --y: 9%;
+  --w: 20%;
+}
+.hs-food-biryani {
+  --x: 10%;
+  --y: 26%;
+  --w: 36%;
+  z-index: 7;
+}
+.hs-food-salad {
+  --x: 53%;
+  --y: 24%;
+  --w: 34%;
+  z-index: 7;
+}
+.hs-burger {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+}
+.hs-layer {
+  position: absolute;
+  transform-origin: 50% 100%;
+}
+.hs-bun-bottom {
+  left: 6.5%;
+  top: 56.7%;
+  width: 87%;
+}
+.hs-patty {
+  left: 5.4%;
+  top: 45.4%;
+  width: 89.1%;
+}
+.hs-cheese {
+  left: 3.3%;
+  top: 36.5%;
+  width: 93.5%;
+}
+.hs-tomato {
+  left: 6.5%;
+  top: 33.8%;
+  width: 87%;
+}
+.hs-lettuce {
+  left: 0;
+  top: 23.3%;
+  width: 100%;
+}
+.hs-bun-top {
+  left: 5.4%;
+  top: 0;
+  width: 89.1%;
+}
+/* The lid art is drawn from higher up than the box: squashed, it sits on the rim */
+.hs-lid {
+  position: absolute;
+  left: -1%;
+  top: -8%;
+  width: 102%;
+}
+.hs-lid > * {
+  transform: scaleY(0.72);
+}
+.hs-stamp {
+  position: absolute;
+  inset-inline-end: -5%;
+  top: -18%;
+}
+.hs-stamp-in {
+  display: block;
+  padding: 0.6em 1.2em 0.55em;
+  border: 2px solid var(--deep);
+  border-radius: 50%;
+  outline: 1px solid var(--deep);
+  outline-offset: 3px;
+  background: var(--color-white);
+  color: var(--deep);
+  font-family: var(--font-retro);
+  font-size: clamp(0.75rem, 1.1vw, 1rem);
+  letter-spacing: 0.04em;
+  line-height: 1;
+  white-space: nowrap;
+  rotate: -8deg;
+}
+[dir='rtl'] .hs-stamp-in {
+  rotate: 8deg;
+}
+
+/* ── Story words: bottom-start, like the reference's "How it works" ── */
+.hs-story {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  color: var(--color-white);
+  pointer-events: none;
+}
+.hs-zone {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 0;
+  padding-bottom: clamp(8px, 2svh, 24px);
+}
+.hs-story-tray {
+  flex: none;
+  width: min(78%, calc((100svh - var(--header-h) - 200px) * 0.8));
+  aspect-ratio: 1.66;
+}
+.hs-words {
+  max-width: 36rem;
+}
+.hs-title {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: clamp(1.5rem, min(2.8vw, 5.6svh), 2.5rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+[lang='ar'] .hs-title {
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.2;
+}
+.hs-title-m {
+  color: var(--color-yellow);
+}
+.hs-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.hs-pills > li {
+  overflow-clip-margin: 4px;
+}
+.hs-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding-inline: 12px;
+  border: 1px solid color-mix(in srgb, currentcolor 45%, transparent);
+  border-radius: 999px;
+  color: color-mix(in srgb, var(--color-white) 70%, transparent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  transition:
+    background-color 0.5s cubic-bezier(.65, 0, .35, 1),
+    border-color 0.5s cubic-bezier(.65, 0, .35, 1),
+    color 0.5s cubic-bezier(.65, 0, .35, 1);
+}
+.hs-pill-n {
+  min-width: 1ch;
+  text-align: center;
+}
+.hs-pill-name {
+  display: grid;
+  grid-template-columns: 0fr;
+  transition:
+    grid-template-columns 0.6s cubic-bezier(.16, 1, .3, 1),
+    margin 0.6s cubic-bezier(.16, 1, .3, 1);
+}
+.hs-pill-name > span {
+  overflow: hidden;
+  white-space: nowrap;
+}
+[data-done] > span > .hs-pill {
+  border-color: var(--color-white);
+  color: var(--color-white);
+}
+[data-on] > span > .hs-pill {
+  background: var(--color-yellow);
+  border-color: var(--color-yellow);
+  color: var(--color-ink);
+}
+[data-on] .hs-pill-name {
+  grid-template-columns: 1fr;
+  margin-inline-start: 8px;
+}
+
+/* ── Stacked layout: tablets and phones ── */
+@media (max-width: 899.98px) {
+  .hs-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+    row-gap: clamp(24px, 4svh, 40px);
+  }
+  .hs-copy,
+  .hs-spot {
+    grid-column: 1;
+  }
+  .hs-spot {
+    grid-row: 2;
+    width: min(78%, 440px, calc(26svh * 1.66));
+    margin-top: 4%;
+  }
+  .hs-cue {
+    grid-row: 1 / span 2;
+  }
+  .hs-cell-range {
+    display: none !important;
+  }
+  .hs-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 599.98px) {
+  /* The logo hangs below the bar on phones: keep the eyebrow clear of it */
+  .hs-frame {
+    padding-top: calc(var(--header-h) + 48px);
+  }
+  .hs-btn {
+    min-height: 44px;
+    padding-inline: 16px;
+    font-size: 0.9375rem;
+  }
+  .hs-cell {
+    min-height: 48px;
+    padding: 8px 8px;
+    font-size: 0.5625rem;
+    letter-spacing: 0.12em;
+  }
+  .hs-ticket-admit {
+    font-size: 0.5625rem;
+  }
+  .hs-pill {
+    height: 32px;
+    padding-inline: 10px;
+  }
+}
+
+/* ─────────────────────────── THE STORY ─────────────────────────── */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .hero-story {
+    height: calc(100lvh + 700svh);
+  }
+  .hs-stage {
+    position: sticky;
+    top: 0;
+    height: 100lvh;
+    overflow: hidden;
+    contain: paint;
+  }
+  .hs-safe {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 100svh;
+    transform-origin: 50% 45%;
+    will-change: translate, scale;
+  }
+  .hs-label {
+    position: absolute;
+    inset: 0;
+  }
+  .hs-frame {
+    height: 100svh;
+  }
+  .hs-story,
+  .hs-food {
+    display: block;
+  }
+  .hs-cue {
+    display: flex;
+  }
+  .hs-field {
+    display: block;
+    position: absolute;
+    z-index: -1;
+    inset: -3% -3% calc(100svh - 100lvh - 3%);
+    opacity: 0;
+  }
+  .hs-amber {
+    background: #d9581c;
+  }
+  .hs-red {
+    background: var(--deep);
+  }
+  /* Edges darken towards a deeper red of the same hue; many stops keep the blend free of bands */
+  .hs-vignette {
+    background: radial-gradient(
+      ellipse 78% 72% at 50% 46%,
+      rgb(142 14 20 / 0) 34%,
+      rgb(142 14 20 / 0.12) 48%,
+      rgb(142 14 20 / 0.34) 62%,
+      rgb(142 14 20 / 0.62) 78%,
+      rgb(142 14 20 / 0.86) 92%,
+      rgb(142 14 20 / 1) 100%
+    );
+  }
+  :is(.hs-tp, .hs-food, .hs-layer, .hs-lid, .hs-stamp, [data-h='chrome'], .hs-cue) {
+    will-change: translate, scale;
+  }
+  .hero-story[data-off] * {
+    animation-play-state: paused !important;
+  }
+  /* Before the director takes over: the landing exactly */
+  .hero-story:not([data-ready]) :is(.hs-food, .hs-tp, .hs-story) {
+    visibility: hidden;
+  }
+  .hero-story:not([data-ready]) .hs-mask > [data-in] {
+    translate: 0 120%;
+  }
+  .hero-story:not([data-ready]) [data-up] {
+    opacity: 0;
+  }
+  .hs-ticket-arrow {
+    animation: hs-nudge 2.4s cubic-bezier(.65, 0, .35, 1) infinite;
+  }
+}
+@keyframes hs-nudge {
+  50% {
+    translate: 0 4px;
+  }
+}
+
+/* ─────────────────────────── CONVEYOR ───────────────────────────
+   A calm label strip under the hero: ruled lines, product types, tiny tray marks. */
+.belt {
+  position: relative;
+  z-index: 1;
+  background: var(--color-ink);
+  color: var(--color-cream);
+  padding-block: 10px;
+}
+.belt-rules {
+  border-block: var(--rule, 2px) solid var(--color-yellow);
+  padding-block: 4px;
+}
+.belt-rules > .belt-window {
+  border-block: 1px solid color-mix(in srgb, var(--color-yellow) 55%, transparent);
+}
+.belt-window {
+  overflow: hidden;
+}
+.belt-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+.belt-set {
+  display: flex;
+  align-items: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.belt-item {
+  display: flex;
+  align-items: center;
+}
+.belt-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding-inline: 22px;
+  color: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color 0.12s steps(1);
+}
+[lang='ar'] .belt-link {
+  letter-spacing: 0;
+  font-size: 0.9375rem;
+}
+.belt-link:hover,
+.belt-link:focus-visible {
+  color: var(--color-yellow);
+}
+.belt-link:hover .belt-name,
+.belt-link:focus-visible .belt-name {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.belt-link:focus-visible {
+  outline: 2px solid var(--color-yellow);
+  outline-offset: -6px;
+}
+.belt-icon {
+  flex: none;
+  width: 26px;
+  height: 14px;
+  color: var(--color-yellow);
+}
+@media (min-width: 768px) {
+  .belt {
+    padding-block: 12px;
+  }
+  .belt-link {
+    min-height: 56px;
+    padding-inline: 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .belt-track {
+    width: auto;
+    transform: none !important;
+  }
+  .belt-set {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .belt-copy {
+    display: none;
+  }
+}
+
+

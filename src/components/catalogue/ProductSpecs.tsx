@@ -1,14 +1,15 @@
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { Product } from '@/data/types';
 import { categoryBySlug } from '@/data/categories';
-import { DataPlate, type PlateRow } from '../primitives/DataPlate';
+import type { PlateRow } from '../primitives/DataPlate';
+import { Pending, Placeholder } from '../primitives/Pending';
 import { Button } from '../primitives/Button';
 import { tx } from '@/lib/l10n';
 import { waHref } from '@/lib/whatsapp';
 import { SHOW_UNCONFIRMED } from '@/lib/review-mode';
 
 /**
- * Spec plate rows (§7.4), in spec order, only the rows relevant to the family.
+ * Bold ruled spec table, retro numerals. Rows in spec order, only the rows relevant to the family.
  * Values are straight-faced. Unconfirmed → hidden in production, highlighted in review.
  */
 export async function ProductSpecs({ product: p }: { product: Product }) {
@@ -28,7 +29,7 @@ export async function ProductSpecs({ product: p }: { product: Product }) {
       show: true,
       label: t('family'),
       value: (
-        <span className="font-sans text-base font-semibold">
+        <span className="pd-word">
           {tx(categoryBySlug.get(p.category)!.shortName, locale)}
         </span>
       ),
@@ -46,7 +47,7 @@ export async function ProductSpecs({ product: p }: { product: Product }) {
       show: p.category !== 'foil',
       label: t('lid'),
       value: s.lidIncluded.value ? (
-        <span className="font-sans text-base font-semibold">{t('lidIncluded')}</span>
+        <span className="pd-word">{t('lidIncluded')}</span>
       ) : null,
       confirmed: s.lidIncluded.confirmed,
       note: s.lidIncluded.note,
@@ -132,7 +133,7 @@ export async function ProductSpecs({ product: p }: { product: Product }) {
       show: p.category !== 'foil' && s.microwaveSafe.value !== null,
       label: t('microwave'),
       value: (
-        <span className="font-sans text-base font-semibold">
+        <span className="pd-word">
           {s.microwaveSafe.value ? t('yes') : t('notRecommended')}
         </span>
       ),
@@ -143,7 +144,7 @@ export async function ProductSpecs({ product: p }: { product: Product }) {
     {
       show: true,
       label: t('material'),
-      value: <span className="font-sans text-base font-semibold">{t('aluminium')}</span>,
+      value: <span className="pd-word">{t('aluminium')}</span>,
       confirmed: s.material.confirmed,
     },
   ];
@@ -152,29 +153,58 @@ export async function ProductSpecs({ product: p }: { product: Product }) {
   const collapsed = hidden > visible.length / 2;
   const askLabel = p.modelCode ?? tx(p.shortName, locale);
 
+  const ask = (
+    <Button
+      href={waHref(t('askSpecsMsg', { code: askLabel }))}
+      variant="whatsapp"
+      className="!whitespace-normal py-2"
+      track="whatsapp_click"
+      trackLocation="pdp-specs"
+    >
+      {t('askAbout', { code: askLabel })}
+    </Button>
+  );
+  const shown = SHOW_UNCONFIRMED ? visible : visible.filter((r) => r.confirmed || r.placeholder);
+
   return (
-    <section aria-labelledby="specs-heading">
-      <h2 id="specs-heading" className="sr-only">
-        {t('specs')}
-      </h2>
-      <DataPlate
-        rows={visible}
-        collapseUnconfirmed
-        collapsedLabel={t('moreSpecs')}
-        footer={
-          (collapsed || SHOW_UNCONFIRMED) && (
-            <Button
-              href={waHref(t('askSpecsMsg', { code: askLabel }))}
-              variant="whatsapp"
-              size="sm"
-              track="whatsapp_click"
-              trackLocation="pdp-specs"
-            >
-              {t('askAbout', { code: askLabel })}
-            </Button>
-          )
-        }
-      />
+    <section aria-labelledby="specs-heading" className="on-light bg-cream section-pad text-ink">
+      <div className="shell grid gap-x-12 gap-y-8 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <h2 id="specs-heading" className="pd-specs-title">
+            {t('specs')}
+          </h2>
+          {(collapsed || SHOW_UNCONFIRMED) && (
+            <div className="mt-8 hidden lg:block">
+              <p className="mb-5 max-w-[24ch] text-xl leading-tight font-semibold">{t('moreSpecs')}</p>
+              {ask}
+            </div>
+          )}
+        </div>
+        <div className="lg:col-span-7">
+          <dl className="pd-specs">
+            {shown.map((r) => (
+              <div key={r.label} className="pd-spec">
+                <dt>{r.label}</dt>
+                <dd>
+                  {r.confirmed ? (
+                    r.value
+                  ) : r.placeholder ? (
+                    <Placeholder note={r.note}>{r.value}</Placeholder>
+                  ) : (
+                    <Pending note={r.note}>{r.value ?? '—'}</Pending>
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          {(collapsed || SHOW_UNCONFIRMED) && (
+            <div className="mt-7 lg:hidden">
+              <p className="mb-4 text-lg font-semibold">{t('moreSpecs')}</p>
+              {ask}
+            </div>
+          )}
+        </div>
+      </div>
     </section>
   );
 }

@@ -18,7 +18,7 @@ import {
   tx,
   isArDraft,
 } from '@/lib/l10n';
-import { toCard } from '@/lib/catalog';
+import { productDisplayName, toCard } from '@/lib/catalog';
 import { faqEntries, faqSchemaItems } from '@/lib/faq';
 import { pageMetadata } from '@/lib/seo';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
@@ -26,6 +26,9 @@ import { Gallery } from '@/components/catalogue/Gallery';
 import { ProductPurchase } from '@/components/catalogue/ProductPurchase';
 import { ProductSpecs } from '@/components/catalogue/ProductSpecs';
 import { ProductCard } from '@/components/catalogue/ProductCard';
+import { EdgeScallop, EdgeTorn, EdgeWaves, EdgeZigzag } from '@/components/pop/Edges';
+import { Marker, type PopColor } from '@/components/pop/Shapes';
+import { PopArt } from '@/components/pop/Art';
 import { Sticker } from '@/components/primitives/Sticker';
 import { StaticChip } from '@/components/primitives/Chip';
 import { Pending, Placeholder, ArDraftBadge } from '@/components/primitives/Pending';
@@ -35,6 +38,7 @@ import { ViewQuoteButton } from '@/components/quote/QuoteAwareLink';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { faqSchema, productSchema } from '@/components/seo/schemas';
 import { IconDownload } from '@/components/icons';
+import { chipClasses } from '@/components/primitives/Chip';
 import { cn } from '@/lib/cn';
 
 // Only the known families/products exist: anything else is a real 404 (not a soft 200).
@@ -62,9 +66,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return pageMetadata({ locale, path: productHref(p), title, description });
 }
 
-const STICKER_TONE = { containers: 'yellow', platters: 'red', foil: 'blue' } as const;
+const LOOK: Record<'containers' | 'platters' | 'foil', { field: PopColor; cls: string }> = {
+  containers: { field: 'yellow', cls: 'on-yellow bg-yellow text-ink' },
+  platters: { field: 'red', cls: 'on-red bg-red text-white' },
+  foil: { field: 'sky', cls: 'on-light bg-sky text-ink' },
+};
 
-/** Product detail (§7.4). */
+/** Product detail: split poster, then the ruled spec table, pairs, FAQ. */
 export default async function ProductPage({ params }: Params) {
   const { locale, category, slug } = await params;
   const p = getProduct(category, slug);
@@ -100,72 +108,92 @@ export default async function ProductPage({ params }: Params) {
     blur: img.blurDataURL,
   }));
 
+  const look = LOOK[p.category];
+  const rich = { m: (chunks: React.ReactNode) => <Marker>{chunks}</Marker> };
+  const compartments = p.specs.compartments;
+  const spiky =
+    compartments.value && compartments.value > 1 && (compartments.confirmed || compartments.placeholder)
+      ? t('compartmentSticker', { count: compartments.value })
+      : p.subtype === 'specialty'
+        ? t('broast')
+        : null;
+  // Plain name first (productDisplayName); the code sits in its own small "Model" cell.
+  const display = productDisplayName(p, locale);
+
   return (
     <>
       <JsonLd data={productSchema(locale, p)} />
       {schemaFaqs.length > 0 && <JsonLd data={faqSchema(locale, schemaFaqs)} />}
 
-      <section className="on-light bg-white pt-6 pb-16 text-blue md:pt-8 lg:pb-24">
-        <div className="shell">
+      <section className={cn('relative overflow-x-clip pt-6 pb-16 md:pt-10 lg:pb-24', look.cls)}>
+        <div className="relative shell">
           <Breadcrumbs
-            className="mb-6"
+            className="mb-4 md:mb-6"
             items={[
               { name: tc('products'), path: '/products' },
               { name: tx(cat.shortName, locale), path: `/products/${p.category}` },
               { name: p.modelCode ?? name, path: productHref(p) },
             ]}
           />
-          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-7">
-              <div className="lg:sticky lg:top-[calc(var(--header-h)+24px)]">
+          <div className="grid items-start gap-x-10 gap-y-8 md:grid-cols-2 lg:grid-cols-12 lg:gap-x-14">
+            <div className="min-w-0 lg:col-span-7">
+              <div className="relative lg:sticky lg:top-[calc(var(--header-h)+16px)]">
                 <Gallery images={images} code={p.modelCode} name={name} category={p.category} />
               </div>
             </div>
 
-            <div className="lg:col-span-5">
-              <Sticker tone={STICKER_TONE[p.category]} rotate={-3}>
-                {tx(cat.shortName, locale)}
-              </Sticker>
-              {p.modelCode && (
-                <>
-                  <p className="mt-6 type-small">{t('model')}</p>
-                  <p className="type-code-xl" aria-hidden>
-                    <bdi dir="ltr">{p.modelCode}</bdi>
-                  </p>
-                </>
-              )}
-              <h1 className={cn('mt-3 max-w-[22ch] type-h3', !p.modelCode && 'mt-6 type-h2')}>
-                {pending ? (
-                  <Pending note={p.fallback?.note}>{name}</Pending>
-                ) : nameTemp ? (
-                  <Placeholder note={nameTemp}>{name}</Placeholder>
-                ) : (
-                  name
+            <div className="pd-panel min-w-0 lg:col-span-5">
+              <div className="pd-stickers">
+                <Sticker shape="oval" tone="white" rotate={-4}>
+                  {tx(cat.shortName, locale)}
+                </Sticker>
+                {spiky && (
+                  <Sticker shape="oval" tone="red" rotate={3}>
+                    {spiky}
+                  </Sticker>
                 )}
+              </div>
+              <h1 className="pd-title">
+                {pending ? (
+                  <Pending note={p.fallback?.note}>{display}</Pending>
+                ) : nameTemp ? (
+                  <Placeholder note={nameTemp}>{display}</Placeholder>
+                ) : (
+                  display
+                )}
+                {p.modelCode && <span className="sr-only">{`, ${t('model')} ${p.modelCode}`}</span>}
                 <ArDraftBadge show={isArDraft(p.name, locale)} />
               </h1>
-              <p className="mt-3 type-hand text-[1.5rem] text-red">
-                {taglineTemp ? <Placeholder note={taglineTemp}>{tagline}</Placeholder> : tagline}
-              </p>
-              <p className="mt-5 max-w-[60ch] type-body-l">
-                {desc.map((s, i) =>
-                  s.pending ? (
-                    <Pending key={i} note={s.pending}>
-                      {s.text}
+              <div className="pd-split">
+                <p className="pd-tagline">
+                  {taglineTemp ? <Placeholder note={taglineTemp}>{tagline}</Placeholder> : tagline}
+                </p>
+                {p.modelCode && (
+                  <p className="pd-code" aria-hidden>
+                    <span>{t('model')}</span>
+                    <bdi dir="ltr">{p.modelCode}</bdi>
+                  </p>
+                )}
+              </div>
+              <p className="pd-desc">
+                {desc.map((seg, i) =>
+                  seg.pending ? (
+                    <Pending key={i} note={seg.pending}>
+                      {seg.text}
                     </Pending>
-                  ) : s.placeholder ? (
-                    <Placeholder key={i} note={s.placeholder}>
-                      {s.text}
+                  ) : seg.placeholder ? (
+                    <Placeholder key={i} note={seg.placeholder}>
+                      {seg.text}
                     </Placeholder>
                   ) : (
-                    <span key={i}>{s.text}</span>
+                    <span key={i}>{seg.text}</span>
                   ),
                 )}
               </p>
 
               {p.goodFor.length > 0 && (
-                <div className="mt-6">
-                  <p className="mb-2.5 type-small font-bold">
+                <div className="pd-row">
+                  <p className="mb-3 font-bold">
                     {t('goodFor')} <Placeholder note="Editorial suggestions" />
                   </p>
                   <ul className="flex flex-wrap gap-2">
@@ -179,22 +207,19 @@ export default async function ProductPage({ params }: Params) {
               )}
 
               {siblings.length > 0 && (
-                <nav aria-label={t('variants')} className="mt-6">
-                  <p className="mb-2.5 type-small font-bold">{t('variants')}</p>
-                  <div className="inline-flex rounded-full border-2 border-blue bg-white p-1">
+                <nav aria-label={t('variants')} className="pd-row">
+                  <p className="mb-3 font-bold">{t('variants')}</p>
+                  <div className="flex flex-wrap gap-3">
                     {[p, ...siblings]
-                      .sort((a, b) => a.sortKey - b.sortKey)
-                      .map((s) => (
+                      .sort((x, y) => x.sortKey - y.sortKey)
+                      .map((v) => (
                         <Link
-                          key={s.id}
-                          href={productHref(s)}
-                          aria-current={s.id === p.id ? 'page' : undefined}
-                          className={cn(
-                            'inline-flex min-h-11 items-center rounded-full px-4 font-semibold transition-colors',
-                            s.id === p.id ? 'bg-blue text-white' : 'hover:bg-yellow',
-                          )}
+                          key={v.id}
+                          href={productHref(v)}
+                          aria-current={v.id === p.id ? 'page' : undefined}
+                          className={chipClasses({ shape: 'ticket', selected: v.id === p.id })}
                         >
-                          {s.siblingLabel ? tx(s.siblingLabel, locale) : s.modelCode}
+                          {v.siblingLabel ? tx(v.siblingLabel, locale) : v.modelCode}
                         </Link>
                       ))}
                   </div>
@@ -209,10 +234,6 @@ export default async function ProductPage({ params }: Params) {
                 lengths={lengths}
               />
 
-              <div className="mt-8">
-                <ProductSpecs product={p} />
-              </div>
-
               {site.flags.specSheets && (
                 <Button href="#" variant="ghost" icon={<IconDownload />} className="mt-4">
                   {t('specSheet')}
@@ -222,35 +243,55 @@ export default async function ProductPage({ params }: Params) {
           </div>
         </div>
       </section>
+      <EdgeZigzag top={look.field} bottom="cream" line="ink" />
+
+      <ProductSpecs product={p} />
 
       {pairs.length > 0 && (
-        <section className="on-light bg-foil section-pad text-blue">
-          <div className="shell">
-            <h2 className="type-h2">{t('pairs')}</h2>
-            <ul className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6" data-reveal-stagger="deal">
-              {pairs.map((x) => (
-                <li key={x.id}>
-                  <ProductCard product={toCard(x, locale)} />
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+        <>
+          <EdgeScallop top="cream" bottom="mint" line="ink" />
+          <section className="on-light bg-mint section-pad text-ink">
+            <div className="shell">
+              <h2 className="pd-section-title text-center [&_.marker-word]:text-blue">{t.rich('pairs', rich)}</h2>
+              <ul
+                className="mx-auto mt-10 grid max-w-[920px] grid-cols-2 justify-center gap-x-4 gap-y-8 md:grid-cols-[repeat(auto-fit,minmax(0,270px))] md:gap-x-8 lg:mt-12"
+                data-reveal-stagger="deal"
+              >
+                {pairs.map((x) => (
+                  <li key={x.id} className="min-w-0">
+                    <ProductCard product={toCard(x, locale)} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        </>
       )}
 
       {faqItems.length > 0 && (
-        <section className="on-light bg-white section-pad text-blue">
-          <div className="shell grid gap-8 lg:grid-cols-12">
-            <h2 className="type-h2 lg:col-span-4">{tcat('familyFaq')}</h2>
-            <FaqAccordion items={faqItems} className="lg:col-span-8" />
-          </div>
-        </section>
+        <>
+          <EdgeTorn top={pairs.length > 0 ? 'mint' : 'cream'} bottom="white" line="ink" />
+          <section className="on-light bg-white section-pad text-ink">
+            <div className="shell grid gap-10 lg:grid-cols-12">
+              <h2 className="pd-section-title lg:col-span-4 [&_.marker-word]:text-red">{tcat.rich('familyFaq', rich)}</h2>
+              <FaqAccordion items={faqItems} className="lg:col-span-8" />
+            </div>
+          </section>
+        </>
       )}
 
-      <section className="on-yellow grain border-t-2 border-blue bg-yellow py-10 text-blue">
-        <div className="relative z-[2] shell flex flex-col items-start justify-between gap-5 md:flex-row md:items-center">
-          <p className="max-w-[30ch] type-h3">{t('bulkBand')}</p>
-          <ViewQuoteButton />
+      <EdgeWaves top={faqItems.length > 0 ? 'white' : pairs.length > 0 ? 'mint' : 'cream'} bottom="pink" line="ink" />
+      <section className="on-light relative overflow-x-clip bg-pink text-ink">
+        <div className="shell grid items-end gap-x-10 md:grid-cols-[1fr_auto]">
+          <div className="self-center pt-14 pb-6 md:py-24">
+            <p className="max-w-[18ch] pd-band-title">{t('bulkBand')}</p>
+            <div className="mt-8">
+              <ViewQuoteButton />
+            </div>
+          </div>
+          <div className="mx-auto w-28 md:w-36 lg:w-44">
+            <PopArt name="aloom/walk" ratio={0.7} sizes="176px" />
+          </div>
         </div>
       </section>
     </>

@@ -1,4 +1,11 @@
 @import 'tailwindcss';
+@import './pop/base.css';
+@import './pop/shell.css';
+@import './pop/hero.css';
+@import './pop/home.css';
+@import './pop/cards.css';
+@import './pop/about.css';
+@import './pop/pages.css';
 
 /* ───────────────────────────────────────────────────────────────
    SILVERPOT DESIGN TOKENS (§3.13)
@@ -7,21 +14,33 @@
    ─────────────────────────────────────────────────────────────── */
 @theme {
   --color-*: initial;
-  --color-yellow: #ffd21f;
-  --color-blue: #0e2a8c;
-  --color-red: #b8322a;
+  /* Brand three, turned up to screen-print strength (docs/POP_DESIGN.md) */
+  --color-yellow: #ffe93b;
+  --color-blue: #1414f0;
+  --color-red: #e01414;
   --color-white: #ffffff;
-  --color-foil: #e9ecf1;
-  --color-black: #000000;
-  --color-blue-12: rgb(14 42 140 / 0.12);
+  --color-foil: #e6eaf2;
+  --color-black: #0b0b12;
+  --color-blue-12: rgb(20 20 240 / 0.12);
+  /* Complements and contrast: never more than two per section */
+  --color-ink: #0b0b12;
+  --color-night: #1414f0;
+  --color-cream: #fffbe2;
+  --color-pink: #fde6e6;
+  --color-sky: #e5e5fd;
+  --color-mint: #fff6c4;
+  --color-orange: #ff6a1f;
+  --color-green: #1f8f45;
 
   --font-*: initial;
   --font-display: var(--font-big-shoulders), 'Arial Narrow', sans-serif;
   --font-stencil: var(--font-big-shoulders-stencil), var(--font-big-shoulders), 'Arial Narrow', sans-serif;
   --font-sans: var(--font-bricolage), system-ui, sans-serif;
   --font-hand: var(--font-gochi), cursive;
+  --font-retro: var(--font-rammetto), var(--font-bricolage), sans-serif;
+  --font-marker: var(--font-caveat-brush), var(--font-gochi), cursive;
   --font-ar-display: var(--font-lalezar), var(--font-plex-ar), sans-serif;
-  /* Plex Arabic is subset to the Arabic block; Latin runs use Bricolage */
+  /* Plex Arabic is subset to the Arabic block; Latin runs use Figtree */
   --font-ar: var(--font-plex-ar), var(--font-bricolage), system-ui, sans-serif;
 
   --radius-btn: 10px;
@@ -89,6 +108,9 @@
   --font-heading: var(--font-ar-display);
   --font-body: var(--font-ar);
   --font-note: var(--font-ar);
+  /* Arabic has no marker or Rammetto cut: Lalezar carries both */
+  --font-retro: var(--font-ar-display);
+  --font-marker: var(--font-ar-display);
 }
 
 /* Surface contexts: shadow, ink and focus colours flip by background (§3.3) */
@@ -203,15 +225,15 @@
 @utility type-display {
   font-family: var(--font-heading);
   font-weight: 800;
-  font-size: clamp(2.5rem, 7vw, 6.5rem);
-  line-height: 0.92;
+  font-size: clamp(2.35rem, 5.4vw, 5.25rem);
+  line-height: 0.95;
   letter-spacing: -0.035em;
 }
 @utility type-h2 {
   font-family: var(--font-heading);
   font-weight: 800;
-  font-size: clamp(2rem, 4.6vw, 4.25rem);
-  line-height: 0.95;
+  font-size: clamp(1.95rem, 3.9vw, 3.6rem);
+  line-height: 0.98;
   letter-spacing: -0.03em;
 }
 @utility type-h3 {
@@ -370,7 +392,7 @@
 }
 /* Transparent product cutouts sit ON the blueprint grid, with a soft contact shadow. */
 @utility product-cutout {
-  filter: drop-shadow(0 6px 6px rgb(16 42 140 / 0.16));
+  filter: drop-shadow(0 6px 6px rgb(11 11 18 / 0.18));
 }
 @utility hazard {
   height: 20px;
@@ -402,7 +424,7 @@
     content: '';
     position: absolute;
     inset: 5px;
-    border: 1px solid rgb(14 42 140 / 0.35);
+    border: 1px solid rgb(11 11 18 / 0.35);
     border-radius: calc(var(--radius-rim) - 7px);
     pointer-events: none;
     z-index: 2;
@@ -457,7 +479,7 @@
 
 /* Review mode highlighter (§0.1.2) */
 .review-mark {
-  background: linear-gradient(transparent 8%, rgb(255 210 31 / 0.9) 8% 92%, transparent 92%);
+  background: linear-gradient(transparent 8%, rgb(255 233 59 / 0.9) 8% 92%, transparent 92%);
   outline: 2px dashed var(--color-blue);
   outline-offset: 2px;
   border-radius: 2px;
@@ -1048,7 +1070,7 @@ html:has(.header-chrome.is-hidden) .filter-sticky {
   padding: 8px 8px 6px;
   font-size: 0.75rem;
   font-weight: 700;
-  color: rgb(14 42 140 / 0.7);
+  color: rgb(11 11 18 / 0.7);
 }
 
 /* Hero spiral O turns 0→90° as the hero scrolls out (scroll-linked, transform only) */

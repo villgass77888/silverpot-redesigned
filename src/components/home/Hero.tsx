@@ -1,145 +1,198 @@
 import type { ReactNode } from 'react';
-import { useLocale, useTranslations } from 'next-intl';
-import { Logo, LOGO_PERCH } from '../brand/Logo';
-import { Crinkle } from '../brand/Crinkle';
-import { Button } from '../primitives/Button';
-import { RegistrationMarks } from '../primitives/Motifs';
-import { Arrow } from '../illustrations/arrows';
-import { HeroPlayedFlag } from './HeroPlayedFlag';
-import { HeroProducts, type HeroProduct } from './HeroProducts';
-import { TapPress } from './TapPress';
-import { categories } from '@/data/categories';
-import { productById } from '@/data/products';
-import { tx } from '@/lib/l10n';
+import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
+import { cn } from '@/lib/cn';
+import { PopArt } from '../pop/Art';
+import { HeroDirector } from '../hero/HeroDirector';
+import { HeroTicket } from '../hero/HeroTicket';
 
-/** One representative cutout per family for the hero fan. */
-const FAN: Record<string, { id: string; tone: HeroProduct['tone'] }> = {
-  containers: { id: 'c-8342', tone: 'white' },
-  platters: { id: 'p-6586', tone: 'red' },
-  foil: { id: 'f-30-cat', tone: 'blue' },
-};
+/** The burger's layers, bottom to top: the order they drop and stack. */
+const BURGER = [
+  ['bun-bottom', 2],
+  ['patty', 2],
+  ['cheese', 1.8],
+  ['tomato', 2.2],
+  ['lettuce', 2],
+  ['bun-top', 1.6],
+] as const;
 
-/** Three steam squiggles that rise off "heat" (static under reduced motion). */
-function Steam() {
+/** Foods in step order (food1…food5). Their slots in the tray live in pop/hero.css. */
+const FOODS = ['burger', 'pizza', 'biryani', 'salad', 'fries'] as const;
+
+const b = (chunks: ReactNode) => <strong className="font-extrabold">{chunks}</strong>;
+
+function Food({ k }: { k: (typeof FOODS)[number] }) {
   return (
-    <svg
-      viewBox="0 0 60 40"
-      aria-hidden
-      focusable="false"
-      className="hero-steam pointer-events-none absolute start-1/2 bottom-[84%] h-[0.5em] w-[0.85em] -translate-x-1/2 overflow-visible max-md:start-[104%] max-md:bottom-[40%] max-md:h-[0.42em] max-md:w-[0.6em] max-md:translate-x-0"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="3.5"
-      strokeLinecap="round"
-    >
-      <path d="M14 38c-7-8 7-12 0-20s7-12 0-17" />
-      <path d="M30 38c-7-8 7-12 0-20s7-12 0-17" />
-      <path d="M46 38c-7-8 7-12 0-20s7-12 0-17" />
-    </svg>
+    <span data-food={k} className={cn('hs-food', `hs-food-${k}`)}>
+      {k === 'burger' ? (
+        <span className="hs-burger">
+          {BURGER.map(([name, ratio]) => (
+            <span key={name} data-layer className={`hs-layer hs-${name}`}>
+              <PopArt name={`hero/${name}`} ratio={ratio} sizes="(min-width:768px) 22vw, 50vw" />
+            </span>
+          ))}
+        </span>
+      ) : (
+        <PopArt name={`hero/${k}`} sizes="(min-width:768px) 22vw, 50vw" />
+      )}
+    </span>
   );
 }
 
 /**
- * H1 Hero (§7.1, §8.9). Yellow, full-bleed. The H1 is the LCP element: never at opacity 0,
- * it only settles 12px. The logo badge builds itself (plaque, letters, stars), Aloom jumps
- * onto the plaque, the arrow draws, the product cards deal in, all in CSS so it runs before
- * hydration; skipped on repeat visits this session. Interactive after that: letters squash
- * and stars spin under the pointer or a tap, Aloom hops and talks on click, the fan drifts.
+ * Home hero (docs/POP_DESIGN.md v2, choreography after references/ (1).mp4).
+ *
+ *  1. Landing: yellow label with the SCROLL ticket, the eyebrow, side text and the ruled strip.
+ *  2. The landing drifts up and out while the field blends yellow → amber → deep red.
+ *  3. The burger builds layer by layer near the top, drops to the centre, and the other foods join
+ *     it one by one as the step pills advance ("We can seal anything." sits bottom-start).
+ *  4. The foil tray slides in from the bottom-start corner, the foods settle into it, the lid claps
+ *     shut, the packed tray turns and settles centred, SEALED lands.
+ *  5. The field blends back to yellow, the label scrolls back in, the H1 assembles line by line,
+ *     then the sub copy and the tickets, with the sealed tray in its place.
+ *
+ * Everything is server markup. The default CSS is the final label (no JS, reduced motion);
+ * `@media (scripting: enabled) and (prefers-reduced-motion: no-preference)` in pop/hero.css makes
+ * the section tall and sticky, and HeroDirector scrubs the story. The H1 is always in the HTML and
+ * in the accessibility tree; in the story it is only clipped until the last beat.
  */
 export function Hero() {
   const t = useTranslations('home.hero');
   const tc = useTranslations('common');
-  const tk = useTranslations('crinkle');
-  const locale = useLocale();
 
-  const fan: HeroProduct[] = categories.map((c) => {
-    const pick = FAN[c.slug];
-    return {
-      href: `/products/${c.slug}`,
-      src: productById.get(pick.id)?.images[0]?.src ?? '',
-      label: tx(c.shortName, locale),
-      tone: pick.tone,
-    };
+  let row = 0;
+  const h1 = t.rich('h1', {
+    row: (chunks: ReactNode) => {
+      const i = row++;
+      return (
+        <span className="hs-row hs-mask">
+          <span data-in={String(148 + i * 2.5)}>{chunks}</span>
+        </span>
+      );
+    },
+    l: (chunks: ReactNode) => <span className="hs-line">{chunks}</span>,
+    badge: () => null,
+    hot: (chunks: ReactNode) => <span className="hs-hot">{chunks}</span>,
   });
 
+  const steps = (['food1', 'food2', 'food3', 'food4', 'food5'] as const).map((k) => t(k));
+
   return (
-    <section
-      data-reveal-skip
-      className="on-yellow grain relative isolate overflow-hidden bg-yellow text-blue lg:min-h-[min(calc(100svh-var(--header-h)-36px),920px)]"
-    >
-      <HeroPlayedFlag />
-      <RegistrationMarks inset={14} size={18} />
+    <section data-reveal-skip aria-labelledby="hero-h1" className="hero-story on-yellow bg-yellow text-ink">
+      <HeroDirector />
+      <div className="hs-stage">
+        <div className="hs-safe" data-safe data-h="cam">
+          {/* The fields blend over the yellow: orange, then red */}
+          <div aria-hidden className="hs-field hs-amber" data-h="amber" />
+          <div aria-hidden className="hs-field hs-red" data-h="red" />
+          <div aria-hidden className="hs-field hs-vignette" data-h="vignette" />
 
-      <div className="relative z-[2] shell grid gap-8 pt-24 pb-14 md:pt-28 lg:grid-cols-12 lg:gap-x-10 lg:pt-24 lg:pb-16">
-        {/* The logo badge; Aloom jumps up and sits on the plaque's top edge, right of the stars */}
-        <div className="lg:col-span-5 lg:row-start-1 lg:self-center">
-          <div className="relative w-[76%] max-w-[520px] sm:w-[58%] lg:w-full" dir="ltr">
-            <TapPress>
-              <Logo animated sticker decorative className="wm-press h-auto w-full" />
-            </TapPress>
-            <span
-              className="absolute z-[3] w-[15%]"
-              style={{
-                left: `${LOGO_PERCH.x * 100}%`,
-                top: `${LOGO_PERCH.y * 100}%`,
-                transform: 'translate(-50%, -66%)',
-              }}
-            >
-              <span className="hero-crinkle block">
-                <Crinkle
-                  pose="perched"
-                  track
-                  talkOn={1}
-                  speechSide="side"
-                  label={tk('label')}
-                  className="crinkle-hop cursor-pointer"
-                />
-              </span>
-            </span>
-            {/* Hand note above the badge, its arrow curling down to Aloom */}
-            <span
-              className="hero-note absolute bottom-[94%] flex items-end gap-1 md:gap-2"
-              style={{ right: `${(1 - LOGO_PERCH.x) * 100 - 6}%` }}
-            >
-              <span className="-rotate-[4deg] text-end whitespace-nowrap" dir="auto">
-                <span className="block type-hand text-[0.95rem] md:text-[1.25rem] lg:text-[1.45rem]">
-                  {t('note')}
-                </span>
-                <span className="block pe-6 type-hand text-[0.75rem] opacity-80 md:text-base">
-                  {t('noteSmall')}
-                </span>
-              </span>
-              <Arrow
-                kind="curve-down-right"
-                className="hero-arrow w-9 shrink-0 translate-y-5 md:w-12 lg:w-14"
-              />
-            </span>
+          {/* ── The label: landing, ending and the static composition ── */}
+          <div className="hs-label">
+            <p aria-hidden className="hs-side hs-side-a" dir="ltr" data-h="chrome">
+              {t('stamp').replace(/[\s·]+$/, '')}
+            </p>
+            <p aria-hidden className="hs-side hs-side-b" dir="ltr" data-h="chrome">
+              silverpot.org
+            </p>
+
+            <div className="hs-frame">
+              <p className="hs-head" data-h="chrome">
+                <span>{t('eyebrow')}</span>
+              </p>
+
+              <div className="hs-grid">
+                <div className="hs-cue" data-h="cue">
+                  <HeroTicket label={t('scroll')} aria={t('scrollLabel')} stub={t('admit')} />
+                  <p className="hs-cue-note">{t.rich('landB', { b })}</p>
+                </div>
+
+                <div className="hs-copy">
+                  <h1 id="hero-h1" className="hs-h1">
+                    {h1}
+                  </h1>
+                  <p className="hs-sub" data-up="155.5">
+                    {t('sub')}
+                  </p>
+                  <div className="hs-cta" data-up="157.5">
+                    <Link href="/products" className="tix tix-red tix-press hs-btn">
+                      {tc('browseProducts')}
+                    </Link>
+                    <Link href="/wholesale#quote" prefetch={false} className="tix tix-white tix-press hs-btn">
+                      {tc('getBulkQuote')}
+                    </Link>
+                  </div>
+                </div>
+
+                {/* The tray's home. Its parts share one film; the foods sit between back and front. */}
+                <div aria-hidden className="hs-spot" data-spot="land">
+                  <span className="hs-tp hs-tp-back" data-tray>
+                    <PopArt name="hero/box" ratio={1.66} sizes="(min-width:768px) 40vw, 86vw" />
+                  </span>
+                  {FOODS.map((k) => (
+                    <Food key={k} k={k} />
+                  ))}
+                  <span className="hs-tp hs-tp-front" data-tray>
+                    <PopArt name="hero/box-front" ratio={1.66} sizes="(min-width:768px) 40vw, 86vw" />
+                  </span>
+                  <span className="hs-tp hs-tp-lid" data-tray>
+                    <span className="hs-lid" data-h="lid">
+                      <PopArt name="hero/lid" ratio={2.16} sizes="(min-width:768px) 42vw, 90vw" />
+                    </span>
+                  </span>
+                  <span className="hs-tp hs-tp-stamp" data-tray>
+                    <span className="hs-stamp" data-h="stamp">
+                      <span className="hs-stamp-in">{t('sealed')}</span>
+                    </span>
+                  </span>
+                </div>
+              </div>
+
+              <div className="hs-strip" data-h="chrome">
+                <p className="hs-cell">
+                  {t('since')}{' '}
+                  <span className="hs-year" dir="ltr">
+                    1997
+                  </span>
+                </p>
+                <p className="hs-cell">{t('made')}</p>
+                <p className="hs-cell hs-cell-direct">{t('direct')}</p>
+                <p className="hs-cell hs-cell-range">{t('range')}</p>
+              </div>
+            </div>
           </div>
-        </div>
 
-        <div className="order-last lg:order-none lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:self-center lg:ps-6">
-          <HeroProducts items={fan} />
-        </div>
-
-        <h1 className="hero-h1 type-display lg:col-span-12 lg:row-start-2 lg:mt-4">
-          {t.rich('h1', {
-            hot: (chunks: ReactNode) => (
-              <span className="relative inline-block text-red">
-                {chunks}
-                <Steam />
-              </span>
-            ),
-          })}
-        </h1>
-
-        <p className="max-w-[46ch] type-body-l lg:col-span-6 lg:row-start-3">{t('sub')}</p>
-        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:col-span-6 lg:row-start-3 lg:items-end lg:justify-end">
-          <Button href="/products" size="lg" raised>
-            {tc('browseProducts')}
-          </Button>
-          <Button href="/wholesale#quote" variant="secondary" size="lg" prefetch={false}>
-            {tc('getBulkQuote')}
-          </Button>
+          {/* ── Story words, bottom-start (decorative: the H1 says it all) ── */}
+          <div aria-hidden className="hs-story">
+            <div className="hs-frame">
+              <div className="hs-zone" data-spot="zone">
+                <span className="hs-story-tray" data-spot="story" />
+              </div>
+              <div className="hs-words">
+                <p className="hs-mask hs-title">
+                  <span data-in="24" data-out="136">
+                    {t.rich('seal', { m: (c: ReactNode) => <span className="hs-title-m">{c}</span> })}
+                  </span>
+                </p>
+                <ol className="hs-pills">
+                  {steps.map((s, i) => (
+                    <li key={i} className="hs-mask" data-step={i}>
+                      <span data-in={String(25.5 + i * 0.6)} data-out={String(136.4 + i * 0.3)}>
+                        <span className="hs-pill">
+                          <span className="hs-pill-n" dir="ltr">
+                            {i + 1}
+                          </span>
+                          <span className="hs-pill-name">
+                            <span>{s}</span>
+                          </span>
+                        </span>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>

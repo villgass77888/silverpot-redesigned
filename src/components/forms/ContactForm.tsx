@@ -10,6 +10,7 @@ import { TOPICS, contactSchema } from '@/lib/forms/schemas';
 import { Button } from '../primitives/Button';
 import {
   Checkbox,
+  ErrorBurst,
   ErrorSummary,
   Field,
   Honeypot,
@@ -116,7 +117,7 @@ export function ContactForm({
         formError={formError}
         focusKey={focusKey}
       />
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid gap-x-6 gap-y-6 md:grid-cols-2">
         <Field id={id('name')} label={labels.name} required error={err('name')} shakeKey={focusKey}>
           <Input
             id={id('name')}
@@ -219,7 +220,8 @@ export function ContactForm({
           {...register('consent')}
         />
         {errors.consent && (
-          <p id={`${id('consent')}-error`} className="ms-9 mt-1.5 type-small font-semibold text-red">
+          <p id={`${id('consent')}-error`} className="ms-11 mt-2 flex items-center gap-2 type-small font-bold text-red">
+            <ErrorBurst />
             {err('consent')}
           </p>
         )}

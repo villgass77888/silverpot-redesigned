@@ -33,6 +33,24 @@ export const bricolage = localFont({
   display: 'swap',
 });
 
+/** Retro numerals and stickers: "1997", "13 models", prices-on-a-shelf energy. */
+export const rammetto = localFont({
+  src: '../assets/fonts/web/RammettoOne-400.woff2',
+  weight: '400',
+  variable: '--font-rammetto',
+  display: 'swap',
+  preload: false,
+});
+
+/** Marker scrawl: the one loud hand-painted word in a headline. */
+export const caveatBrush = localFont({
+  src: '../assets/fonts/web/CaveatBrush-400.woff2',
+  weight: '400',
+  variable: '--font-caveat-brush',
+  display: 'swap',
+  preload: false,
+});
+
 /** Hand annotations (≤ 12 words). */
 export const gochi = localFont({
   src: '../assets/fonts/web/GochiHand-400.woff2',
@@ -65,6 +83,13 @@ export const plexArabic = localFont({
 });
 
 export function fontVariables(locale: string) {
-  const latin = [bigShoulders.variable, bigShouldersStencil.variable, bricolage.variable, gochi.variable];
+  const latin = [
+    bigShoulders.variable,
+    bigShouldersStencil.variable,
+    bricolage.variable,
+    rammetto.variable,
+    caveatBrush.variable,
+    gochi.variable,
+  ];
   return (locale === 'ar' ? [...latin, lalezar.variable, plexArabic.variable] : latin).join(' ');
 }

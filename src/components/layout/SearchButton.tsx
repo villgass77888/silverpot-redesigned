@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useUI } from '../ui-store';
 import { IconSearch } from '../icons';
 
-/** Header search trigger (§6.2): "Search" + ⌘K / Ctrl K hint on desktop, icon on mobile. */
+/** Header search trigger (§6.2): an oval slot with the shortcut on wide screens, an icon elsewhere. */
 export function SearchButton() {
   const t = useTranslations('nav');
   const open = useUI((s) => s.setSearchOpen);
@@ -18,13 +18,13 @@ export function SearchButton() {
     <button
       type="button"
       onClick={() => open(true)}
-      className="inline-flex size-11 items-center justify-center gap-2 rounded-full font-semibold hover:bg-foil lg:w-auto lg:rounded-btn lg:border-2 lg:border-blue/20 lg:px-3 lg:hover:border-blue"
+      className="bar-search"
       aria-label={t('search')}
       aria-keyshortcuts="Control+K Meta+K /"
     >
       <IconSearch size={22} />
-      <span className="hidden lg:inline">{t('search')}</span>
-      <kbd className="hidden rounded-[5px] border border-blue/30 bg-foil px-1.5 py-0.5 font-sans text-[0.6875rem] font-bold xl:inline">
+      <span className="hidden xl:inline">{t('search')}</span>
+      <kbd className="hidden rounded-full bg-ink px-2 py-1 font-sans text-[0.6875rem] leading-none font-bold text-yellow min-[1480px]:inline">
         {mac ? '⌘K' : 'Ctrl K'}
       </kbd>
     </button>

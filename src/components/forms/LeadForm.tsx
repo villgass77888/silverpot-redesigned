@@ -22,6 +22,7 @@ import { Button } from '../primitives/Button';
 import { Chip } from '../primitives/Chip';
 import {
   Checkbox,
+  ErrorBurst,
   ErrorSummary,
   Field,
   Honeypot,
@@ -214,13 +215,13 @@ export function LeadForm({
       />
 
       {mode === 'wholesale' && items.length > 0 && (
-        <div className="mb-8 rounded-[14px] border-2 border-blue/15 bg-foil px-4">
-          <h3 className="pt-4 type-h4">{tq('inlineHeading')}</h3>
+        <div className="mb-9 rounded-[24px] border-[3px] border-ink bg-cream px-4 sm:px-5">
+          <h3 className="pt-5 type-h3">{tq('inlineHeading')}</h3>
           <QuoteList variant="full" />
         </div>
       )}
 
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid gap-x-6 gap-y-6 md:grid-cols-2">
         <Field id={id('company')} label={labels.company} required error={err('company')} shakeKey={focusKey}>
           <Input
             id={id('company')}
@@ -366,8 +367,8 @@ export function LeadForm({
         </Field>
         {mode === 'wholesale' && (
           <fieldset className="md:col-span-2">
-            <legend className="mb-2 font-semibold">
-              {t('interests')} <span className="type-small font-normal text-blue/80">({t('optional')})</span>
+            <legend className="mb-3 text-[1.0625rem] leading-tight font-extrabold tracking-[-0.02em]">
+              {t('interests')} <span className="type-small font-medium tracking-normal text-ink/70">({t('optional')})</span>
             </legend>
             <Controller
               control={control}
@@ -428,7 +429,8 @@ export function LeadForm({
           {...register('consent')}
         />
         {errors.consent && (
-          <p id={`${id('consent')}-error`} className="ms-9 mt-1.5 type-small font-semibold text-red">
+          <p id={`${id('consent')}-error`} className="ms-11 mt-2 flex items-center gap-2 type-small font-bold text-red">
+            <ErrorBurst />
             {err('consent')}
           </p>
         )}

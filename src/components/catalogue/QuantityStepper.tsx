@@ -33,16 +33,16 @@ export function QuantityStepper({
     onChange(n);
   };
   const btn = cn(
-    'grid shrink-0 place-items-center text-blue transition-colors hover:bg-yellow disabled:opacity-35 disabled:hover:bg-transparent',
+    'grid shrink-0 place-items-center text-ink hover:bg-yellow active:bg-pink disabled:opacity-35 disabled:hover:bg-transparent',
     // Compact on desktop; 44 px targets on touch (§12.2).
     size === 'sm' ? 'size-10 pointer-coarse:size-11' : 'size-11',
   );
 
   return (
-    <div className={cn('inline-flex items-center rounded-btn border-2 border-blue bg-white', className)}>
+    <div className={cn('inline-flex items-center overflow-clip rounded-[14px] border-[3px] border-ink bg-white text-ink', className)}>
       <button
         type="button"
-        className={cn(btn, 'rounded-s-[8px]')}
+        className={cn(btn, 'rounded-s-[11px]')}
         onClick={() => commit(String(value - 1))}
         disabled={value <= 1}
         aria-label={t('decrease')}
@@ -72,13 +72,13 @@ export function QuantityStepper({
           }
         }}
         className={cn(
-          'w-14 border-x-2 border-blue/20 bg-transparent text-center font-display font-extrabold tabular outline-none focus-visible:bg-yellow',
-          size === 'sm' ? 'h-10 text-xl' : 'h-11 text-2xl',
+          'border-x-[3px] border-ink bg-transparent text-center font-retro leading-none outline-none focus-visible:bg-yellow',
+          size === 'sm' ? 'h-10 w-12 text-base pointer-coarse:h-11' : 'h-11 w-20 text-xl',
         )}
       />
       <button
         type="button"
-        className={cn(btn, 'rounded-e-[8px]')}
+        className={cn(btn, 'rounded-e-[11px]')}
         onClick={() => commit(String(value + 1))}
         disabled={value >= 9999}
         aria-label={t('increase')}
@@ -108,7 +108,7 @@ export function UnitToggle({
     <div
       role="radiogroup"
       aria-label={tp('unit')}
-      className={cn('inline-flex rounded-full border-2 border-blue bg-white p-0.5', className)}
+      className={cn('inline-flex rounded-full border-[3px] border-ink bg-white p-0.5 text-ink', className)}
     >
       {opts.map((o) => (
         <button
@@ -118,9 +118,9 @@ export function UnitToggle({
           aria-checked={value === o}
           onClick={() => onChange(o)}
           className={cn(
-            'rounded-full px-3 font-semibold transition-colors',
+            'rounded-full px-4 font-bold',
             size === 'sm' ? 'min-h-9 text-sm pointer-coarse:min-h-11' : 'min-h-10 pointer-coarse:min-h-11',
-            value === o ? 'bg-blue text-white' : 'hover:bg-foil',
+            value === o ? 'bg-blue text-yellow' : 'hover:bg-yellow',
           )}
         >
           {t(o)}

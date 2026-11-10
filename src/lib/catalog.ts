@@ -1,5 +1,5 @@
 import { categoryBySlug } from '@/data/categories';
-import { productHref, products } from '@/data/products';
+import { displayNames, productHref, products } from '@/data/products';
 import type { CategorySlug, Product, Subtype } from '@/data/types';
 import { useCaseLabels } from '@/data/usecases';
 import {
@@ -22,7 +22,10 @@ export interface CardProduct {
   subtype: Subtype;
   familyLabel: string;
   familyShort: string;
+  /** Plain display name ("Takeaway rectangle with lid"), see `productDisplayName`. Shown first everywhere. */
   name: string;
+  /** The catalogue name with the model code ("Aluminium Container with Lid – 8325"). */
+  fullName: string;
   shortName: string;
   tagline: string;
   namePending: boolean;
@@ -41,10 +44,24 @@ export interface CardProduct {
   /** Shown as a sticker only when confirmed (or in review mode). */
   compartmentSticker: 2 | 3 | null;
   rollWidth: 30 | 45 | null;
+  /** Roll lengths as listed (the catering 150 m / 300 m reading is a placeholder, like on the product page). */
+  rollLengths: { value: number; unit: 'sqft' | 'm' }[];
+  /** Only true when confirmed. */
+  lidIncluded: boolean;
   hasLengthChoice: boolean;
   sortKey: number;
   featured: boolean;
   goodFor: string[];
+}
+
+/**
+ * The name buyers read first: plain words for shape, compartments, lid, use or roll size
+ * (src/data/products.ts `displayNames`). The model code is shown separately as a small
+ * "Model 8325" label. SEO titles, JSON-LD and WhatsApp keep `productName` (with the code).
+ */
+export function productDisplayName(p: Product, locale: string): string {
+  const d = displayNames[p.id];
+  return d ? tx(d, locale) : productName(p, locale);
 }
 
 const FAMILY_SHORT: Record<CategorySlug, { en: string; ar: string }> = {
@@ -69,7 +86,8 @@ export function toCard(p: Product, locale: string): CardProduct {
     subtype: p.subtype,
     familyLabel: tx(categoryBySlug.get(p.category)!.shortName, locale),
     familyShort: tx(FAMILY_SHORT[p.category], locale),
-    name: productName(p, locale),
+    name: productDisplayName(p, locale),
+    fullName: productName(p, locale),
     shortName: productShortName(p, locale),
     tagline: productTagline(p, locale),
     namePending: productCopyPending(p),
@@ -87,6 +105,8 @@ export function toCard(p: Product, locale: string): CardProduct {
     compartments: comp.value ?? null,
     compartmentSticker: showComp,
     rollWidth: p.specs.rollWidthCm.value ?? null,
+    rollLengths: p.specs.rollLengths.value ?? [],
+    lidIncluded: !!(p.specs.lidIncluded.confirmed && p.specs.lidIncluded.value),
     hasLengthChoice: (p.specs.rollLengths.value?.length ?? 0) > 1,
     sortKey: p.sortKey,
     featured: !!p.featured,

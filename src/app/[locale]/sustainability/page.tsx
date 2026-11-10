@@ -1,12 +1,13 @@
+import type { ReactNode } from 'react';
 import type { Metadata } from 'next';
-import { AfterlifeLoop } from '@/components/illustrations/AfterlifeLoop';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { AfterlifeSteps } from '@/components/sustainability/AfterlifeSteps';
+import { CollectScene } from '@/components/sustainability/CollectScene';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
-import { Crinkle } from '@/components/brand/Crinkle';
-import { Button } from '@/components/primitives/Button';
-import { Pending } from '@/components/primitives/Pending';
-import { Rivets } from '@/components/primitives/Motifs';
-import { IconCheck } from '@/components/icons';
+import { PopArt } from '@/components/pop/Art';
+import { EdgeScallop, EdgeWaves, EdgeZigzag } from '@/components/pop/Edges';
+import { Marker, Ticket, YearTab } from '@/components/pop/Shapes';
+import { Pending, richTags } from '@/components/primitives/Pending';
 import { site } from '@/data/site';
 import { pageMetadata } from '@/lib/seo';
 
@@ -20,114 +21,116 @@ export async function generateMetadata({
   return pageMetadata({ locale, path: '/sustainability', title: t('title'), description: t('description') });
 }
 
-/** Sustainability (§7.8). General, true statements about aluminium only; no company claims. */
+/**
+ * Sustainability (§7.8), v2: the About page's label language. General, true statements about
+ * aluminium only; no company claims.
+ */
 export default async function SustainabilityPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('sustainability');
   const tc = await getTranslations('common');
   const tn = await getTranslations('nav');
+  const rich = {
+    ...richTags(),
+    ln: (c: ReactNode) => <span className="ab-ln">{c}</span>,
+    hl: (c: ReactNode) => <Marker className="text-blue">{c}</Marker>,
+  };
+  const marker = (cls: string) => ({ ...rich, mk: (c: ReactNode) => <Marker className={cls}>{c}</Marker> });
+  const steps = (['1', '2', '3', '4', '5'] as const).map((n) => t(`afterlife.${n}`));
 
   return (
     <>
-      {/* 1. Hero */}
-      <section className="on-red grain relative overflow-hidden bg-red text-white">
-        <div className="relative z-[2] shell grid items-end gap-10 pt-10 pb-16 md:pt-14 lg:grid-cols-12 lg:pb-24">
-          <div className="lg:col-span-8">
-            <Breadcrumbs
-              items={[{ name: tn('sustainability'), path: '/sustainability' }]}
-              className="mb-8 text-white/90"
-            />
-            <h1 className="max-w-[12ch] type-display">
-              {t.rich('h1', { hl: (c) => <span className="text-yellow">{c}</span> })}
-            </h1>
-            <p className="mt-6 max-w-[54ch] type-body-l">{t('sub')}</p>
-          </div>
-          {/* Off-centre on phones so the speech bubble (which grows to his left) stays on screen */}
-          <div className="ms-auto me-4 w-44 pt-16 sm:mx-auto sm:w-56 lg:col-span-4">
-            <Crinkle
-              pose="wave"
-              halo
-              track
-              talkOn={1}
-              className="crinkle-hop cursor-pointer"
-              speech={t('bubble')}
-              speechSide="start"
-            />
+      {/* 1. Hero: use once, recycle forever */}
+      <section className="su-hero on-light bg-mint text-ink" data-reveal-skip>
+        <div className="ab-wrap">
+          <Breadcrumbs items={[{ name: tn('sustainability'), path: '/sustainability' }]} className="ab-crumbs" />
+          <p className="ab-label su-hero-label">{t('heroLabel')}</p>
+          <h1 className="su-h1">{t.rich('h1', rich)}</h1>
+          <div className="su-sub">
+            {t.rich('sub', {
+              ...rich,
+              l: (c) => <p className="su-sub-l">{c}</p>,
+              r: (c) => (
+                <>
+                  <YearTab top={t('tabTop')} year={t('tabYear')} color="ink" className="su-tab" />
+                  <p className="su-sub-r">{c}</p>
+                </>
+              ),
+            })}
           </div>
         </div>
+        <CollectScene speech={t('bubble')} alt={t('collectAlt')} />
       </section>
+      <EdgeWaves top="mint" bottom="blue" line="ink" />
 
-      {/* 2. The afterlife of a container — a real cycle, numbered 1–5 */}
-      <section className="on-light bg-white section-pad text-blue">
-        <div className="shell grid items-center gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <h2 className="type-h2">{t('afterlifeH2')}</h2>
-            <ol className="mt-8 space-y-4" data-reveal-stagger="start">
-              {(['1', '2', '3', '4', '5'] as const).map((n) => (
-                <li key={n} className="flex items-baseline gap-4 border-b-2 border-blue/15 pb-4">
-                  <span className="font-display text-5xl leading-none font-black tabular" aria-hidden>
-                    {n}
-                  </span>
-                  <span className="type-h4">{t(`afterlife.${n}`)}</span>
-                </li>
-              ))}
-            </ol>
-            <p className="mt-4 -rotate-2 type-hand text-red">↻ {t('loopNote')}</p>
-          </div>
-          <div className="mx-auto w-full max-w-xl lg:col-span-7">
-            <AfterlifeLoop className="block h-auto w-full overflow-visible" />
-          </div>
+      {/* 2. The afterlife of a container: five stamps, round again */}
+      <section className="su-cycle on-blue bg-blue text-white">
+        <div className="ab-wrap">
+          <h2 className="ab-h2 su-h2">{t.rich('afterlifeH2', marker('text-yellow'))}</h2>
+          <AfterlifeSteps steps={steps} note={t('loopNote')} />
         </div>
       </section>
+      <EdgeZigzag top="blue" bottom="yellow" line="ink" />
 
-      {/* 3. How to recycle us properly — a checklist styled as a DataPlate */}
-      <section className="on-light bg-foil section-pad text-blue">
-        <div className="shell grid gap-10 lg:grid-cols-12">
-          <h2 className="type-h2 lg:col-span-5">{t('howH2')}</h2>
-          <div className="relative rounded-plate bg-white px-6 pt-6 pb-4 shadow-[inset_0_0_0_1px_rgb(14_42_140/0.12)] lg:col-span-7">
-            <Rivets />
-            <ul className="divide-y divide-blue-12">
-              {(['1', '2', '3', '4'] as const).map((n) => (
-                <li key={n} className="flex gap-4 py-4">
-                  <span
-                    className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full border-2 border-blue bg-yellow"
-                    aria-hidden
-                  >
-                    <IconCheck size={14} />
-                  </span>
-                  <p className="type-body-l">
-                    {t(`how.${n}`)}
-                    {n === '2' && (
-                      <>
-                        {' '}
-                        <Pending note={t('how.2note')} />
-                      </>
-                    )}
-                  </p>
-                </li>
-              ))}
-            </ul>
+      {/* 3. How to recycle us properly */}
+      <section className="su-how on-yellow bg-yellow text-ink">
+        <div className="ab-wrap">
+          <div className="su-how-head">
+            <h2 className="ab-h2">{t.rich('howH2', marker('text-blue'))}</h2>
+            <PopArt name="scrap/1" ratio={586 / 565} sizes="200px" className="su-how-art" />
           </div>
+          <ol className="su-list" role="list" data-reveal-stagger="up">
+            {(['1', '2', '3', '4'] as const).map((n, i) => (
+              <li key={n} className="su-item">
+                <span className="su-check" aria-hidden>
+                  <svg viewBox="0 0 48 48" focusable="false">
+                    <circle cx="24" cy="24" r="22.5" fill={`var(--color-${i % 2 ? 'red' : 'blue'})`} stroke="var(--color-ink)" strokeWidth="3" />
+                    <path
+                      d="M14 25l7 7l13-15"
+                      fill="none"
+                      stroke="var(--color-yellow)"
+                      strokeWidth="5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </span>
+                <p className="su-item-text">
+                  {t.rich(`how.${n}`, rich)}
+                  {n === '2' && (
+                    <>
+                      {' '}
+                      <Pending note={t('how.2note')} />
+                    </>
+                  )}
+                </p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
+      <EdgeScallop top="yellow" bottom="red" line="ink" />
 
       {/* 4. What we're doing (flag off until the client supplies initiatives) */}
       {site.flags.showSustainabilityActions && (
-        <section className="on-light bg-white section-pad text-blue">
-          <div className="shell">
+        <section className="on-light bg-white section-pad text-ink">
+          <div className="ab-wrap">
             <h2 className="type-h2">{t('doingH2')}</h2>
           </div>
         </section>
       )}
 
       {/* 5. CTA */}
-      <section className="on-yellow grain bg-yellow py-16 text-blue">
-        <div className="relative z-[2] shell flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
-          <h2 className="max-w-[18ch] type-h2">{t('ctaH2')}</h2>
-          <Button href="/contact" size="lg" raised>
-            {tc('askUs')}
-          </Button>
+      <section className="su-cta on-red bg-red text-white">
+        <div className="ab-wrap su-cta-grid">
+          <div className="su-cta-copy">
+            <h2 className="ab-h2 su-cta-h2">{t.rich('ctaH2', marker('text-yellow'))}</h2>
+            <Ticket href="/contact" size="lg" fill="yellow" ink="blue" stroke="ink" className="su-cta-btn">
+              {tc('askUs')}
+            </Ticket>
+          </div>
+          <PopArt name="aloom/phone" ratio={572 / 707} sizes="(min-width:1024px) 300px, 50vw" className="su-cta-art" />
         </div>
       </section>
     </>

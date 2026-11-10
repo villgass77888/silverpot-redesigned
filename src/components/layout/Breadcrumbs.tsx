@@ -14,24 +14,24 @@ export async function Breadcrumbs({ items, className }: { items: Crumb[]; classN
   return (
     <>
       <JsonLd data={breadcrumbSchema(locale, all)} />
-      <nav aria-label={t('breadcrumb')} className={cn('type-small', className)}>
-        <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
+      <nav aria-label={t('breadcrumb')} className={cn('pop-crumbs', className)}>
+        <ol className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           {all.map((c, i) => {
             const last = i === all.length - 1;
             return (
-              <li key={c.path} className="inline-flex items-center gap-2">
+              <li key={c.path} className="inline-flex items-center gap-2.5">
                 {last ? (
-                  <span aria-current="page" className="font-bold">
+                  <span aria-current="page">
                     <bdi>{c.name}</bdi>
                   </span>
                 ) : (
                   <>
-                    <Link href={c.path} className="underline-offset-4 hover:underline">
+                    <Link href={c.path} className="inline-flex min-h-8 items-center">
                       {c.name}
                     </Link>
-                    <span aria-hidden className="opacity-50">
-                      /
-                    </span>
+                    <svg viewBox="0 0 40 40" className="size-3.5" aria-hidden focusable="false">
+                      <path d="M20 2c2 11 5 14 16 18c-11 3-14 7-16 18c-2-11-6-15-16-18c10-4 14-7 16-18Z" fill="currentColor" />
+                    </svg>
                   </>
                 )}
               </li>

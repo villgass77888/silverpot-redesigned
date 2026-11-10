@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { AddToQuote } from '../quote/AddToQuote';
 import { QuantityStepper, UnitToggle } from './QuantityStepper';
+import { buttonClasses } from '../primitives/Button';
 import { Chip } from '../primitives/Chip';
 import { IconWhatsApp } from '../icons';
 import { waHref } from '@/lib/whatsapp';
@@ -45,8 +46,8 @@ export function ProductPurchase({
   return (
     <>
       {lengths.length > 1 && (
-        <div role="group" aria-label={t('length')} className="mt-6 flex flex-wrap items-center gap-2">
-          <span className="me-1 type-small font-bold" aria-hidden>
+        <div role="group" aria-label={t('length')} className="pd-row flex flex-wrap items-center gap-3">
+          <span className="me-1 font-bold" aria-hidden>
             {t('length')}
           </span>
           {lengths.map((l) => (
@@ -57,12 +58,12 @@ export function ProductPurchase({
         </div>
       )}
 
-      <div className="mt-6 hidden flex-col gap-4 md:flex">
+      <div className="pd-row hidden flex-col gap-5 md:flex">
         <div className="flex flex-wrap items-center gap-3">
           <UnitToggle value={unit} onChange={setUnit} />
           <QuantityStepper value={qty} onChange={setQty} />
         </div>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-4">
           <AddToQuote
             productId={productId}
             code={code}
@@ -73,14 +74,14 @@ export function ProductPurchase({
             source="pdp"
             thumb={thumb}
             size="lg"
-            className="min-w-56 flex-1"
+            className="min-w-52 flex-1"
           />
           <a
             href={wa}
             target="_blank"
             rel="noopener noreferrer"
             onClick={onWa}
-            className="inline-flex min-h-14 flex-1 press items-center justify-center gap-2.5 rounded-btn border-2 border-blue bg-white px-6 text-lg font-bold"
+            className={buttonClasses({ variant: 'whatsapp', size: 'lg', className: 'flex-1 px-5' })}
           >
             <IconWhatsApp size={22} />
             {tc('askWhatsApp')}
@@ -89,10 +90,10 @@ export function ProductPurchase({
       </div>
 
       {/* Mobile: unit toggle inline, stepper + actions in the sticky bottom bar */}
-      <div className="mt-6 md:hidden">
+      <div className="pd-row md:hidden">
         <UnitToggle value={unit} onChange={setUnit} />
       </div>
-      <div className="mobile-bottom-bar on-light fixed inset-x-0 bottom-0 z-[60] flex items-center gap-2 border-t-2 border-blue bg-white px-3 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] md:hidden">
+      <div className="mobile-bottom-bar on-light fixed inset-x-0 bottom-0 z-[60] flex items-center gap-3 border-t-[3px] border-ink bg-yellow px-3 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] md:hidden">
         <QuantityStepper value={qty} onChange={setQty} size="sm" />
         <AddToQuote
           productId={productId}
@@ -103,8 +104,8 @@ export function ProductPurchase({
           note={note}
           source="pdp"
           thumb={thumb}
-          size="md"
-          className="min-w-0 flex-1 px-3"
+          size="sm"
+          className="min-w-0 flex-1 !px-2"
         />
         <a
           href={wa}
@@ -112,7 +113,7 @@ export function ProductPurchase({
           rel="noopener noreferrer"
           onClick={onWa}
           aria-label={tc('askWhatsApp')}
-          className="grid size-12 shrink-0 press place-items-center rounded-btn border-2 border-blue bg-white"
+          className={buttonClasses({ variant: 'whatsapp', size: 'sm', className: 'size-12 shrink-0 !px-0' })}
         >
           <IconWhatsApp size={22} />
         </a>

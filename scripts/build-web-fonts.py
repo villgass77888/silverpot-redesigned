@@ -39,7 +39,9 @@ ARABIC = "".join(chr(c) for c in range(0x0600, 0x0700)) + "\u200c\u200d\u200e\u2
 FONTS = [
     ("bigshoulders/BigShoulders%5Bopsz,wght%5D.ttf", "BigShoulders-Display-800-900.woff2", LATIN, {"opsz": 72, "wght": (800, 900)}),
     ("bigshouldersstencil/BigShouldersStencil%5Bopsz,wght%5D.ttf", "BigShouldersStencil-Display-900.woff2", LATIN, {"opsz": 72, "wght": 900}),
-    ("bricolagegrotesque/BricolageGrotesque%5Bopsz,wdth,wght%5D.ttf", "BricolageGrotesque-400-800.woff2", LATIN, {"wdth": 100, "wght": (400, 800)}),
+    ("figtree/Figtree%5Bwght%5D.ttf", "Figtree-400-900.woff2", LATIN, {"wght": (400, 900)}),
+    ("rammettoone/RammettoOne-Regular.ttf", "RammettoOne-400.woff2", LATIN, None),
+    ("caveatbrush/CaveatBrush-Regular.ttf", "CaveatBrush-400.woff2", LATIN, None),
     ("gochihand/GochiHand-Regular.ttf", "GochiHand-400.woff2", LATIN, None),
     ("ibmplexsansarabic/IBMPlexSansArabic-Regular.ttf", "IBMPlexSansArabic-400.woff2", ARABIC, None),
     ("ibmplexsansarabic/IBMPlexSansArabic-Medium.ttf", "IBMPlexSansArabic-500.woff2", ARABIC, None),

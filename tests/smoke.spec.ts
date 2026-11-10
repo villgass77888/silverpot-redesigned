@@ -87,7 +87,7 @@ test.describe('catalogue and quote', () => {
     await page.getByRole('button', { name: 'Add to quote' }).first().click();
     await page.reload();
     await page.goto('/quote');
-    await expect(page.getByText('Aluminium Container with Lid – 8325').first()).toBeVisible();
+    await expect(page.locator('#main').getByText('Takeaway rectangle with lid').first()).toBeVisible();
     const href = await page.evaluate(() => {
       const raw = window.localStorage.getItem('silverpot-quote-v1');
       return raw ? JSON.parse(raw).state.items : [];

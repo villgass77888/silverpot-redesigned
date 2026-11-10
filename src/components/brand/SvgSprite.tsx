@@ -21,6 +21,11 @@ export function SvgSprite() {
             yChannelSelector="G"
           />
         </filter>
+        {/* Dry marker edge for painted words */}
+        <filter id="sp-rough" x="-10%" y="-20%" width="120%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="11" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
       </defs>
       <symbol id="sp-logo" viewBox={LOGO.viewBox}>
         <LogoShapes />

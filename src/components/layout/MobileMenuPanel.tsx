@@ -1,25 +1,24 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import { Dialog } from 'radix-ui';
 import { useReturnFocus } from '../useReturnFocus';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
 import { useUI } from '../ui-store';
-import { IconCaretDown, IconClose, IconPhone } from '../icons';
-import { Crinkle } from '../brand/Crinkle';
+import { IconCaretDown, IconClose, IconPhone, IconWhatsApp } from '../icons';
+import { HeaderLogo } from './HeaderLogo';
 import { LanguageToggle } from './LanguageToggle';
-import { buttonClasses } from '../primitives/Button';
 import { waHref } from '@/lib/whatsapp';
 import { site, telHref } from '@/data/site';
 import { cn } from '@/lib/cn';
-import { IconWhatsApp } from '../icons';
 import type { MegaColumn } from './MegaMenu';
 
 /**
- * Mobile menu (§6.2): full-screen Yellow overlay, giant links stamping in with a 45ms
- * stagger, Products expands into the three families, Call + WhatsApp at the bottom,
- * Crinkle peeking from the corner. Focus trapped, Esc closes (Radix Dialog).
+ * Mobile menu (§6.2, v2): a full-screen ruled label. Links on 2px rules, Products expands into
+ * the three families (cutout, name, count) plus All products and the size finder; call and
+ * WhatsApp on a blue band at the bottom. Focus trapped, Esc closes (Radix Dialog).
  * Loaded on first open (see MobileMenu.tsx) so Radix stays out of first-load JS.
  */
 export function MobileMenuPanel({
@@ -35,6 +34,7 @@ export function MobileMenuPanel({
   const open = useUI((s) => s.menuOpen);
   const setOpen = useUI((s) => s.setMenuOpen);
   const [productsOpen, setProductsOpen] = useState(false);
+  const [family, setFamily] = useState<string | null>(null);
   const pathname = usePathname();
   const lastPath = useRef(pathname);
   // Close on navigation (not on mount: this panel mounts lazily on first open).
@@ -45,65 +45,144 @@ export function MobileMenuPanel({
     }
   }, [pathname, setOpen]);
 
-  const big =
-    'block py-1.5 font-[family-name:var(--font-heading)] text-[2.75rem] leading-[1.02] font-extrabold tracking-[-0.03em]';
-  const stamp = (i: number) => ({ animation: `sp-link-stamp 320ms var(--ease-stamp) ${80 + i * 45}ms both` });
+  const stamp = (i: number) => ({ animation: `sp-link-stamp 260ms var(--ease-stamp) ${60 + i * 35}ms both` });
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Portal>
         <Dialog.Content
           {...returnFocus}
-          className="on-yellow grain fixed inset-0 z-[80] flex flex-col overflow-y-auto bg-yellow text-blue"
-          style={{ animation: 'sp-overlay-in 160ms linear both' }}
+          className="menu-poster on-light fixed inset-0 z-[80] flex flex-col overflow-x-clip overflow-y-auto"
+          style={{ animation: 'sp-overlay-in 120ms steps(2) both' }}
           aria-describedby={undefined}
         >
           <Dialog.Title className="sr-only">{t('menu')}</Dialog.Title>
-          <div className="shell flex h-[var(--header-h)] shrink-0 items-center justify-between border-b-2 border-blue">
-            <span className="font-display text-2xl font-black tracking-tight">SILVERPOT</span>
-            <Dialog.Close className="inline-flex min-h-11 press items-center gap-1.5 rounded-btn border-2 border-blue bg-white px-3.5 font-bold">
-              <IconClose size={18} />
+          <div className="menu-top">
+            <HeaderLogo className="h-[52px] w-auto" />
+            <Dialog.Close className="tix tix-white tix-press gap-1.5 px-4 text-sm font-extrabold">
+              <IconClose size={16} />
               {t('closeMenu')}
             </Dialog.Close>
           </div>
 
-          <nav aria-label={t('main')} className="relative z-[2] shell flex-1 py-6">
+          <nav aria-label={t('main')} className="relative z-[2] flex-1 px-5 pt-2 pb-8">
             <ul>
               <li style={stamp(0)}>
                 <button
                   type="button"
-                  className={cn(big, 'flex w-full items-center justify-between text-start')}
+                  className="menu-big flex w-full items-center justify-between text-start"
                   aria-expanded={productsOpen}
                   onClick={() => setProductsOpen((o) => !o)}
                 >
                   {t('products')}
-                  <IconCaretDown
-                    size={30}
-                    className={cn('transition-transform', productsOpen && 'rotate-180')}
-                  />
+                  <span
+                    className={cn(
+                      'grid size-9 shrink-0 place-items-center rounded-full border-[2.5px] border-ink bg-white transition-transform duration-200',
+                      productsOpen && 'rotate-180',
+                    )}
+                  >
+                    <IconCaretDown size={16} />
+                  </span>
                 </button>
                 <div
-                  className="grid transition-[grid-template-rows] duration-200"
-                  style={{ gridTemplateRows: productsOpen ? '1fr' : '0fr' }}
+                  className="grid transition-[grid-template-rows,visibility] duration-200"
+                  style={{
+                    gridTemplateRows: productsOpen ? '1fr' : '0fr',
+                    visibility: productsOpen ? 'visible' : 'hidden',
+                  }}
                 >
                   <ul className="overflow-hidden" aria-label={t('families')}>
-                    {columns.map((c) => (
-                      <li key={c.slug}>
-                        <Link
-                          href={`/products/${c.slug}`}
-                          className="flex min-h-12 items-center justify-between border-b border-blue/20 py-2 text-xl font-bold"
+                    {columns.map((c, i) => {
+                      const on = family === c.slug;
+                      const listId = `menu-fam-${c.slug}`;
+                      return (
+                        <li
+                          key={c.slug}
+                          className={cn(
+                            'menu-fam',
+                            `mega-tone--${c.tone}`,
+                            i === 0 && 'pt-1',
+                            on && 'is-open',
+                          )}
                         >
-                          {c.name}
-                          <span className="type-small">{c.countLabel}</span>
-                        </Link>
-                      </li>
-                    ))}
-                    <li>
-                      <Link
-                        href="/products"
-                        className="flex min-h-12 items-center py-2 text-xl font-bold underline underline-offset-4"
-                      >
+                          <button
+                            type="button"
+                            className="menu-family"
+                            aria-expanded={on}
+                            aria-controls={listId}
+                            onClick={() => setFamily(on ? null : c.slug)}
+                          >
+                            <span className="relative block h-11 w-14 shrink-0" aria-hidden>
+                              {c.thumb && (
+                                <Image
+                                  src={c.thumb}
+                                  alt=""
+                                  fill
+                                  sizes="56px"
+                                  quality={78}
+                                  className="object-contain"
+                                />
+                              )}
+                            </span>
+                            <span className="min-w-0 flex-1 text-start">
+                              <span className="block leading-tight font-extrabold">{c.shortName}</span>
+                              <span className="menu-family-count">{c.countLabel}</span>
+                            </span>
+                            <span className="menu-fam-caret" aria-hidden>
+                              <IconCaretDown size={14} />
+                            </span>
+                          </button>
+                          <div className="menu-fam-body" id={listId} hidden={!on}>
+                            <ul className="menu-tiles">
+                              {c.items.map((p) => (
+                                <li key={p.id}>
+                                  <Link href={p.href} className="menu-prod">
+                                    <span className="menu-prod-pic" aria-hidden>
+                                      {p.thumb ? (
+                                        <Image
+                                          src={p.thumb}
+                                          alt=""
+                                          fill
+                                          sizes="150px"
+                                          quality={78}
+                                          className="object-contain"
+                                        />
+                                      ) : (
+                                        tc('photoComingSoon')
+                                      )}
+                                    </span>
+                                    <span className="min-w-0 flex-1">
+                                      {p.name}
+                                      {p.code && (
+                                        <span className="mega-item-code">
+                                          <span className="sr-only">{`, ${t('model')} `}</span>
+                                          <bdi dir="ltr">{p.code}</bdi>
+                                        </span>
+                                      )}
+                                    </span>
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                            <Link
+                              href={`/products/${c.slug}`}
+                              className="tix tix-white mega-all menu-fam-all"
+                            >
+                              {t('megaAll', { name: c.name.toLowerCase() })}
+                              <span aria-hidden className="mega-arrow">
+                                →
+                              </span>
+                            </Link>
+                          </div>
+                        </li>
+                      );
+                    })}
+                    <li className="flex flex-wrap gap-x-6 pt-1 pb-4">
+                      <Link href="/products" className="menu-sub">
                         {t('allProducts')}
+                      </Link>
+                      <Link href="/size-finder" className="menu-sub">
+                        {t('megaFinderKicker')}
                       </Link>
                     </li>
                   </ul>
@@ -111,7 +190,11 @@ export function MobileMenuPanel({
               </li>
               {navLinks.map((l, i) => (
                 <li key={l.href} style={stamp(i + 1)}>
-                  <Link href={l.href} className={big}>
+                  <Link
+                    href={l.href}
+                    className="menu-big block"
+                    aria-current={pathname === l.href ? 'page' : undefined}
+                  >
                     {l.label}
                   </Link>
                 </li>
@@ -119,37 +202,36 @@ export function MobileMenuPanel({
             </ul>
           </nav>
 
-          <div className="relative z-[2] shell grid gap-3 pb-[calc(24px+env(safe-area-inset-bottom))]">
-            <a
-              href={telHref(site.phones.landline.e164)}
-              className={buttonClasses({ variant: 'secondary', size: 'lg', full: true })}
-              data-track="call_click"
-              data-track-location="menu"
-            >
-              <IconPhone size={20} />
-              <span>
-                {tc('call', { phone: '' })}
-                <bdi dir="ltr">{site.phones.landline.display}</bdi>
-              </span>
-            </a>
-            <a
-              href={waHref()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={buttonClasses({ variant: 'primary', size: 'lg', full: true })}
-              data-track="whatsapp_click"
-              data-track-location="menu"
-            >
-              <IconWhatsApp size={20} />
-              {tc('chatWhatsApp')}
-            </a>
-            <div className="flex items-center justify-between pt-2">
-              <LanguageToggle />
+          <div className="relative z-[2] shrink-0 border-t-[2.5px] border-ink">
+            <div className="on-blue grid gap-3 bg-blue px-5 pt-5 pb-[calc(20px+env(safe-area-inset-bottom))] text-white">
+              <div className="grid gap-3 min-[430px]:grid-cols-2">
+                <a
+                  href={telHref(site.phones.landline.e164)}
+                  className="tix tix-white tix-press min-h-12 gap-2 px-4 text-[0.9375rem] font-extrabold"
+                  data-track="call_click"
+                  data-track-location="menu"
+                >
+                  <IconPhone size={20} />
+                  <span className="whitespace-nowrap">
+                    {tc('call', { phone: '' })}
+                    <bdi dir="ltr">{site.phones.landline.display}</bdi>
+                  </span>
+                </a>
+                <a
+                  href={waHref()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="tix tix-press min-h-12 gap-2 px-4 text-[0.9375rem] font-extrabold"
+                  data-track="whatsapp_click"
+                  data-track-location="menu"
+                >
+                  <IconWhatsApp size={20} />
+                  {tc('chatWhatsApp')}
+                </a>
+              </div>
+              <LanguageToggle tone="dark" className="pt-1" />
             </div>
           </div>
-          <span className="pointer-events-none absolute end-4 bottom-0 z-[1] w-28 translate-y-[38%]">
-            <Crinkle pose="peek" />
-          </span>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

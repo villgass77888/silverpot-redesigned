@@ -28,7 +28,7 @@ export function TrayGlyph({ className }: { className?: string }) {
 }
 
 /**
- * Header Quote button (§6.2): White, 3px outline, shadow-sm, Red count badge, "Quote (3)".
+ * Header Quote ticket (§6.2): red admission ticket with the item count on its tear-off stub.
  * `data-quote-target` is where the fly-to-quote ghost lands (§4.3-3).
  */
 export function QuoteButton() {
@@ -55,30 +55,19 @@ export function QuoteButton() {
       onClick={() => setOpen(true)}
       data-quote-target
       aria-label={t('quoteLabel', { count })}
-      className="relative inline-flex min-h-11 press items-center gap-2 rounded-btn border-[3px] border-blue bg-white px-2.5 font-bold lg:px-3.5"
+      className="tix tix-red tix-press rotate-2 font-extrabold"
     >
-      <TrayGlyph className="size-6" />
-      <span className="hidden lg:inline">
-        {t('quote')} <span className="tabular">({count})</span>
+      <span className="flex items-center gap-2 ps-2.5 pe-2 lg:ps-4 lg:pe-3">
+        <TrayGlyph className="size-6" />
+        <span className="hidden lg:inline">{t('quote')}</span>
       </span>
       <span
         aria-hidden
         onAnimationEnd={() => setStamp(false)}
-        className={cn(
-          'absolute -end-2.5 -top-2.5 grid h-6 min-w-6 place-items-center rounded-full border-2 border-white bg-red px-1 text-xs font-bold text-white tabular lg:hidden',
-          count === 0 && 'hidden',
-          stamp && 'badge-stamp',
-        )}
+        className={cn('tix-stub tabular', count === 0 && 'max-lg:hidden', stamp && 'badge-stamp')}
       >
         {count}
       </span>
-      <span
-        aria-hidden
-        className={cn(
-          'pointer-events-none absolute inset-0 hidden rounded-[7px] lg:block',
-          stamp && 'badge-stamp',
-        )}
-      />
     </button>
   );
 }

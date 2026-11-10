@@ -6,7 +6,7 @@ import { cn } from '@/lib/cn';
 const DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
 /**
- * Mechanical digit wheels (§3.7-9, §4.3-6). Rolls up from 0000 once, when 50% in view,
+ * Fruit-machine digit wheels, as wide as the font they are set in. Rolls up from 0000 once, when 50% in view,
  * each wheel stopping in sequence. Server-renders the real value (no-JS and crawlers
  * see "1997"); static with reduced motion.
  */
@@ -59,7 +59,7 @@ export function Odometer({
               className={cn('relative inline-block h-[1em] overflow-hidden leading-none', cellClassName)}
             >
               <span
-                className="flex w-[0.56em] flex-col items-center"
+                className="flex min-w-[0.56em] flex-col items-center"
                 style={{
                   transform: `translateY(${-pos * 10}%)`,
                   transition:

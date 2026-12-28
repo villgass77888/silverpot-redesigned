@@ -1,10 +1,10 @@
 /* Pop layer: home hero (a retro packaging label that plays one scroll story) and the conveyor strip.
    Owned by the hero builder; see docs/POP_DESIGN.md (v2) and references/ (1).mp4 for the choreography.
-   Default = the poster, then the ending under it (no JS, reduced motion, old browsers).
+   Default = the poster alone, box closed (no JS, reduced motion, old browsers).
    `@media (scripting: enabled) and (prefers-reduced-motion: no-preference)` = the sticky story,
-   which HeroDirector scrubs. Inside the camera (.hs-safe), bottom to top: fields (z -1) · label ·
-   story words (z 2) · tray back (z 5) · foods (z 6, 7) · tray front (z 8) · lid (z 9) · stamp (z 10).
-   The label must not form a stacking context, so the tray parts inside it can rise above the words. */
+   which HeroDirector plays. Inside the camera (.hs-safe), bottom to top: red field, zone and halo,
+   the yellow flower (z -1) · the poster · the story's words (z 2) · the picture (z 3): flower, chef,
+   box back (5), foods (6, 7), box front (8), lid or closed box (9), stamp (10). */
 
 .hero-story {
   --pad: clamp(20px, 4vw, 56px);
@@ -60,34 +60,16 @@
   height: var(--rule);
   background: currentcolor;
 }
-.hs-grid {
+
+.ho-grid {
   flex: 1;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  row-gap: clamp(32px, 6svh, 64px);
   column-gap: var(--gut);
-  align-items: center;
+  min-height: 0;
   --grid-pad: clamp(12px, 2.6svh, 28px);
-  padding-block: var(--grid-pad);
-}
-
-/* ── Copy ── */
-.hs-copy {
-  grid-column: 1 / span 7;
-  grid-row: 2;
-  container-type: inline-size;
-}
-.hs-h1 {
-  font-family: var(--font-heading);
-  font-weight: 800;
-  /* "Aluminium containers" is 9.3–9.9em wide (Bricolage widens at small optical sizes): the longest line fills the column */
-  font-size: clamp(1.75rem, min(9.8cqi, 9.4svh), 5.25rem);
-  line-height: 0.97;
-  letter-spacing: -0.035em;
-  color: var(--color-ink);
-}
-.hs-row {
-  display: block;
+  /* The counter stands on the ruled strip */
+  padding-top: var(--grid-pad);
 }
 .hs-mask {
   overflow: clip;
@@ -96,29 +78,10 @@
 .hs-mask > span {
   display: block;
 }
-.hs-row.hs-mask {
-  padding-block: 0.06em;
-  margin-block: -0.06em;
-}
-.hs-hot {
-  color: var(--deep);
-  font-family: var(--font-crazy);
-  font-weight: 400;
-  font-size: 1.12em;
-  letter-spacing: 0;
-}
-.hs-sub {
-  max-width: 40ch;
-  margin-top: clamp(16px, 3.2svh, 32px);
-  font-size: clamp(1rem, 1.15vw, 1.0625rem);
-  font-weight: 450;
-  line-height: 1.55;
-}
 .hs-cta {
   display: flex;
   flex-wrap: wrap;
   gap: 12px 16px;
-  margin-top: clamp(24px, 4.8svh, 40px);
 }
 .hs-btn {
   min-height: 48px;
@@ -132,13 +95,6 @@
 }
 [lang='ar'] .hs-head {
   font-size: 0.875rem;
-}
-[lang='ar'] .hs-h1 {
-  font-weight: 400;
-  font-synthesis: none;
-  letter-spacing: 0;
-  line-height: 1.12;
-  font-size: clamp(2.25rem, min(14.5cqi, 10.4svh), 5.75rem);
 }
 
 /* ── Vertical side text, like the edge of a label ── */
@@ -203,18 +159,7 @@
   letter-spacing: 0.02em;
 }
 
-/* ── The poster: headline in the brandbook's lettering, a pop person behind a real tray ── */
-.hs-cue {
-  grid-column: 1 / -1;
-  grid-row: 1;
-  align-self: stretch;
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--gut);
-  min-height: 0;
-  /* The counter stands on the ruled strip */
-  margin-bottom: calc(-1 * var(--grid-pad));
-}
+/* ── The poster: headline in the brandbook's lettering, a pop person behind the packed box ── */
 .ho-copy {
   grid-column: 1 / span 6;
   align-self: center;
@@ -249,7 +194,11 @@
   line-height: 1;
 }
 /* Cut-out lettering, like the brandbook cover: white edge, hard ink shadow */
+.ho-hot-line {
+  display: block;
+}
 .ho-hot {
+  display: block;
   width: fit-content;
   margin-top: 0.02em;
   margin-inline-start: 0.05em;
@@ -289,16 +238,15 @@
 .ho-copy .hs-cta {
   margin-top: clamp(14px, 3svh, 28px);
 }
-.ho-scroll {
-  display: none;
-  align-items: center;
-  gap: 14px;
+/* The line under the tickets: small, in the crazy lettering */
+.ho-line {
   margin-top: clamp(14px, 3svh, 30px);
+  font-family: var(--font-crazy);
+  font-size: clamp(1.0625rem, 1.5vw, 1.375rem);
+  line-height: 1.2;
 }
-.ho-note {
-  max-width: 24ch;
-  font-size: 0.875rem;
-  line-height: 1.35;
+.ho-luggage {
+  color: var(--color-red);
 }
 .hs-ticket {
   gap: 10px;
@@ -324,10 +272,15 @@
 .ho-art {
   grid-column: 7 / span 6;
   position: relative;
+  z-index: 3;
   min-height: clamp(280px, 58svh, 640px);
   container-type: size;
+  pointer-events: none;
 }
-/* Only the chef's side is cut at the counter: he sinks behind it, the tray leaves over it */
+.ho-art > * {
+  --a: min(100cqw, 104cqh);
+}
+/* Only the chef's side is cut at the counter: he rises from behind it, the box lands on it */
 .ho-stand {
   position: absolute;
   inset: 0;
@@ -337,31 +290,27 @@
   position: absolute;
   inset: 0;
 }
-:is(.ho-flower, .ho-person, .ho-tray) {
-  --a: min(100cqw, 104cqh);
-  position: absolute;
-  bottom: 0;
-}
-/* The counter carries the whole tray */
+/* The counter carries the whole box */
 .ho-scene::after {
   content: '';
   position: absolute;
   z-index: 0;
   bottom: 0;
-  inset-inline: calc(100% - 1.12 * min(100cqw, 104cqh)) 0;
-  height: calc(0.036 * min(100cqw, 104cqh));
+  inset-inline: calc(100% - 1.12 * var(--a)) 0;
+  height: calc(0.036 * var(--a));
   background: #030303;
 }
-.ho-art > .ho-tray {
-  z-index: 1;
-}
 .ho-flower {
+  position: absolute;
+  bottom: calc(-0.1484 * var(--a));
   width: calc(1.06 * var(--a));
   height: calc(1.06 * var(--a));
   inset-inline-end: calc(-0.02 * var(--a));
-  translate: 0 14%;
+  transform-origin: 50% 50%;
 }
 .ho-scene > .ho-person {
+  position: absolute;
+  bottom: 0;
   width: auto;
   max-width: none;
   height: calc(0.9 * var(--a));
@@ -370,46 +319,55 @@
 [dir='rtl'] .ho-person {
   scale: -1 1;
 }
-.ho-art > .ho-tray {
-  width: calc(0.72 * var(--a));
-  max-width: none;
-  inset-inline-end: calc(0.4 * var(--a));
-  filter: drop-shadow(0 calc(0.006 * var(--a)) 0 rgb(11 11 18 / 0.35));
-}
-.hero-story:is([data-beat='2'], [data-beat='3']) .hs-cue {
-  pointer-events: none;
-}
 
-/* ── The tray: parts share one film; slots in % of the box ── */
+/* ── The box: parts share one film; the foods' slots in % of it (never mirrored: it is a photo) ── */
 .hs-spot {
-  position: relative;
-  grid-column: 8 / span 5;
-  grid-row: 2;
-  justify-self: center;
-  width: min(100%, calc((100svh - var(--header-h)) * 0.66));
-  aspect-ratio: 1.66;
-  margin-top: 6%;
-  pointer-events: none;
+  position: absolute;
+  bottom: calc(0.008 * var(--a));
+  inset-inline-end: calc(0.44 * var(--a));
+  width: calc(0.68 * var(--a));
+  aspect-ratio: 1400 / 763;
 }
 .hs-tp {
   position: absolute;
   inset: 0;
   z-index: 5;
   transform-origin: 50% 100%;
-  pointer-events: none;
 }
-.hs-tp > img,
-.hs-tp > [data-art-missing] {
-  height: 100%;
+.hs-tp > span:not(.hs-stamp) {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.hs-tp-shadow {
+  z-index: 4;
 }
 .hs-tp-front {
   z-index: 8;
 }
-.hs-tp-lid {
+:is(.hs-tp-lid, .hs-tp-sealed) {
   z-index: 9;
 }
 .hs-tp-stamp {
   z-index: 10;
+}
+:is(.hs-tp-back, .hs-tp-front, .hs-tp-lid, .hs-tp-shadow, .hs-glint) {
+  visibility: hidden;
+}
+.hs-tp > .hs-shadow {
+  inset: 84% 12% -7% 8%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(70 0 4 / 0.55), rgb(70 0 4 / 0));
+}
+/* Light over the closed lid: a pale band crossing, held inside the box's own outline */
+.hs-tp > .hs-glint {
+  overflow: hidden;
+  clip-path: polygon(1% 34%, 56% 6%, 98% 28%, 99% 34%, 90% 42%, 82% 70%, 43% 97%, 17% 77%, 10% 47%);
+}
+.hs-glint > span {
+  position: absolute;
+  inset: -20% 60% -20% -10%;
+  background: linear-gradient(100deg, rgb(255 255 255 / 0), rgb(255 255 255 / 0.62) 45%, rgb(255 255 255 / 0.62) 55%, rgb(255 255 255 / 0));
 }
 .hs-food {
   position: absolute;
@@ -418,37 +376,32 @@
   top: var(--y);
   width: var(--w);
   transform-origin: 50% 50%;
-  pointer-events: none;
-}
-[dir='rtl'] .hs-food {
-  left: auto;
-  right: var(--x);
-}
-.hs-food-burger {
-  --x: 34%;
-  --y: 0%;
-  --w: 32%;
 }
 .hs-food-pizza {
-  --x: 5%;
-  --y: 10%;
-  --w: 30%;
+  --x: 12%;
+  --y: -2%;
+  --w: 29%;
 }
 .hs-food-fries {
-  --x: 70%;
-  --y: 9%;
-  --w: 20%;
+  --x: 68%;
+  --y: -13%;
+  --w: 19%;
+}
+.hs-food-burger {
+  --x: 37%;
+  --y: -17%;
+  --w: 30%;
 }
 .hs-food-biryani {
-  --x: 10%;
-  --y: 26%;
-  --w: 36%;
+  --x: 16%;
+  --y: 22%;
+  --w: 37%;
   z-index: 7;
 }
 .hs-food-salad {
-  --x: 53%;
-  --y: 24%;
-  --w: 34%;
+  --x: 45%;
+  --y: 19%;
+  --w: 40%;
   z-index: 7;
 }
 .hs-burger {
@@ -490,88 +443,141 @@
   top: 0;
   width: 89.1%;
 }
-/* The lid art is drawn from higher up than the box: squashed, it sits on the rim */
-.hs-lid {
-  position: absolute;
-  left: -1%;
-  top: -8%;
-  width: 102%;
-}
-.hs-lid > * {
-  transform: scaleY(0.72);
-}
 .hs-stamp {
   position: absolute;
-  inset-inline-end: -5%;
-  top: -18%;
+  left: 6%;
+  top: -9%;
 }
 .hs-stamp-in {
   display: block;
-  padding: 0.6em 1.2em 0.55em;
-  border: 2px solid var(--deep);
+  padding: 0.6em 1.1em 0.55em;
+  border: 3px solid var(--deep);
   border-radius: 50%;
-  outline: 1px solid var(--deep);
+  outline: 1.5px solid var(--deep);
   outline-offset: 3px;
   background: var(--color-white);
   color: var(--deep);
-  font-family: var(--font-retro);
-  font-size: clamp(0.75rem, 1.1vw, 1rem);
-  letter-spacing: 0.04em;
+  font-family: var(--font-crazy);
+  font-size: clamp(1rem, 1.7vw, 1.625rem);
   line-height: 1;
   white-space: nowrap;
-  rotate: -8deg;
-}
-[dir='rtl'] .hs-stamp-in {
-  rotate: 8deg;
+  rotate: -12deg;
 }
 
-/* ── Story words: bottom-start, like the reference's "How it works" ── */
+/* ── The words of the story: the headline's own place, and the zone the food plays in ── */
 .hs-story {
   position: absolute;
   inset: 0;
   z-index: 2;
-  color: var(--color-white);
-  pointer-events: none;
+  color: var(--color-cream);
+}
+.hs-behind {
+  z-index: -1;
+}
+.hs-story > .hs-frame {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  column-gap: var(--gut);
+}
+.hs-words {
+  grid-column: 1 / span 6;
+  grid-row: 1;
+  align-self: center;
+  container-type: inline-size;
 }
 .hs-zone {
-  flex: 1;
+  grid-column: 7 / span 6;
+  grid-row: 1;
   position: relative;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  min-height: 0;
-  padding-bottom: clamp(8px, 2svh, 24px);
+  container-type: size;
 }
 .hs-story-tray {
   flex: none;
-  width: min(78%, calc((100svh - var(--header-h) - 200px) * 0.8));
-  aspect-ratio: 1.66;
+  width: min(100cqw, 104cqh);
+  margin-bottom: 9cqh;
+  aspect-ratio: 1400 / 763;
 }
-.hs-words {
-  max-width: 36rem;
+.hs-halo {
+  --d: min(132cqw, 118cqh);
+  position: absolute;
+  left: calc(50% - var(--d) / 2);
+  top: calc(50% - var(--d) / 2);
+  width: var(--d);
+  height: var(--d);
+  transform-origin: 50% 50%;
+}
+.hs-burst {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  top: 0;
+  width: 110vmax;
+  height: 110vmax;
+  transform-origin: 50% 50%;
+  visibility: hidden;
 }
 .hs-title {
-  font-family: var(--font-heading);
-  font-weight: 800;
-  font-size: clamp(1.5rem, min(2.8vw, 5.6svh), 2.5rem);
-  line-height: 1;
-  letter-spacing: -0.03em;
+  --u: min(12.6cqi, 11svh);
+  font-family: var(--font-poster);
+  font-weight: 400;
+  font-synthesis: none;
+  font-size: var(--u);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+/* The same cut-out lettering as the headline's last word, so one can turn into the other */
+.hs-title-m {
+  display: block;
+  width: fit-content;
+  margin-inline-start: 0.04em;
+  color: var(--color-yellow);
+  font-family: var(--font-crazy);
+  font-size: 1.62em;
+  line-height: 1.02;
+  letter-spacing: 0;
+  text-transform: none;
+  filter: drop-shadow(calc(0.035em * var(--dirx, 1)) 0.045em 0 var(--color-ink));
+  rotate: -3deg;
+  transform-origin: 0 100%;
+}
+[dir='rtl'] .hs-title-m {
+  rotate: 2deg;
+  transform-origin: 100% 100%;
 }
 [lang='ar'] .hs-title {
-  font-weight: 400;
-  letter-spacing: 0;
+  --u: min(17cqi, 13svh);
+  line-height: 1.1;
+}
+[lang='ar'] .hs-title-m {
+  font-size: 1.4em;
   line-height: 1.2;
 }
-.hs-title-m {
-  color: var(--color-yellow);
+.hs-under {
+  display: grid;
+  align-items: start;
+  margin-top: clamp(18px, 4.4svh, 40px);
+}
+.hs-under > * {
+  grid-area: 1 / 1;
+}
+.hs-cue {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
 }
 .hs-pills {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 16px 0 0;
+  margin: 6px 0 0;
   padding: 0;
   list-style: none;
+  pointer-events: none;
 }
 .hs-pills > li {
   overflow-clip-margin: 4px;
@@ -579,16 +585,15 @@
 .hs-pill {
   display: inline-flex;
   align-items: center;
-  height: 32px;
-  padding-inline: 12px;
-  border: 1px solid color-mix(in srgb, currentcolor 45%, transparent);
+  height: 36px;
+  padding-inline: 13px;
+  border: 1.5px solid color-mix(in srgb, currentcolor 45%, transparent);
   border-radius: 999px;
-  color: color-mix(in srgb, var(--color-white) 70%, transparent);
-  font-size: 0.75rem;
+  color: color-mix(in srgb, var(--color-white) 72%, transparent);
+  font-size: 0.875rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1;
-  letter-spacing: 0.02em;
   transition:
     background-color 0.5s cubic-bezier(.65, 0, .35, 1),
     border-color 0.5s cubic-bezier(.65, 0, .35, 1),
@@ -625,26 +630,12 @@
 
 /* ── Stacked layout: tablets and phones ── */
 @media (max-width: 899.98px) {
-  .hs-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .hs-copy,
-  .hs-spot,
-  .hs-cue {
-    grid-column: 1;
-  }
-  .hs-spot {
-    grid-row: 3;
-    width: min(78%, 440px, calc(24svh * 1.66));
-    margin-top: 4%;
-  }
-  .hs-cue {
+  .ho-grid {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
     row-gap: 10px;
   }
-  .ho-copy,
-  .ho-art {
+  :is(.ho-copy, .ho-art, .hs-words, .hs-zone) {
     grid-column: 1;
   }
   .ho-copy {
@@ -663,6 +654,33 @@
   .ho-art {
     min-height: 200px;
   }
+  .hs-story > .hs-frame {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* The words hold the top, the tickets the bottom, the food plays between them */
+  .hs-words {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-block: var(--grid-pad, 12px);
+  }
+  .hs-title {
+    --u: min(14.2cqi, 8.4svh);
+  }
+  [lang='ar'] .hs-title {
+    --u: min(19cqi, 9svh);
+  }
+  .hs-zone {
+    margin-block: calc(min(37vw, 24svh) + 8px) 64px;
+  }
+  .hs-story-tray {
+    width: min(98cqw, 118cqh);
+    margin-bottom: 4cqh;
+  }
+  .hs-halo {
+    --d: min(116cqw, 118cqh);
+  }
   .hs-cell-range {
     display: none !important;
   }
@@ -678,12 +696,15 @@
   .hs-head {
     display: none;
   }
+  .ho-grid {
+    padding-top: 12px;
+  }
   .ho-sub {
     margin-top: 4px;
     font-size: 0.9375rem;
     line-height: 1.35;
   }
-  .hs-cta {
+  :is(.hs-cta, .hs-cue) {
     gap: 8px 10px;
   }
   .hs-btn {
@@ -691,26 +712,20 @@
     padding-inline: 16px;
     font-size: 0.9375rem;
   }
-  .hs-sub {
-    font-size: 0.9375rem;
-    line-height: 1.4;
-  }
   .ho-copy .hs-cta {
     margin-top: 14px;
   }
-  :is(.ho-flower, .ho-person, .ho-tray) {
-    --a: min(84cqw, 106cqh);
+  .ho-line {
+    margin-top: 12px;
+    font-size: 1rem;
   }
-  /* The scroll ticket sits in the corner of the picture */
-  .ho-scroll {
-    position: relative;
-    z-index: 2;
-    height: 0;
-    margin-top: 10px;
-    align-items: flex-start;
+  .ho-art > * {
+    --a: min(87cqw, 106cqh);
   }
-  .ho-note {
-    display: none;
+  .hs-pill {
+    height: 32px;
+    padding-inline: 11px;
+    font-size: 0.8125rem;
   }
   .hs-cell {
     min-height: 44px;
@@ -718,16 +733,12 @@
     font-size: 0.5625rem;
     letter-spacing: 0.12em;
   }
-  .hs-pill {
-    height: 32px;
-    padding-inline: 10px;
-  }
 }
 
 /* ─────────────────────────── THE STORY ─────────────────────────── */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .hero-story {
-    height: calc(100lvh + 700svh);
+    height: calc(100lvh + 480svh);
   }
   .hs-stage {
     position: sticky;
@@ -750,82 +761,43 @@
   .hs-frame {
     height: 100svh;
   }
-  .hs-story,
-  .hs-food {
+  :is(.hs-story, .hs-food, .hs-field) {
     display: block;
-  }
-  .ho-scroll {
-    display: flex;
-  }
-  /* One screen: the poster and the ending share it, a beat apart */
-  .hs-grid {
-    grid-template-rows: minmax(0, 1fr);
-  }
-  :is(.hs-cue, .hs-copy, .hs-spot) {
-    grid-row: 1;
   }
   .ho-art {
     min-height: 0;
   }
-  /* The ending waits, out of reach, until the label is back */
-  .hero-story:not([data-beat='3']) .hs-copy {
-    visibility: hidden;
+  :is(.hs-tp-back, .hs-tp-front, .hs-tp-lid, .hs-tp-shadow, .hs-glint, .hs-burst) {
+    visibility: visible;
   }
   .hs-field {
-    display: block;
     position: absolute;
     z-index: -1;
     inset: -3% -3% calc(100svh - 100lvh - 3%);
-    opacity: 0;
-  }
-  .hs-amber {
-    background: #d9581c;
   }
   .hs-red {
     background: var(--deep);
   }
-  /* Edges darken towards a deeper red of the same hue; many stops keep the blend free of bands */
-  .hs-vignette {
-    background: radial-gradient(
-      ellipse 78% 72% at 50% 46%,
-      rgb(142 14 20 / 0) 34%,
-      rgb(142 14 20 / 0.12) 48%,
-      rgb(142 14 20 / 0.34) 62%,
-      rgb(142 14 20 / 0.62) 78%,
-      rgb(142 14 20 / 0.86) 92%,
-      rgb(142 14 20 / 1) 100%
-    );
+  /* The words let clicks through; the poster's links wait until it is there, the opening's leave with it */
+  .hs-story,
+  .hero-story:not([data-beat='3']) .hs-label {
+    pointer-events: none;
   }
-  :is(.hs-tp, .hs-food, .hs-layer, .hs-lid, .hs-stamp, [data-h='chrome'], .hs-strip, .ho-copy, .ho-scene, .ho-tray) {
+  .hero-story:is(:not([data-beat]), [data-beat='0'], [data-beat='1']) .hs-cue {
+    pointer-events: auto;
+  }
+  :is(.hs-tp, .hs-food, .hs-layer, .hs-lid, .hs-stamp, .hs-title, .hs-halo, .ho-scene, [data-h='chrome'], .hs-strip) {
     will-change: translate, scale;
   }
   .hero-story[data-off] * {
     animation-play-state: paused !important;
   }
-  /* Before the director takes over: the landing exactly */
-  .hero-story:not([data-ready]) :is(.hs-food, .hs-tp, .hs-story) {
+  /* Before the director takes over: the opening frame, words and tickets on red */
+  .hero-story:not([data-ready]) :is(.hs-label, .hs-burst, .hs-pills) {
     visibility: hidden;
-  }
-  .hero-story:not([data-ready]) .hs-mask > [data-in] {
-    translate: 0 120%;
-  }
-  .hero-story:not([data-ready]) [data-up] {
-    opacity: 0;
   }
   .hs-ticket-arrow {
     animation: hs-nudge 2.4s cubic-bezier(.65, 0, .35, 1) infinite;
-  }
-}
-@media (max-width: 899.98px) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .hs-grid {
-    grid-template-rows: auto minmax(0, 1fr);
-    row-gap: 0;
-  }
-  .hs-cue {
-    grid-row: 1 / span 2;
-  }
-  .hs-spot {
-    grid-row: 2;
   }
 }
 @keyframes hs-nudge {

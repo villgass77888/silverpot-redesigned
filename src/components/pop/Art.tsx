@@ -15,6 +15,7 @@ export function PopArt({
   style,
   sizes = '(min-width:1024px) 40vw, 90vw',
   priority,
+  loading,
   ratio = 1,
 }: {
   name: PopArtName | (string & {});
@@ -23,6 +24,7 @@ export function PopArt({
   style?: CSSProperties;
   sizes?: string;
   priority?: boolean;
+  loading?: 'eager' | 'lazy';
   /** Fallback w/h while the art doesn't exist yet. */
   ratio?: number;
 }) {
@@ -37,6 +39,7 @@ export function PopArt({
       sizes={sizes}
       quality={78}
       priority={priority}
+      loading={loading}
       className={cn('block h-auto w-full', className)}
       style={style}
       draggable={false}

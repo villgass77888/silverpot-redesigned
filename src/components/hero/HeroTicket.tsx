@@ -1,5 +1,5 @@
 /**
- * The small SCROLL ticket on the poster. A real button: HeroDirector plays the story when it is
+ * The SCROLL ticket of the opening frame. A real button: HeroDirector plays the story when it is
  * pressed, and any wheel, touch, key or pointer input from the visitor takes over.
  * Story mode only (the static poster has nothing to play).
  */

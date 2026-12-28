@@ -180,7 +180,6 @@
       "stamp": "MADE IN AJMAN · SINCE 1997 ·",
       "scroll": "Scroll",
       "scrollLabel": "Scroll: play the story",
-      "landB": "<b>Hungry?</b> Go on, scroll. Lunch is <b>about to fall</b>",
       "food1": "Burger",
       "food2": "Pizza",
       "food3": "Biryani",
@@ -195,8 +194,7 @@
       "made": "Made in Ajman, UAE",
       "direct": "Factory-direct",
       "range": "Containers, platters, foil",
-      "end": "<row>Dinner travels.</row> <row>We press its <hot>luggage.</hot></row>",
-      "endSub": "We make the <b>containers, platters and foil</b> that carry the UAE’s food from kitchen to table: the cafeteria on the corner, the cloud kitchen with 40 riders, the wedding buffet down the road."
+      "end": "Dinner travels. We press its <hot>luggage.</hot>"
     },
     "conveyor": {
       "containers": "Aluminium containers",

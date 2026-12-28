@@ -1,11 +1,12 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { BEATS, LANDED, STEPS, T, buildScore, type Frame, type Rect } from './score';
+import { BEATS, INTRO, LANDED, STEPS, T, buildScore, type Frame, type Rect } from './score';
 
 /** Same test as the CSS that turns the static label into the story (pop/hero.css). */
 const LIVE = '(scripting: enabled) and (prefers-reduced-motion: no-preference)';
-/** The fastest the story may play while on screen: a share of the whole story per second (≈ 18 s end to end). */
+/** How long the opening plays by itself, ms (it hurries when the visitor is already scrolling). */
+const OPENING = 3400;
 
 type Key = { x: number; y: number; r: number; sx: number; sy: number; o: number };
 
@@ -53,7 +54,7 @@ function place(el: HTMLElement, root: HTMLElement): Rect {
 }
 
 /**
- * Scrubs the hero story with the scroll position: one passive listener, one rAF that eases towards
+ * Plays the opening by time, then scrubs the rest of the story with the scroll position: one passive listener, one rAF that eases towards
  * the target and stops when it gets there, nothing at all while the hero is off screen.
  * Dev only: `?hero=0..1` freezes the story at that progress.
  */
@@ -79,13 +80,16 @@ export function HeroDirector() {
       const foods = qa('[data-food]');
       const layers = qa('[data-layer]');
       const burger = layers[0]?.parentElement;
-      const lid = q('[data-h="lid"]');
-      const opener = q('[data-h="opener"]');
+      const flower = q('[data-h="flower"]');
+      const burst = q('[data-h="burst"]');
       const steps = qa('[data-step]');
 
       let films: Animation[] = [];
       let cur = -1;
       let target = 0;
+      /* The opening's own clock, 0…INTRO; it waits for the burger's art */
+      let clock = 0;
+      let go = false;
       let raf = 0;
       let seen = true;
       let beat = -1;
@@ -105,6 +109,14 @@ export function HeroDirector() {
         films.forEach((f) => f.cancel());
         films = [];
         const dir = root.dir === 'rtl' ? -1 : 1;
+        const none = { x: 0, y: 0, w: 1, h: 1 };
+        /* SVGs have no offset box: with the films off, their rect is the layout */
+        const o = safe.getBoundingClientRect();
+        const z = o.width / safe.offsetWidth || 1;
+        const flat = (el: Element): Rect => {
+          const b = el.getBoundingClientRect();
+          return { x: (b.left - o.left) / z, y: (b.top - o.top) / z, w: b.width / z, h: b.height / z };
+        };
         const A = buildScore({
           W: safe.offsetWidth,
           H: safe.offsetHeight,
@@ -112,10 +124,10 @@ export function HeroDirector() {
           land: place(spots.land!, safe),
           story: place(spots.story!, safe),
           zone: place(spots.zone!, safe),
-          poster: opener ? place(opener, safe) : { x: 0, y: 0, w: 1, h: 1 },
+          flower: flower ? flat(flower) : none,
+          burst: burst ? flat(burst) : none,
           foods: foods.map((f) => place(f, safe)),
           layers: burger ? layers.map((l) => place(l, burger)) : [],
-          lid: lid ? place(lid, spots.land!) : { x: 0, y: 0, w: 1, h: 1 },
         });
         const cast: [HTMLElement, Frame[] | undefined][] = [
           ...qa('[data-h]').map((el) => [el, A[el.dataset.h!]] as [HTMLElement, Frame[] | undefined]),
@@ -142,11 +154,12 @@ export function HeroDirector() {
         /* Blocks that rise a little into place */
         for (const el of qa('[data-up]')) {
           const at = Number(el.dataset.up);
+          const rise = Number(el.dataset.rise ?? 26);
           films.push(
             film(el, [
-              { t: 0, y: 24, o: 0 },
-              { t: at, y: 24, o: 0, e: 'cubic-bezier(.16,1,.3,1)' },
-              { t: at + 4.5, y: 0, o: 1 },
+              { t: 0, y: rise, o: 0 },
+              { t: at, y: rise, o: 0, e: 'cubic-bezier(.16,1,.3,1)' },
+              { t: at + 6, y: 0, o: 1 },
               { t: T },
             ]),
           );
@@ -155,7 +168,7 @@ export function HeroDirector() {
       };
 
       const draw = (p: number) => {
-        const t = p * T;
+        const t = clock + p * (T - INTRO);
         for (const f of films) f.currentTime = Math.min(T - 0.0001, t);
         const b = BEATS.filter((x) => t >= x).length;
         if (b !== beat) {
@@ -185,9 +198,10 @@ export function HeroDirector() {
         const d = target - cur;
         if (Math.abs(d) < 0.0002) cur = target;
         else cur += d * (1 - Math.exp(-dt / 70));
+        if (go && clock < INTRO) clock = Math.min(INTRO, clock + (dt * INTRO * (target > 0.004 ? 3 : 1)) / OPENING);
         draw(cur);
         if (dev) section.dataset.p = cur.toFixed(4);
-        if (cur !== target && seen) raf = requestAnimationFrame(tick);
+        if ((cur !== target || (go && clock < INTRO)) && seen) raf = requestAnimationFrame(tick);
       };
       const kick = () => {
         if (raf) return;
@@ -215,7 +229,7 @@ export function HeroDirector() {
         const from = window.scrollY;
         const to = top() + range();
         if (to - from < 4) return;
-        const dur = Math.max(1200, 18000 * ((to - from) / range()));
+        const dur = Math.max(1200, 15000 * ((to - from) / range()));
         const t0 = performance.now();
         const step = (now: number) => {
           const k = Math.min(1, (now - t0) / dur);
@@ -231,13 +245,14 @@ export function HeroDirector() {
       const btn = q('[data-hero-play]');
       btn?.addEventListener('click', play);
 
-      /* Keyboard: a poster link focused mid-story goes back to the poster, an ending link to the end */
-      const label = q('.hs-label');
+      /* Keyboard: a poster link focused before the poster is there goes to it, an opening ticket to the top */
+      const label = q('.hs-safe');
       const onFocus = (e: FocusEvent) => {
         if (!(e.target as HTMLElement).matches(':focus-visible')) return;
-        const poster = !!(e.target as HTMLElement).closest('.hs-cue');
-        if (poster ? target < 0.04 : target > 0.97) return;
-        window.scrollTo({ top: poster ? top() : top() + range(), behavior: 'instant' });
+        const opening = !!(e.target as HTMLElement).closest('.hs-cue');
+        if (opening ? target < 0.02 : target > 0.95) return;
+        window.scrollTo({ top: opening ? top() : top() + range(), behavior: 'instant' });
+        clock = INTRO;
         read();
         cur = target;
         draw(cur);
@@ -255,6 +270,7 @@ export function HeroDirector() {
           /* Gone off screen: settle on the end it left by, so coming back shows a finished frame */
           read();
           cur = target;
+          clock = INTRO;
           draw(cur);
           delete root.dataset.heroBeat;
         }
@@ -278,6 +294,7 @@ export function HeroDirector() {
       if (dev) {
         (window as unknown as { __heroSeek?: (p: number | null) => void }).__heroSeek = (p) => {
           fixed = p;
+          clock = INTRO;
           read();
           cur = target;
           draw(cur);
@@ -286,6 +303,8 @@ export function HeroDirector() {
 
       read();
       cur = target;
+      /* Arriving part-way down (back button, reload): no opening */
+      if (target > 0.004 || fixed !== null) clock = INTRO;
       size = `${safe.offsetWidth}x${safe.offsetHeight}`;
       build();
       section.dataset.ready = '';
@@ -298,8 +317,19 @@ export function HeroDirector() {
       imgs.forEach((i) => i.addEventListener('load', onImg, { once: true }));
       window.addEventListener('scroll', onScroll, { passive: true });
 
+      /* The opening starts once the burger can be drawn, or after a moment without it */
+      const begin = () => {
+        if (!alive || go) return;
+        go = true;
+        kick();
+      };
+      const art = layers.map((l) => l.querySelector('img')).filter((i): i is HTMLImageElement => !!i);
+      const late = setTimeout(begin, 1500);
+      Promise.allSettled(art.map((i) => i.decode())).then(begin);
+
       return () => {
         alive = false;
+        clearTimeout(late);
         halt();
         io.disconnect();
         ro.disconnect();

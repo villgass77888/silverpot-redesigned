@@ -94,7 +94,7 @@ export function buildScore({ W, H, dir, land, story, zone, flower, burst, foods,
   const oy = land.y + land.h;
   const pose = (cx: number, by: number) => ({ x: cx - ox, y: by - oy });
   const S = pose(story.x + story.w / 2, story.y + story.h);
-  const kc = k * 1.1; // packed and closed: a touch closer to the camera
+  const kc = k * (W < 900 ? 1.03 : 1.1); // packed and closed: a touch closer to the camera
   const cx = zone.x + zone.w / 2;
   const cy = zone.y + zone.h * 0.52;
   const C = pose(cx + (W < 900 ? 0 : dir * zone.w * 0.035), cy + (land.h * kc) / 2);

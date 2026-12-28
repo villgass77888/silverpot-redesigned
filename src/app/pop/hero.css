@@ -529,6 +529,7 @@
   line-height: 0.95;
   letter-spacing: -0.01em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 /* The same cut-out lettering as the headline's last word, so one can turn into the other */
 .hs-title-m {
@@ -666,7 +667,7 @@
     padding-block: var(--grid-pad, 12px);
   }
   .hs-title {
-    --u: min(14.2cqi, 8.4svh);
+    --u: min(13.2cqi, 8.4svh);
   }
   [lang='ar'] .hs-title {
     --u: min(19cqi, 9svh);

@@ -689,6 +689,17 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+@media (min-width: 600px) and (max-width: 899.98px) {
+  .hs-story-tray {
+    width: min(84cqw, 104cqh);
+  }
+}
+/* Short windows: the headline, the copy and the tickets come first */
+@media (min-width: 900px) and (max-height: 739.98px), (max-width: 899.98px) and (max-height: 699.98px) {
+  .ho-line {
+    display: none;
+  }
+}
 @media (max-width: 599.98px) {
   /* The logo hangs below the bar on phones: the poster starts under it, without the eyebrow */
   .hs-frame {

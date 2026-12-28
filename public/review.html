@@ -16,7 +16,7 @@ async function one(path,i){
   const rv=()=>D.querySelectorAll('[data-reveal]').forEach(e=>e.dataset.revealDone='');rv();
   if(P.has('t')){const t=+P.get('t').split(',')[i],q=W.document.querySelector('.hero-story'),r=q.offsetHeight-W.innerHeight;W.scrollTo(0,q.offsetTop+Math.max(0,(t-30)/104)*r);await wait(+P.get('hold')||2500)}else if(P.has('y')){for(const y of P.get('y').split(',')){W.scrollTo(0,+y);await wait(500)}}else
   W.scrollTo(0,(from+i)*h*(+P.get('step')||.92));await wait(900);rv();
-  if(P.has('rm')){const kill=L=>{for(let i=L.cssRules.length-1;i>=0;i--){const r=L.cssRules[i];if(r.media&&/scripting/.test(r.conditionText||r.media.mediaText))L.deleteRule(i);else if(r.cssRules&&r.cssRules.length)kill(r)}};for(const S of D.styleSheets)try{kill(S)}catch(e){}D.getAnimations().forEach(a=>a.cancel());delete D.querySelector('.hero-story').dataset.ready}
+  if(P.has('rm')){D.getAnimations().forEach(a=>a.cancel());const kill=L=>{for(let i=L.cssRules.length-1;i>=0;i--){const r=L.cssRules[i];if(r.media&&/scripting/.test(r.conditionText||r.media.mediaText))L.deleteRule(i);else if(r.cssRules&&r.cssRules.length)kill(r)}};for(const S of D.styleSheets)try{kill(S)}catch(e){}D.getAnimations().forEach(a=>a.cancel());delete D.querySelector('.hero-story').dataset.ready}
   await wait(400);
   if(i===0){
     const de=D.documentElement,bad=[],small=[];

@@ -86,7 +86,7 @@ export function buildScore({ W, H, dir, land, story, zone, flower, burst, foods,
 
   /* ── The field: red, with a tone-on-tone flower turning slowly behind the food ── */
   A.red = [{ t: 0, o: 1, e: HOLD }, { t: 113, o: 0 }, { t: T, o: 0 }];
-  A.halo = [{ t: 0, r: 0, s: 0.86, e: EXPO }, { t: 26, r: 8 * dir, s: 1, e: 'linear' }, { t: 102, r: 34 * dir, s: 1.06 }, { t: T }];
+  A.halo = [{ t: 0, r: 0, s: 0.86, o: 1, e: EXPO }, { t: 26, r: 8 * dir, s: 1, e: 'linear' }, { t: 113, r: 38 * dir, s: 1.06, o: 1, e: HOLD }, { t: 113.1, o: 0 }, { t: T, o: 0 }];
 
   /* ── Tray poses, anchored at the box's bottom centre ── */
   const k = story.w / land.w;
@@ -97,7 +97,7 @@ export function buildScore({ W, H, dir, land, story, zone, flower, burst, foods,
   const kc = k * 1.1; // packed and closed: a touch closer to the camera
   const cx = zone.x + zone.w / 2;
   const cy = zone.y + zone.h * 0.52;
-  const C = pose(cx, cy + (land.h * kc) / 2);
+  const C = pose(cx + (W < 900 ? 0 : dir * zone.w * 0.035), cy + (land.h * kc) / 2);
   /* Tray px → stage px with the tray at its story spot */
   const toStage = (px: number, py: number) => ({ x: story.x + story.w / 2 + k * (px - land.w / 2), y: story.y + story.h + k * (py - land.h) });
 

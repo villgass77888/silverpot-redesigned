@@ -497,7 +497,7 @@
 }
 .hs-story-tray {
   flex: none;
-  width: min(100cqw, 104cqh);
+  width: min(97cqw, 104cqh);
   margin-bottom: 9cqh;
   aspect-ratio: 1400 / 763;
 }
@@ -521,7 +521,7 @@
   visibility: hidden;
 }
 .hs-title {
-  --u: min(12.6cqi, 11svh);
+  --u: min(13.8cqi, 12svh);
   font-family: var(--font-poster);
   font-weight: 400;
   font-synthesis: none;
@@ -537,8 +537,8 @@
   margin-inline-start: 0.04em;
   color: var(--color-yellow);
   font-family: var(--font-crazy);
-  font-size: 1.62em;
-  line-height: 1.02;
+  font-size: 1.44em;
+  line-height: 1.05;
   letter-spacing: 0;
   text-transform: none;
   filter: drop-shadow(calc(0.035em * var(--dirx, 1)) 0.045em 0 var(--color-ink));

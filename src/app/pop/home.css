@@ -386,8 +386,8 @@
 }
 .hm-food--burst {
   /* The dotted ring is an ellipse at 73% of the badge: the words stay inside it */
-  padding: 1.25em 2.1em;
-  max-width: 13em;
+  padding: 1.3em 2.6em;
+  max-width: 14em;
   min-width: 7.4em;
 }
 [lang='ar'] .hm-food {

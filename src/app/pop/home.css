@@ -59,6 +59,11 @@
   transform-origin: 100% 100%;
 }
 
+/* Room for the swashes when the painted word is on the second line */
+.hm-why-head h2 {
+  line-height: 1.05;
+}
+
 /* ── The shelf: poster head, three flat colour tiles, a few places to start ── */
 .hm-shelf {
   padding-block: 80px 88px;

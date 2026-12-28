@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { useUI } from '../ui-store';
+import { IconMenu } from '../icons';
 import type { MegaColumn } from './MegaMenu';
 
 // The full-screen panel (Radix Dialog) only loads once someone opens the menu (§12.1).
@@ -10,7 +11,7 @@ const MobileMenuPanel = dynamic(() => import('./MobileMenuPanel').then((m) => m.
   ssr: false,
 });
 
-/** Mobile "Menu" ticket + lazily loaded poster panel (§6.2). */
+/** Mobile menu button + lazily loaded poster panel (§6.2). */
 export function MobileMenu({
   columns,
   navLinks,
@@ -29,9 +30,10 @@ export function MobileMenu({
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="tix tix-press -rotate-3 px-3 font-extrabold min-[400px]:px-4 lg:hidden"
+        aria-label={t('menu')}
+        className="bar-icon lg:hidden"
       >
-        {t('menu')}
+        <IconMenu size={24} />
       </button>
       {loaded && <MobileMenuPanel columns={columns} navLinks={navLinks} />}
     </>

@@ -9,7 +9,7 @@ import { Link, usePathname } from '@/i18n/navigation';
 import { useUI } from '../ui-store';
 import { IconCaretDown, IconClose, IconPhone, IconWhatsApp } from '../icons';
 import { HeaderLogo } from './HeaderLogo';
-import { LanguageToggle } from './LanguageToggle';
+import { LanguageLink } from './LanguageLink';
 import { waHref } from '@/lib/whatsapp';
 import { site, telHref } from '@/data/site';
 import { cn } from '@/lib/cn';
@@ -59,10 +59,12 @@ export function MobileMenuPanel({
           <Dialog.Title className="sr-only">{t('menu')}</Dialog.Title>
           <div className="menu-top">
             <HeaderLogo className="h-[52px] w-auto" />
-            <Dialog.Close className="tix tix-white tix-press gap-1.5 px-4 text-sm font-extrabold">
-              <IconClose size={16} />
-              {t('closeMenu')}
-            </Dialog.Close>
+            <div className="flex items-center gap-1">
+              <LanguageLink />
+              <Dialog.Close className="bar-icon" aria-label={t('closeMenu')}>
+                <IconClose size={22} />
+              </Dialog.Close>
+            </div>
           </div>
 
           <nav aria-label={t('main')} className="relative z-[2] flex-1 px-5 pt-2 pb-8">
@@ -77,11 +79,11 @@ export function MobileMenuPanel({
                   {t('products')}
                   <span
                     className={cn(
-                      'grid size-9 shrink-0 place-items-center rounded-full border-[2.5px] border-ink bg-white transition-transform duration-200',
+                      'grid size-9 shrink-0 place-items-center transition-transform duration-200',
                       productsOpen && 'rotate-180',
                     )}
                   >
-                    <IconCaretDown size={16} />
+                    <IconCaretDown size={20} />
                   </span>
                 </button>
                 <div
@@ -166,7 +168,7 @@ export function MobileMenuPanel({
                             </ul>
                             <Link
                               href={`/products/${c.slug}`}
-                              className="tix tix-white mega-all menu-fam-all"
+                              className="menu-sub menu-fam-all"
                             >
                               {t('megaAll', { name: c.name.toLowerCase() })}
                               <span aria-hidden className="mega-arrow">
@@ -192,7 +194,7 @@ export function MobileMenuPanel({
                 <li key={l.href} style={stamp(i + 1)}>
                   <Link
                     href={l.href}
-                    className="menu-big block"
+                    className="menu-big"
                     aria-current={pathname === l.href ? 'page' : undefined}
                   >
                     {l.label}
@@ -202,12 +204,12 @@ export function MobileMenuPanel({
             </ul>
           </nav>
 
-          <div className="relative z-[2] shrink-0 border-t-[2.5px] border-ink">
+          <div className="relative z-[2] shrink-0">
             <div className="on-blue grid gap-3 bg-blue px-5 pt-5 pb-[calc(20px+env(safe-area-inset-bottom))] text-white">
               <div className="grid gap-3 min-[430px]:grid-cols-2">
                 <a
                   href={telHref(site.phones.landline.e164)}
-                  className="tix tix-white tix-press min-h-12 gap-2 px-4 text-[0.9375rem] font-extrabold"
+                  className="menu-cta"
                   data-track="call_click"
                   data-track-location="menu"
                 >
@@ -221,7 +223,7 @@ export function MobileMenuPanel({
                   href={waHref()}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="tix tix-press min-h-12 gap-2 px-4 text-[0.9375rem] font-extrabold"
+                  className="menu-cta menu-cta--main"
                   data-track="whatsapp_click"
                   data-track-location="menu"
                 >
@@ -229,7 +231,6 @@ export function MobileMenuPanel({
                   {tc('chatWhatsApp')}
                 </a>
               </div>
-              <LanguageToggle tone="dark" className="pt-1" />
             </div>
           </div>
         </Dialog.Content>

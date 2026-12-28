@@ -8,8 +8,8 @@ export function NavLink({ href, children }: { href: string; children: ReactNode 
   const pathname = usePathname();
   const current = pathname === href || pathname.startsWith(`${href}/`);
   return (
-    <Link href={href} aria-current={current ? 'page' : undefined} className="pop-nav">
-      {children}
+    <Link href={href} aria-current={current ? 'page' : undefined} className="bar-link">
+      <span className="bar-u">{children}</span>
     </Link>
   );
 }

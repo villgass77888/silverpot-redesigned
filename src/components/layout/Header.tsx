@@ -7,20 +7,20 @@ import { MobileMenu } from './MobileMenu';
 import { NavLink } from './NavLink';
 import { QuoteButton } from './QuoteButton';
 import { SearchButton } from './SearchButton';
-import { LanguageToggle } from './LanguageToggle';
+import { LanguageLink } from './LanguageLink';
 import { categories, categoryCount } from '@/data/categories';
 import { productById, productHref, productsIn } from '@/data/products';
 import { tx } from '@/lib/l10n';
 import { productDisplayName } from '@/lib/catalog';
 
 const NAV = ['wholesale', 'about', 'sustainability', 'faq', 'contact'] as const;
-/** Only in the bar when there is room; always in the products panel, mobile menu and footer. */
-const WIDE_ONLY = new Set<string>(['/sustainability', '/faq']);
+/** Kept out of the bar so it can breathe; always in the products panel, mobile menu and footer. */
+const PANEL_ONLY = new Set<string>(['/sustainability', '/faq']);
 
 /**
- * Main header (docs/POP_DESIGN.md, sketch (2)): a floating ink-outlined pill with the links at the
- * start, the three-star logo breaking out of the middle, and search, language stickers and the
- * quote ticket at the end. Server-rendered shell; interactive parts are client leaves.
+ * Main header (docs/POP_DESIGN.md, sketch (2)): a floating white pill with four quiet links at the
+ * start, the three-star logo breaking out of the middle, and search, the other language and the
+ * quote at the end. The logo and the red quote button are the only loud pieces. Server-rendered shell; interactive parts are client leaves.
  */
 export async function Header() {
   const locale = await getLocale();
@@ -55,20 +55,23 @@ export async function Header() {
     <HeaderChrome>
       <div className="flex min-w-0 items-center justify-start">
         <MobileMenu columns={columns} navLinks={navLinks} />
+        <SearchButton className="lg:hidden" />
         <nav aria-label={t('main')} className="hidden lg:block">
-          <ul className="flex items-center">
+          <ul className="flex items-center gap-1 xl:gap-3">
             <li>
               <MegaMenu
                 label={t('products')}
                 columns={columns}
-                extra={navLinks.filter((l) => WIDE_ONLY.has(l.href))}
+                extra={navLinks.filter((l) => PANEL_ONLY.has(l.href))}
               />
             </li>
-            {navLinks.map((l) => (
-              <li key={l.href} className={WIDE_ONLY.has(l.href) ? 'hidden min-[1400px]:block' : undefined}>
-                <NavLink href={l.href}>{l.label}</NavLink>
-              </li>
-            ))}
+            {navLinks
+              .filter((l) => !PANEL_ONLY.has(l.href))
+              .map((l) => (
+                <li key={l.href}>
+                  <NavLink href={l.href}>{l.label}</NavLink>
+                </li>
+              ))}
           </ul>
         </nav>
       </div>
@@ -77,11 +80,9 @@ export async function Header() {
         <HeaderLogo />
       </Link>
 
-      <div className="flex min-w-0 items-center justify-end gap-1 min-[360px]:gap-1.5 lg:gap-3">
-        <SearchButton />
-        <span className="hidden lg:block">
-          <LanguageToggle />
-        </span>
+      <div className="flex min-w-0 items-center justify-end gap-1 xl:gap-3">
+        <SearchButton className="hidden lg:inline-flex" />
+        <LanguageLink className="hidden lg:inline-flex" />
         <QuoteButton />
       </div>
     </HeaderChrome>

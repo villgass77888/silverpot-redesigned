@@ -28,7 +28,7 @@ export function TrayGlyph({ className }: { className?: string }) {
 }
 
 /**
- * Header Quote ticket (§6.2): red admission ticket with the item count on its tear-off stub.
+ * Header Quote button (§6.2): the bar's one accent. The count shows once there is something in it.
  * `data-quote-target` is where the fly-to-quote ghost lands (§4.3-3).
  */
 export function QuoteButton() {
@@ -55,19 +55,19 @@ export function QuoteButton() {
       onClick={() => setOpen(true)}
       data-quote-target
       aria-label={t('quoteLabel', { count })}
-      className="tix tix-red tix-press rotate-2 font-extrabold"
+      className="bar-quote"
     >
-      <span className="flex items-center gap-2 ps-2.5 pe-2 lg:ps-4 lg:pe-3">
-        <TrayGlyph className="size-6" />
-        <span className="hidden lg:inline">{t('quote')}</span>
-      </span>
-      <span
-        aria-hidden
-        onAnimationEnd={() => setStamp(false)}
-        className={cn('tix-stub tabular', count === 0 && 'max-lg:hidden', stamp && 'badge-stamp')}
-      >
-        {count}
-      </span>
+      <TrayGlyph className="size-[22px]" />
+      <span className="hidden lg:inline">{t('quote')}</span>
+      {count > 0 && (
+        <span
+          aria-hidden
+          onAnimationEnd={() => setStamp(false)}
+          className={cn('bar-quote-n tabular', stamp && 'badge-stamp')}
+        >
+          {count}
+        </span>
+      )}
     </button>
   );
 }

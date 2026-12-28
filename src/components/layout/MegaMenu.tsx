@@ -15,7 +15,6 @@ import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
 import { IconCaretDown } from '../icons';
-import { PopArt } from '../pop/Art';
 import type { CategorySlug } from '@/data/types';
 
 export type MegaItem = {
@@ -239,9 +238,9 @@ export function MegaMenu({
             else show();
           }
         }}
-        className={cn('pop-nav', open && 'is-active')}
+        className={cn('bar-link', open && 'is-active')}
       >
-        {label}
+        <span className="bar-u">{label}</span>
         <IconCaretDown size={14} className={cn('transition-transform duration-200', open && 'rotate-180')} />
       </button>
 
@@ -343,8 +342,7 @@ export function MegaMenu({
                     </li>
                     <li className="mega-li-finder" style={{ '--i': c.items.length + 1 } as CSSProperties}>
                       <Link href="/size-finder" className="mega-tile mega-tile--finder" data-nav>
-                        <PopArt name="aloom/measure" ratio={0.8} sizes="80px" className="mega-finder-art" />
-                        <span className="mega-finder-title">{t('megaFinderTitle')}</span>
+                        <span>{t('megaFinderTitle')}</span>
                       </Link>
                     </li>
                   </ul>

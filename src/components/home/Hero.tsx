@@ -105,6 +105,9 @@ export function Hero() {
                 <div className="hs-cue" data-h="cue">
                   <HeroTicket label={t('scroll')} aria={t('scrollLabel')} stub={t('admit')} />
                   <p className="hs-cue-note">{t.rich('landB', { b })}</p>
+                  <Link href="/products" className="hs-cue-skip">
+                    {t('hurry')}
+                  </Link>
                 </div>
 
                 <div className="hs-copy">

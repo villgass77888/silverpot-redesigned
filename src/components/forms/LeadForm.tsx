@@ -68,10 +68,13 @@ export function LeadForm({
   mode,
   turnstileSiteKey,
   responseTimeHours,
+  onSent,
 }: {
   mode: Mode;
   turnstileSiteKey?: string;
   responseTimeHours: number | null;
+  /** Called once the request is in, before the quote list is cleared. */
+  onSent?: () => void;
 }) {
   const t = useTranslations('forms');
   const tq = useTranslations('quote');
@@ -140,6 +143,7 @@ export function LeadForm({
             totalQty: items.reduce((s, i) => s + i.qty, 0),
             emirate: values.deliveryEmirate,
           });
+          onSent?.();
           clear();
         } else {
           track('wholesale_submit', { type: values.businessType });

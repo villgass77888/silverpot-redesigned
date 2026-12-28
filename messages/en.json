@@ -195,6 +195,7 @@
       "hotSticker": "Ouch!",
       "since": "since",
       "skip": "Skip the story",
+      "hurry": "In a hurry? Browse products",
       "eyebrow": "Aluminium food packaging",
       "made": "Made in Ajman, UAE",
       "direct": "Factory-direct",
@@ -519,7 +520,11 @@
     "listHeading": "Products in your quote",
     "detailsHeading": "Your details",
     "inlineHeading": "Your quote list",
-    "replyTimeTemp": "<temp>We usually reply within one working day.</temp>"
+    "replyTimeTemp": "<temp>We usually reply within one working day.</temp>",
+    "pageSub": "Check the numbers, add your details and send the whole list in one go.",
+    "addMore": "Add more products",
+    "addNote": "Add a note",
+    "emptyStart": "Start with a family"
   },
   "forms": {
     "kapow": "Sent!",
@@ -682,7 +687,8 @@
       "samples": "Samples"
     },
     "privateH2": "Your brand on our lids.",
-    "formH2": "Tell us what you need."
+    "formH2": "Tell us what you need.",
+    "talk": "Rather talk it through?"
   },
   "about": {
     "bikeAlt": "Aloom riding a cargo bicycle stacked high with aluminium containers",
@@ -814,7 +820,8 @@
     "searchLabel": "Search questions",
     "searchPlaceholder": "Search questions, for example oven",
     "noResults": "No questions match “{q}”. Try another word, or ask a human below.",
-    "stuckH2": "Still stuck? Ask a human."
+    "stuckH2": "Still stuck? Ask a human.",
+    "clear": "Clear search"
   },
   "contact": {
     "h1Mark": "factory.",

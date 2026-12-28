@@ -20,5 +20,5 @@ async function one(path,i){
     for(const e of D.querySelectorAll('main a,main button,main input,main select')){const b=e.getBoundingClientRect();if(b.width>1&&b.height>1&&b.height<40&&getComputedStyle(e).display!=='inline')small.push((e.textContent.trim()||e.name||e.tagName).slice(0,24)+' '+Math.round(b.height))}
     out.push(`${path} @${w}: height ${de.scrollHeight}, scrollWidth ${de.scrollWidth}, h1 ${D.querySelectorAll('h1').length}, overflow [${bad.slice(0,5).join('; ')}], small targets [${small.slice(0,8).join('; ')}]`)}
 }
-(async()=>{const jobs=[];if(paths.length>1)paths.forEach((p,i)=>jobs.push(one(p,0)));else for(let i=0;i<n;i++)jobs.push(one(paths[0],i));await Promise.all(jobs);M.textContent='READY '+(document.documentElement.dataset.b||'')+'\n'+out.join('\n')})();
+(async()=>{await wait(2500);const jobs=[];if(paths.length>1)paths.forEach((p,i)=>jobs.push(one(p,0)));else for(let i=0;i<n;i++)jobs.push(one(paths[0],i));await Promise.all(jobs);M.textContent='READY '+(document.documentElement.dataset.b||'')+'\n'+out.join('\n')})();
 </script>

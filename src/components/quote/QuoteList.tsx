@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
@@ -51,6 +52,8 @@ function QuoteRow({ item, p, variant }: { item: QuoteItem; p: CardProduct; varia
   const tc = useTranslations('common');
   const { setQty, setUnit, setNote, remove } = useQuote.getState();
   const close = useUI((s) => s.setQuoteOpen);
+  // The note is one tap away; rows stay short until someone needs it.
+  const [noteOpen, setNoteOpen] = useState(!!item.note);
 
   return (
     <li className="receipt-row py-5">
@@ -78,14 +81,14 @@ function QuoteRow({ item, p, variant }: { item: QuoteItem; p: CardProduct; varia
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <Link href={p.href} onClick={() => close(false)} className="min-w-0 hover:underline">
-              {p.code && (
-                <span className="block font-retro text-[1.75rem] leading-none">
-                  <bdi dir="ltr">{p.code}</bdi>
-                </span>
-              )}
-              <span className={cn('mt-1 block text-[0.9375rem] leading-snug font-semibold', !p.code && 'text-lg font-extrabold')}>
+              <span className="block text-lg leading-tight font-extrabold tracking-[-0.02em] rtl:tracking-normal">
                 {p.name}
               </span>
+              {p.code && (
+                <span className="mt-1 block text-[0.9375rem] leading-snug font-semibold">
+                  {tc('model')} <bdi dir="ltr">{p.code}</bdi>
+                </span>
+              )}
             </Link>
             <button
               type="button"
@@ -109,7 +112,12 @@ function QuoteRow({ item, p, variant }: { item: QuoteItem; p: CardProduct; varia
                 : tc('unitPieces', { count: item.qty })}
             </span>
           </div>
-          {variant === 'full' && (
+          {variant === 'full' && !noteOpen && (
+            <button type="button" className="ip-link mt-1 text-[0.9375rem]" onClick={() => setNoteOpen(true)}>
+              {t('addNote')}
+            </button>
+          )}
+          {variant === 'full' && noteOpen && (
             <div className="mt-3">
               <label className="mb-1.5 block type-small font-bold" htmlFor={`note-${item.productId}`}>
                 {t('note')}
@@ -117,6 +125,7 @@ function QuoteRow({ item, p, variant }: { item: QuoteItem; p: CardProduct; varia
               <input
                 id={`note-${item.productId}`}
                 defaultValue={item.note ?? ''}
+                autoFocus={!item.note}
                 onBlur={(e) => setNote(item.productId, e.target.value)}
                 placeholder={t('notePlaceholder')}
                 maxLength={300}

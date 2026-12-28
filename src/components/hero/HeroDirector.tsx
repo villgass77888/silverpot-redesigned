@@ -179,7 +179,8 @@ export function HeroDirector() {
       let last = 0;
       const tick = (now: number) => {
         raf = 0;
-        const dt = Math.min(64, now - last || 16);
+        /* A frame's own time can be earlier than the kick that asked for it: never step backwards */
+        const dt = Math.min(64, Math.max(4, now - last));
         last = now;
         const d = target - cur;
         if (Math.abs(d) < 0.0002) cur = target;

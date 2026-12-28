@@ -818,7 +818,7 @@
     "stuckMark": "human.",
     "h1": "Questions, answered.",
     "searchLabel": "Search questions",
-    "searchPlaceholder": "Search questions, for example oven",
+    "searchPlaceholder": "Search, for example oven",
     "noResults": "No questions match “{q}”. Try another word, or ask a human below.",
     "stuckH2": "Still stuck? Ask a human.",
     "clear": "Clear search"

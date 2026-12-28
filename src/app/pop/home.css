@@ -354,7 +354,7 @@
   font-family: var(--font-heading);
   font-weight: 800;
   font-size: clamp(2rem, 8vw, 2.9rem);
-  line-height: 0.98;
+  line-height: 1.08;
   letter-spacing: -0.04em;
   text-align: center;
 }
@@ -409,7 +409,8 @@
   }
   .hm-finder-art {
     flex: none;
-    width: 50%;
+    width: 47%;
+    margin-inline-end: 8px;
   }
   .hm-finder-copy {
     position: relative;

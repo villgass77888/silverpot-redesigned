@@ -734,6 +734,14 @@
   .ho-art > * {
     --a: min(87cqw, 106cqh);
   }
+  .hs-stamp {
+    left: 2%;
+    top: -10%;
+  }
+  .hs-stamp-in {
+    border-width: 2px;
+    font-size: 0.75rem;
+  }
   .hs-pill {
     height: 32px;
     padding-inline: 11px;

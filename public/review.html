@@ -17,7 +17,7 @@ async function one(path,i){
   if(P.has('t')){const t=+P.get('t').split(',')[i],q=W.document.querySelector('.hero-story'),r=q.offsetHeight-W.innerHeight;W.scrollTo(0,q.offsetTop+Math.max(0,(t-30)/104)*r);await wait(+P.get('hold')||2500)}else if(P.has('y')){for(const y of P.get('y').split(',')){W.scrollTo(0,+y);await wait(500)}}else
   W.scrollTo(0,(from+i)*h*(+P.get('step')||.92));await wait(900);rv();
   if(P.has('rm')){D.getAnimations().forEach(a=>a.cancel());const kill=L=>{for(let i=L.cssRules.length-1;i>=0;i--){const r=L.cssRules[i];if(r.media&&/scripting/.test(r.conditionText||r.media.mediaText))L.deleteRule(i);else if(r.cssRules&&r.cssRules.length)kill(r)}};for(const S of D.styleSheets)try{kill(S)}catch(e){}D.getAnimations().forEach(a=>a.cancel());delete D.querySelector('.hero-story').dataset.ready}
-  await wait(400);if(P.has('rm')){D.querySelector('.hero-story')?.setAttribute('data-ready','');D.getAnimations().forEach(a=>a.cancel());await wait(200)}
+  await wait(400);if(P.has('rm')){const q=D.querySelector('.hero-story');q&&q.replaceWith(q.cloneNode(true));await wait(200)}
   if(i===0){
     const de=D.documentElement,bad=[],small=[];
     for(const e of D.querySelectorAll('main *')){const b=e.getBoundingClientRect();if(b.width&&(b.right>w+1||b.left<-1)&&!e.closest('[aria-hidden]')&&getComputedStyle(e).position!=='absolute'){let q=e.parentElement,cl=false;while(q&&q!==D.body){const o=getComputedStyle(q);if(/hidden|clip|auto|scroll/.test(o.overflowX)){cl=true;break}q=q.parentElement}if(!cl)bad.push(e.tagName+'.'+String(e.className.baseVal??e.className).slice(0,40)+' '+Math.round(b.left)+'..'+Math.round(b.right))}}

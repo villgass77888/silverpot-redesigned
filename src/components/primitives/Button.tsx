@@ -4,31 +4,19 @@ import { cn } from '@/lib/cn';
 import { LogoStar } from '@/components/brand/Logo';
 import { IconWhatsApp } from '@/components/icons';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'yellow' | 'blue' | 'ghost' | 'whatsapp';
+export type ButtonVariant = 'primary' | 'secondary' | 'yellow' | 'blue' | 'pink' | 'ghost' | 'whatsapp';
 export type ButtonSize = 'sm' | 'md' | 'lg';
-
-const VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-red text-white border-blue press',
-  secondary: 'bg-white text-blue border-blue press',
-  yellow: 'bg-yellow text-blue border-blue press',
-  blue: 'bg-blue text-white border-blue press',
-  whatsapp: 'bg-white text-blue border-blue press',
-  ghost: 'border-transparent bg-transparent underline decoration-2 underline-offset-4 hover:decoration-[3px]',
-};
-
-const SIZES: Record<ButtonSize, string> = {
-  sm: 'min-h-11 px-4 text-[0.9375rem] gap-2',
-  md: 'min-h-12 px-5 text-base gap-2.5',
-  lg: 'min-h-14 px-7 text-lg gap-3',
-};
+/** `ticket` = bitten-corner admission ticket with dotted rows (hero CTAs). */
+export type ButtonShape = 'slab' | 'ticket';
 
 type Common = {
   variant?: ButtonVariant;
   size?: ButtonSize;
+  shape?: ButtonShape;
   icon?: ReactNode;
   iconEnd?: ReactNode;
   loading?: boolean;
-  /** shadow-md resting state (hero CTAs, §7.1) */
+  /** Deeper slab at rest (hero CTAs). */
   raised?: boolean;
   full?: boolean;
   className?: string;
@@ -50,19 +38,21 @@ export type ButtonProps = AsButton | AsLink;
 
 const EXTERNAL = /^(https?:|tel:|mailto:)/;
 
+/** Flat colour, 3px ink outline, hard slab, stamp press (src/app/pop/cards.css). */
 export function buttonClasses({
   variant = 'primary',
   size = 'md',
+  shape = 'slab',
   raised,
   full,
   className,
-}: Pick<Common, 'variant' | 'size' | 'raised' | 'full' | 'className'>) {
+}: Pick<Common, 'variant' | 'size' | 'shape' | 'raised' | 'full' | 'className'>) {
   return cn(
-    'relative inline-flex select-none items-center justify-center rounded-btn border-2 font-sans font-bold leading-none tracking-[-0.01em] whitespace-nowrap',
-    'disabled:cursor-not-allowed disabled:border-blue/40 disabled:bg-foil disabled:text-blue/60 disabled:shadow-hard-none',
-    VARIANTS[variant],
-    SIZES[size],
-    raised && variant !== 'ghost' && 'press-md',
+    'pop-btn',
+    `pop-btn--${variant}`,
+    `pop-btn--${size}`,
+    raised && variant !== 'ghost' && 'pop-btn--raised',
+    shape === 'ticket' && variant !== 'ghost' && 'pop-ticket',
     full && 'w-full',
     className,
   );
@@ -72,7 +62,7 @@ function Inner({ icon, iconEnd, loading, children, variant }: Common) {
   const lead = icon ?? (variant === 'whatsapp' ? <IconWhatsApp size={20} /> : null);
   return (
     <>
-      <span className={cn('inline-flex items-center gap-[inherit]', loading && 'invisible')}>
+      <span className={cn('relative inline-flex items-center gap-[inherit]', loading && 'invisible')}>
         {lead}
         {children}
         {iconEnd}
@@ -87,13 +77,14 @@ function Inner({ icon, iconEnd, loading, children, variant }: Common) {
 }
 
 /**
- * Button (§8). Labels say exactly what happens, sentence case, no trailing arrows.
+ * Button. Labels say exactly what happens, sentence case, no trailing arrows.
  * Pass `href` to render a link (internal → locale-aware Link; tel:/mailto:/https → <a>).
  */
 export function Button(props: ButtonProps) {
   const {
     variant = 'primary',
     size = 'md',
+    shape,
     icon,
     iconEnd,
     loading,
@@ -102,7 +93,7 @@ export function Button(props: ButtonProps) {
     className,
     children,
   } = props;
-  const cls = buttonClasses({ variant, size, raised, full, className });
+  const cls = buttonClasses({ variant, size, shape, raised, full, className });
   const inner = (
     <Inner icon={icon} iconEnd={iconEnd} loading={loading} variant={variant}>
       {children}
@@ -117,6 +108,7 @@ export function Button(props: ButtonProps) {
       prefetch,
       variant: _v,
       size: _s,
+      shape: _sh,
       icon: _i,
       iconEnd: _ie,
       loading: _l,
@@ -151,6 +143,7 @@ export function Button(props: ButtonProps) {
   const {
     variant: _v,
     size: _s,
+    shape: _sh,
     icon: _i,
     iconEnd: _ie,
     loading: _l,

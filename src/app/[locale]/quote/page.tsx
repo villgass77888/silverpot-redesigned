@@ -2,6 +2,10 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { QuotePage } from '@/components/quote/QuotePage';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
+import { categories } from '@/data/categories';
+import { products } from '@/data/products';
+import { toCard } from '@/lib/catalog';
+import { tx } from '@/lib/l10n';
 import { pageMetadata } from '@/lib/seo';
 import { site } from '@/data/site';
 
@@ -26,12 +30,23 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('quote');
+  // The empty state offers the three families, each with its own product cutout.
+  const families = categories.map((c) => {
+    const p = products.find((x) => x.id === c.heroProductId);
+    return {
+      href: `/products/${c.slug}`,
+      name: tx(c.shortName, locale),
+      line: tx(c.tagline, locale),
+      tone: c.tone,
+      image: p ? (toCard(p, locale).image?.src ?? null) : null,
+    };
+  });
   return (
-    <section className="on-light bg-white pt-8 pb-24 text-blue md:pt-12">
-      <div className="shell">
-        <Breadcrumbs items={[{ name: t('drawerTitle'), path: '/quote' }]} className="mb-6" />
-        <h1 className="mb-10 type-display">{t('title')}</h1>
+    <section className="on-light bg-sky text-ink" data-reveal-skip>
+      <div className="shell ip-wrap pt-7 pb-20 md:pt-9 lg:pb-32">
+        <Breadcrumbs items={[{ name: t('drawerTitle'), path: '/quote' }]} />
         <QuotePage
+          families={families}
           turnstileSiteKey={process.env.TURNSTILE_SITE_KEY || undefined}
           responseTimeHours={site.responseTimeHours}
         />

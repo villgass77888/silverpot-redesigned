@@ -2,13 +2,13 @@
 
 import { useEffect, useRef } from 'react';
 import { useUI, type Toast } from '../ui-store';
-import { Crinkle } from '../brand/Crinkle';
+import { PopArt } from '../pop/Art';
 import { IconClose } from '../icons';
 import { useTranslations } from 'next-intl';
 
 /**
- * Toasts (§4.4): bottom-left on desktop, above the bottom bar on mobile, stamp in,
- * tiny Crinkle, auto-dismiss after 4 s, pause on hover. Announcements go through the
+ * Toasts (§4.4): bottom-left on desktop, above the bottom bar on mobile, slapped on like a
+ * sticker with a tiny Aloom, auto-dismiss after 4 s, pause on hover. Announcements go through the
  * Announcer live region, so this stack itself is not a live region.
  */
 export function Toaster() {
@@ -48,22 +48,26 @@ function ToastItem({ toast }: { toast: Toast }) {
 
   return (
     <div
-      className="pointer-events-auto flex items-center gap-3 rounded-[14px] border-2 border-blue bg-white py-2 ps-2 pe-2 text-blue shadow-hard-md"
-      style={{ animation: 'sp-toast-in 320ms var(--ease-stamp) both' }}
+      className="pop-toast pointer-events-auto relative flex min-h-16 items-center gap-3 py-2 ps-[4.75rem] pe-2"
       onMouseEnter={pause}
       onMouseLeave={start}
     >
-      <span className="w-9 shrink-0">
-        <Crinkle pose={toast.tone === 'success' ? 'thumbs-up' : 'deadpan'} />
+      <PopArt
+        name={toast.tone === 'success' ? 'aloom/wave' : 'aloom/think'}
+        ratio={0.7}
+        sizes="72px"
+        className="absolute start-2 bottom-1 !w-[60px]"
+      />
+      <span className="text-lg leading-tight font-extrabold tracking-[-0.02em] rtl:tracking-normal">
+        {toast.message}
       </span>
-      <span className="font-semibold">{toast.message}</span>
       <button
         type="button"
         onClick={() => dismiss(toast.id)}
-        className="grid size-9 place-items-center rounded-full hover:bg-foil pointer-coarse:size-11"
+        className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-ink hover:text-yellow"
         aria-label={t('close')}
       >
-        <IconClose size={16} />
+        <IconClose size={18} />
       </button>
     </div>
   );

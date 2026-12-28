@@ -5,11 +5,14 @@ import { useTranslations } from 'next-intl';
 import { usePathname } from '@/i18n/navigation';
 import { waHref } from '@/lib/whatsapp';
 import { IconWhatsApp } from '../icons';
+import { burstPath } from '../pop/paths';
 import { cn } from '@/lib/cn';
 
+const SPIKES = burstPath(100, 100, 22, 0.13, 5);
+
 /**
- * Floating WhatsApp sticker (§6.4): round, Yellow, Blue outline, shadow-md, 56px,
- * bottom-end; appears after 30% scroll; hidden on product/category pages (bottom bar).
+ * Floating WhatsApp sticker (§6.4): a spiky yellow round, bottom-end; appears after 30% scroll;
+ * hidden on product/category pages (bottom bar) and while the home scroll story is playing.
  */
 export function FloatingWhatsApp() {
   const t = useTranslations('common');
@@ -39,12 +42,19 @@ export function FloatingWhatsApp() {
       data-track-location="float"
       tabIndex={show ? 0 : -1}
       aria-hidden={!show}
-      className={cn(
-        'fixed end-4 bottom-[calc(16px+env(safe-area-inset-bottom))] z-[60] grid size-14 press place-items-center rounded-full border-2 border-blue bg-yellow text-blue transition-[opacity,transform] press-md md:end-6 md:bottom-6',
-        show ? 'opacity-100' : 'pointer-events-none translate-y-4 opacity-0',
-      )}
+      className={cn('wa-sticker', show ? 'is-on' : 'pointer-events-none')}
     >
-      <IconWhatsApp size={28} />
+      <svg viewBox="-3 -3 109 109" aria-hidden focusable="false" className="wa-burst">
+        <path d={SPIKES} transform="translate(4 4)" fill="var(--color-ink)" />
+        <path
+          d={SPIKES}
+          fill="var(--color-yellow)"
+          stroke="var(--color-ink)"
+          strokeWidth="3.4"
+          strokeLinejoin="round"
+        />
+      </svg>
+      <IconWhatsApp size={30} className="relative" />
     </a>
   );
 }

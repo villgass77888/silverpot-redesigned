@@ -6,8 +6,9 @@ import { cn } from '@/lib/cn';
 
 /**
  * Sticky header behaviour (§6.2): hides on scroll down, reappears on scroll up,
- * shrinks 72→60 after 80px. Transform-only: the outer box keeps its height so
- * nothing below shifts (CLS 0).
+ * tucks the big logo in after 80px. Transform-only: the outer box keeps its height so
+ * nothing below shifts (CLS 0). `.header-strip` paints the first colour of the page behind the
+ * floating bar (see pop/shell.css).
  */
 export function HeaderChrome({ children }: { children: ReactNode }) {
   const [hidden, setHidden] = useState(false);
@@ -41,15 +42,18 @@ export function HeaderChrome({ children }: { children: ReactNode }) {
   const isHidden = hidden && !menuOpen;
 
   return (
-    <header
-      className={cn(
-        'header-chrome on-light sticky top-0 z-50 h-[var(--header-h)]',
-        shrunk && 'is-shrunk',
-        isHidden && 'is-hidden',
-      )}
-      onFocusCapture={() => setHidden(false)}
-    >
-      <div className="header-bar h-full border-b-2 border-blue bg-white">{children}</div>
-    </header>
+    <>
+      <div aria-hidden className="header-strip" />
+      <header
+        className={cn(
+          'header-chrome on-light sticky top-0 z-50 h-[var(--header-h)]',
+          shrunk && 'is-shrunk',
+          isHidden && 'is-hidden',
+        )}
+        onFocusCapture={() => setHidden(false)}
+      >
+        <div className="pop-bar">{children}</div>
+      </header>
+    </>
   );
 }

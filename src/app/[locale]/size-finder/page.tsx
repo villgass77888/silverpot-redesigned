@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { SizeFinder, type FinderOutcome } from '@/components/finder/SizeFinder';
-import { ClipboardIll } from '@/components/illustrations/objects';
 import { finderComps, finderFoods, finderServings, runFinder, skipsCompartments } from '@/data/sizeFinder';
 import { products } from '@/data/products';
 import { toCard } from '@/lib/catalog';
@@ -23,7 +22,6 @@ export async function generateMetadata({
 export default async function SizeFinderPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations('finder');
   const tf = await getTranslations('footer');
 
   const outcomes: Record<string, FinderOutcome> = {};
@@ -45,27 +43,14 @@ export default async function SizeFinderPage({ params }: { params: Promise<{ loc
   );
 
   return (
-    <section className="on-light bg-white pt-8 pb-24 text-blue md:pt-12">
-      <div className="shell">
-        <Breadcrumbs items={[{ name: tf('sizeFinder'), path: '/size-finder' }]} className="mb-6" />
-        <div className="mb-12 grid items-end gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-8">
-            <h1 className="max-w-[13ch] type-display">{t('h1')}</h1>
-            <p className="mt-5 max-w-[52ch] type-body-l">{t('sub')}</p>
-          </div>
-          <div className="hidden w-40 rotate-3 lg:col-span-4 lg:ms-auto lg:block">
-            <ClipboardIll />
-          </div>
-        </div>
-        <SizeFinder
-          foods={finderFoods.map((f) => ({ id: f.id, label: tx(f.label, locale) }))}
-          servings={finderServings.map((s) => ({ id: s.id, label: s.label }))}
-          comps={finderComps.map((c) => ({ id: c.id, label: tx(c.label, locale) }))}
-          outcomes={outcomes}
-          catalog={catalog}
-          skipCompFor={finderFoods.filter((f) => skipsCompartments(f.id)).map((f) => f.id)}
-        />
-      </div>
-    </section>
+    <SizeFinder
+      foods={finderFoods.map((f) => ({ id: f.id, label: tx(f.label, locale) }))}
+      servings={finderServings.map((s) => ({ id: s.id, label: s.label }))}
+      comps={finderComps.map((c) => ({ id: c.id, label: tx(c.label, locale) }))}
+      outcomes={outcomes}
+      catalog={catalog}
+      skipCompFor={finderFoods.filter((f) => skipsCompartments(f.id)).map((f) => f.id)}
+      breadcrumbs={<Breadcrumbs items={[{ name: tf('sizeFinder'), path: '/size-finder' }]} />}
+    />
   );
 }

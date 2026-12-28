@@ -53,9 +53,9 @@ const ARROWS: ArrowKind[] = [
   'swoosh',
 ];
 const SWATCHES = [
-  ['Signal Yellow', '#FFD21F', 'bg-yellow'],
-  ['Blueprint Blue', '#0E2A8C', 'bg-blue'],
-  ['Oven Red', '#B8322A', 'bg-red'],
+  ['Signal Yellow', '#FFE93B', 'bg-yellow'],
+  ['Blueprint Blue', '#1414F0', 'bg-blue'],
+  ['Oven Red', '#E01414', 'bg-red'],
   ['White', '#FFFFFF', 'bg-white'],
   ['Foil Grey', '#E9ECF1', 'bg-foil'],
   ['Black', '#000000', 'bg-black'],

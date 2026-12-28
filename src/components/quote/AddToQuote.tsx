@@ -25,6 +25,7 @@ export function AddToQuote({
   thumb,
   size = 'md',
   compact,
+  bare,
   full,
   variant = 'primary',
   className,
@@ -41,6 +42,8 @@ export function AddToQuote({
   thumb?: string | null;
   size?: ButtonSize;
   compact?: boolean;
+  /** No button chrome: the caller's className draws it (the ruled bottom row of a product card). */
+  bare?: boolean;
   full?: boolean;
   variant?: 'primary' | 'secondary' | 'yellow';
   className?: string;
@@ -77,10 +80,11 @@ export function AddToQuote({
       type="button"
       onClick={onClick}
       aria-label={compact ? `${t('addToQuote')}: ${code ?? name}` : undefined}
+      data-added={isAdded || undefined}
       className={cn(
-        buttonClasses({ variant, size, full }),
+        !bare && buttonClasses({ variant, size, full }),
         compact && 'aspect-square px-0',
-        isAdded && variant === 'primary' && 'bg-blue',
+        !bare && isAdded && variant === 'primary' && 'bg-blue',
         'relative z-[2]',
         className,
       )}
@@ -125,7 +129,7 @@ export function AddToQuote({
   );
 }
 
-/** A 24px ghost of the thumbnail arcs to the visible Quote target (380ms). */
+/** A sticker of the thumbnail arcs to the visible Quote target (380ms). */
 function flyToQuote(from: HTMLElement | null, thumb?: string | null) {
   if (!from || typeof window === 'undefined') return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -146,7 +150,7 @@ function flyToQuote(from: HTMLElement | null, thumb?: string | null) {
   const inner = document.createElement('div');
   outer.style.cssText = `position:fixed;left:${sx}px;top:${sy}px;z-index:95;pointer-events:none;`;
   inner.style.cssText =
-    'width:24px;height:24px;border-radius:999px;border:2px solid #0E2A8C;background:#E9ECF1 center/cover no-repeat;box-shadow:2px 2px 0 #0E2A8C;';
+    'width:34px;height:34px;margin:-5px;border-radius:999px;border:3px solid #0B0B12;background:#FFE93B center/cover no-repeat;box-shadow:3px 3px 0 #0B0B12;';
   if (thumb) inner.style.backgroundImage = `url("${thumb}")`;
   outer.appendChild(inner);
   document.body.appendChild(outer);

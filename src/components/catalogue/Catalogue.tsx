@@ -8,9 +8,11 @@ import { Link } from '@/i18n/navigation';
 import type { CardProduct } from '@/lib/catalog';
 import type { CategorySlug } from '@/data/types';
 import { ProductCard } from './ProductCard';
-import { Chip } from '../primitives/Chip';
-import { Button } from '../primitives/Button';
-import { Crinkle } from '../brand/Crinkle';
+import { Chip, chipClasses } from '../primitives/Chip';
+import { Button, buttonClasses } from '../primitives/Button';
+import { PopArt } from '../pop/Art';
+import { EdgeScallop, EdgeZigzag } from '../pop/Edges';
+import type { PopColor } from '../pop/Shapes';
 import { CompIcon } from '../illustrations/objects';
 import { IconClose, IconFilter, IconSearch } from '../icons';
 import { loadFuse, searchCatalog } from '@/lib/search';
@@ -37,11 +39,17 @@ const TYPE_TO_SUBTYPE = {
   catering: 'catering-roll',
   promo: 'promo-pack',
 } as const;
-const GROUP_TONE: Record<CategorySlug, string> = {
-  containers: 'bg-yellow text-blue',
-  platters: 'bg-red text-white',
-  foil: 'bg-blue text-white',
+/** Swatch colour of each family (the same dot as in the products menu). */
+const SWATCH: Record<CategorySlug, 'yellow' | 'red' | 'blue'> = {
+  containers: 'yellow',
+  platters: 'red',
+  foil: 'blue',
 };
+const HEADER = {
+  yellow: 'on-yellow bg-yellow text-ink',
+  red: 'on-red bg-red text-white',
+  blue: 'on-blue bg-blue text-white',
+} as const;
 
 function readUrl(fixed?: CategorySlug): Filters {
   const sp = new URLSearchParams(window.location.search);
@@ -87,11 +95,17 @@ export function Catalogue({
   fixedFamily,
   header,
   headerTone = 'yellow',
+  aside,
+  next = 'blue',
 }: {
   items: CardProduct[];
   fixedFamily?: CategorySlug;
   header: ReactNode;
   headerTone?: 'yellow' | 'red' | 'blue';
+  /** The label box beside the headline (family index or family facts). */
+  aside?: ReactNode;
+  /** Colour of whatever follows, for the closing edge. */
+  next?: PopColor;
 }) {
   const t = useTranslations('catalogue');
   const tc = useTranslations('common');
@@ -124,9 +138,19 @@ export function Catalogue({
     return () => window.removeEventListener('popstate', sync);
   }, [fixedFamily]);
 
+  // URL writes happen after the state commits (never inside a state updater: pushState
+  // re-renders the router, which React forbids during another component's render).
+  const pendingWrite = useRef<boolean | null>(null);
+  useEffect(() => {
+    if (pendingWrite.current === null) return;
+    writeUrl(f, fixedFamily, pendingWrite.current);
+    pendingWrite.current = null;
+  }, [f, fixedFamily]);
+
   const update = useCallback(
     (patch: Partial<Filters>, opts: { push?: boolean; event?: [string, string] } = {}) => {
       setTouched(true);
+      pendingWrite.current = opts.push ?? true;
       setF((prev) => {
         const next = { ...prev, ...patch };
         if (patch.family && patch.family !== prev.family) {
@@ -134,12 +158,11 @@ export function Catalogue({
           next.width = '';
           next.type = '';
         }
-        writeUrl(next, fixedFamily, opts.push ?? true);
         return next;
       });
       if (opts.event) track('filter_change', { filter: opts.event[0], value: opts.event[1] });
     },
-    [fixedFamily],
+    [],
   );
 
   const onSearch = (q: string) => {
@@ -147,10 +170,8 @@ export function Catalogue({
     setF((prev) => ({ ...prev, q }));
     if (qTimer.current) clearTimeout(qTimer.current);
     qTimer.current = setTimeout(() => {
-      setF((prev) => {
-        writeUrl(prev, fixedFamily, false);
-        return prev;
-      });
+      pendingWrite.current = false;
+      setF((prev) => ({ ...prev }));
     }, 250);
   };
 
@@ -197,84 +218,89 @@ export function Catalogue({
     <FilterControls f={f} update={update} fixedFamily={fixedFamily} counts={counts} total={items.length} />
   );
 
+  const groups = FAMILIES.filter((fam) => results.some((p) => p.category === fam));
+  const shelf: PopColor = 'cream';
+  const clearRow = active && results.length > 0 && (
+    <div className="mt-12 hidden md:block">
+      <Button variant="secondary" onClick={clear}>
+        {t('clear')}
+      </Button>
+    </div>
+  );
+
   return (
     <>
-      {/* Header band with the big search field */}
-      <section
-        className={cn(
-          'grain relative border-b-2 border-blue',
-          headerTone === 'yellow'
-            ? 'on-yellow bg-yellow text-blue'
-            : headerTone === 'red'
-              ? 'on-red bg-red text-white'
-              : 'on-blue bg-blue text-white',
-        )}
-      >
-        <div className="relative z-[2] shell pt-12 pb-10 md:pt-16 lg:pt-20 lg:pb-14">
-          {header}
-          <div className="relative mt-8 max-w-3xl text-blue">
-            <label htmlFor="catalogue-search" className="sr-only">
-              {t('searchLabel')}
-            </label>
-            <IconSearch size={26} className="pointer-events-none absolute start-5 top-1/2 -translate-y-1/2" />
-            <input
-              id="catalogue-search"
-              type="search"
-              value={f.q}
-              onChange={(e) => onSearch(e.target.value)}
-              onFocus={wantFuse}
-              placeholder={t('searchPlaceholder')}
-              autoComplete="off"
-              className="h-16 w-full rounded-[14px] border-[3px] border-blue bg-white ps-14 pe-14 text-lg font-semibold shadow-hard-md outline-none placeholder:text-blue/45 focus-visible:shadow-hard-lg"
-            />
-            {f.q && (
-              <button
-                type="button"
-                onClick={() => update({ q: '' }, { push: false })}
-                className="absolute end-3 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full hover:bg-foil"
-                aria-label={t('clearSearch')}
-              >
-                <IconClose size={18} />
-              </button>
-            )}
+      {/* Poster header with the big search field */}
+      <section className={cn('cat-head relative overflow-x-clip', HEADER[headerTone])}>
+        <div className="relative z-[2] shell cat-head-grid">
+          <div className="relative z-[2] min-w-0">
+            {header}
+            <div className="cat-search">
+              <label htmlFor="catalogue-search" className="sr-only">
+                {t('searchLabel')}
+              </label>
+              <IconSearch
+                size={20}
+                className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 md:start-5"
+              />
+              <input
+                id="catalogue-search"
+                type="search"
+                value={f.q}
+                onChange={(e) => onSearch(e.target.value)}
+                onFocus={wantFuse}
+                placeholder={t('searchPlaceholder')}
+                autoComplete="off"
+                className="cat-search-input"
+              />
+              {f.q && (
+                <button
+                  type="button"
+                  onClick={() => update({ q: '' }, { push: false })}
+                  className="absolute end-1.5 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full hover:bg-yellow"
+                  aria-label={t('clearSearch')}
+                >
+                  <IconClose size={18} />
+                </button>
+              )}
+            </div>
           </div>
+          {aside && <div className="cat-aside">{aside}</div>}
         </div>
       </section>
+      <EdgeZigzag top={headerTone} bottom="white" line="ink" />
 
       {/* Filter bar (sticky, desktop inline; mobile → bottom sheet) */}
-      <div className="filter-sticky on-light sticky top-[var(--header-h)] z-40 border-b-2 border-blue/15 bg-white/95 backdrop-blur-sm">
-        <div className="shell flex min-h-16 items-center gap-3 py-3">
+      <div className="filter-sticky on-light sticky top-[var(--header-h)] z-40 border-b-[3px] border-ink bg-white text-ink">
+        <div className="shell flex min-h-16 items-center gap-4 py-3 lg:py-4">
           <div className="hidden flex-1 md:block">{filterControls}</div>
-          <button
-            type="button"
-            onClick={openSheet}
-            className="inline-flex min-h-11 press items-center gap-2 rounded-btn border-2 border-blue bg-white px-4 font-bold md:hidden"
-          >
+          <button type="button" onClick={openSheet} className={chipClasses({ shape: 'ticket', className: 'md:hidden' })}>
             <IconFilter size={18} />
             {activeCount ? t('filtersActive', { count: activeCount }) : t('filters')}
           </button>
-          <p className="ms-auto type-small font-semibold whitespace-nowrap md:ms-0" aria-live="polite">
+          <p
+            className="ms-auto max-w-[16ch] text-end text-sm leading-tight font-bold md:ms-0 md:max-w-[11ch]"
+            aria-live="polite"
+          >
             {t('live', { count: results.length, family: f.family })}
           </p>
         </div>
       </div>
 
-      {/* Grid */}
-      <section className="on-light bg-white pt-8 pb-24 text-blue md:pt-10" data-reveal-skip>
-        <div className="shell">
-          {results.length === 0 ? (
-            <div className="mx-auto flex max-w-md flex-col items-center py-16 text-center">
-              <div className="w-40">
-                <Crinkle pose="deadpan" />
-              </div>
-              <p className="mt-6 type-h3">{t('empty')}</p>
-              <div className="mt-6 flex flex-wrap justify-center gap-3">
-                <Button variant="secondary" onClick={clear}>
+      {/* Shelves */}
+      {results.length === 0 ? (
+        <section className="on-light relative overflow-hidden bg-cream pt-14 pb-20 text-ink" data-reveal-skip>
+          <div className="shell grid items-center gap-8 md:grid-cols-[1fr_auto] lg:gap-16">
+            <div className="text-center md:text-start">
+              <p className="mx-auto max-w-[15ch] type-h2 md:mx-0">{t('empty')}</p>
+              <div className="mt-8 flex flex-wrap justify-center gap-4 md:justify-start">
+                <Button variant="primary" size="lg" onClick={clear}>
                   {t('clear')}
                 </Button>
                 <Button
                   href={waHref(f.q || undefined)}
                   variant="whatsapp"
+                  size="lg"
                   track="whatsapp_click"
                   trackLocation="catalogue-empty"
                 >
@@ -282,46 +308,54 @@ export function Catalogue({
                 </Button>
               </div>
             </div>
-          ) : grouped ? (
-            FAMILIES.filter((fam) => results.some((p) => p.category === fam)).map((fam) => {
+            <div className="boil mx-auto w-52 md:w-64 lg:w-80">
+              <PopArt name="aloom/think" ratio={0.62} sizes="320px" />
+            </div>
+          </div>
+        </section>
+      ) : grouped ? (
+        <section className="on-light relative bg-cream pt-12 pb-24 text-ink lg:pt-16 lg:pb-32" data-reveal-skip>
+          <div className="shell">
+            {groups.map((fam) => {
               const group = results.filter((p) => p.category === fam);
               return (
-                <div key={fam} className="mb-12 last:mb-0">
-                  <h2
-                    className={cn(
-                      'mb-6 flex items-baseline justify-between rounded-[14px] px-5 py-4 type-h3',
-                      GROUP_TONE[fam],
-                    )}
-                  >
-                    <Link href={`/products/${fam}`} className="hover:underline">
-                      {group[0].familyLabel}
-                    </Link>
-                    <span className="type-small">
+                <div key={fam} className="cat-group">
+                  <div className="cat-group-head">
+                    <span className={cn('mega-swatch', `mega-swatch--${SWATCH[fam]}`)} aria-hidden />
+                    <h2 className="cat-group-title">
+                      <Link href={`/products/${fam}`} className="cat-group-link">
+                        {group[0].familyLabel}
+                      </Link>
+                    </h2>
+                    <span className="cat-group-count">
                       {fam === 'foil'
                         ? tc('productsCount', { count: group.length })
                         : tc('modelsCount', { count: group.length })}
                     </span>
-                  </h2>
+                    <Link href={`/products/${fam}`} className="cat-group-more">
+                      {t('familyPage')}
+                      <span aria-hidden className="mega-arrow">
+                        →
+                      </span>
+                    </Link>
+                  </div>
                   <Grid items={group} animate={touched} />
                 </div>
               );
-            })
-          ) : (
-            <>
-              {/* Cards use h3; ungrouped lists still need an h2 above them. */}
-              <h2 className="sr-only">{tn('products')}</h2>
-              <Grid items={results} animate={touched} />
-            </>
-          )}
-          {active && results.length > 0 && (
-            <div className="mt-10 hidden md:block">
-              <Button variant="ghost" onClick={clear}>
-                {t('clear')}
-              </Button>
-            </div>
-          )}
-        </div>
-      </section>
+            })}
+          </div>
+        </section>
+      ) : (
+        <section className="on-light relative bg-cream pt-12 pb-24 text-ink lg:pt-16 lg:pb-32" data-reveal-skip>
+          <div className="shell">
+            {/* Cards use h3; ungrouped lists still need an h2 above them. */}
+            <h2 className="sr-only">{tn('products')}</h2>
+            <Grid items={results} animate={touched} />
+            {clearRow}
+          </div>
+        </section>
+      )}
+      <EdgeScallop top={shelf} bottom={next} line="ink" />
 
       {/* Mobile filter sheet */}
       {sheetLoaded && (
@@ -399,10 +433,10 @@ function Grid({ items, animate }: { items: CardProduct[]; animate: boolean }) {
   return (
     <ul
       ref={list}
-      className="relative grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 xl:grid-cols-4 xl:gap-8"
+      className="cat-grid"
     >
       {items.map((p, i) => (
-        <li key={p.id} data-id={p.id}>
+        <li key={p.id} data-id={p.id} className="min-w-0">
           <ProductCard product={p} priority={i < 2} />
         </li>
       ))}
@@ -426,10 +460,10 @@ function FilterControls({
   const t = useTranslations('catalogue');
   const tf = useTranslations('footer');
   const label = { containers: tf('containers'), platters: tf('platters'), foil: tf('foil') };
-  const groupCls = 'flex flex-wrap items-center gap-2';
-  const legend = 'me-1 type-small font-bold';
+  const groupCls = 'flex flex-wrap items-center gap-x-2.5 gap-y-3';
+  const legend = 'me-1 text-sm font-extrabold max-md:w-full';
   return (
-    <div className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-center md:gap-x-6 md:gap-y-3">
+    <div className="flex flex-col gap-6 md:flex-row md:flex-wrap md:items-center md:gap-x-6 md:gap-y-4">
       <div role="group" aria-label={t('family')} className={groupCls}>
         <span className={legend} aria-hidden>
           {t('family')}
@@ -438,20 +472,20 @@ function FilterControls({
           <>
             <Link
               href="/products"
-              className="inline-flex min-h-11 press items-center rounded-full border-2 border-blue bg-white px-4 text-[0.9375rem] font-semibold"
+              className={chipClasses({ shape: 'ticket' })}
             >
               {t('all')}
             </Link>
             {FAMILIES.map((fam) =>
               fam === fixedFamily ? (
-                <Chip key={fam} selected aria-current="page">
+                <Chip key={fam} shape="ticket" selected aria-current="page">
                   {label[fam]}
                 </Chip>
               ) : (
                 <Link
                   key={fam}
                   href={`/products/${fam}`}
-                  className="inline-flex min-h-11 press items-center rounded-full border-2 border-blue bg-white px-4 text-[0.9375rem] font-semibold"
+                  className={chipClasses({ shape: 'ticket' })}
                 >
                   {label[fam]}
                 </Link>
@@ -461,6 +495,7 @@ function FilterControls({
         ) : (
           <>
             <Chip
+              shape="ticket"
               selected={f.family === 'all'}
               count={total}
               onClick={() => update({ family: 'all' }, { event: ['family', 'all'] })}
@@ -470,6 +505,7 @@ function FilterControls({
             {FAMILIES.map((fam) => (
               <Chip
                 key={fam}
+                shape="ticket"
                 selected={f.family === fam}
                 count={counts[fam]}
                 onClick={() => update({ family: fam }, { event: ['family', fam] })}
@@ -537,7 +573,7 @@ function FilterControls({
         <select
           value={f.sort}
           onChange={(e) => update({ sort: e.target.value as Sort }, { event: ['sort', e.target.value] })}
-          className="min-h-11 rounded-btn border-2 border-blue bg-white px-3 font-semibold"
+          className="cat-sort"
         >
           <option value="code-asc">{t('sortCodeAsc')}</option>
           <option value="code-desc">{t('sortCodeDesc')}</option>
@@ -554,11 +590,11 @@ function CatalogueBottomBar({ onFilters, label }: { onFilters: () => void; label
   const tn = useTranslations('nav');
   const open = useUI((s) => s.setQuoteOpen);
   return (
-    <div className="mobile-bottom-bar on-light fixed inset-x-0 bottom-0 z-[60] grid grid-cols-2 gap-3 border-t-2 border-blue bg-white px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] md:hidden">
+    <div className="mobile-bottom-bar on-light fixed inset-x-0 bottom-0 z-[60] grid grid-cols-2 gap-4 border-t-[3px] border-ink bg-yellow px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] md:hidden">
       <button
         type="button"
         onClick={onFilters}
-        className="inline-flex min-h-12 press items-center justify-center gap-2 rounded-btn border-2 border-blue bg-white font-bold"
+        className={buttonClasses({ variant: 'secondary', size: 'sm' })}
       >
         <IconFilter size={18} />
         {label}
@@ -567,7 +603,7 @@ function CatalogueBottomBar({ onFilters, label }: { onFilters: () => void; label
         type="button"
         onClick={() => open(true)}
         data-quote-target
-        className="inline-flex min-h-12 press items-center justify-center gap-2 rounded-btn border-2 border-blue bg-red font-bold text-white"
+        className={buttonClasses({ variant: 'primary', size: 'sm' })}
       >
         <TrayGlyph className="size-5" />
         {tn('quote')} <span className="tabular">({count})</span>

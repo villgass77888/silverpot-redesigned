@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { SHOW_UNCONFIRMED } from '@/lib/review-mode';
 import { cn } from '@/lib/cn';
 import { Pending, Placeholder } from './Pending';
-import { Rivets } from './Motifs';
 
 /** placeholder: a LIKELY/TEMP value that shows in production until the client answers. */
 export type PlateRow = {
@@ -14,8 +13,8 @@ export type PlateRow = {
 };
 
 /**
- * DataPlate (§3.7-1): riveted machine nameplate. Foil Grey, 4px corners,
- * labels in Bricolage 500, values in Big Shoulders 800. Specs are always straight-faced.
+ * DataPlate (§3.7-1): the spec panel of a poster card. White, 3px ink line, dotted rules,
+ * a flat yellow slab behind; big tight values. Specs are always straight-faced.
  * Production hides unconfirmed rows (placeholders excepted); review mode shows them highlighted.
  * `collapseUnconfirmed`: if more than half the rows are unconfirmed, production shows
  * the confirmed ones plus a single "More specs on request" row (§7.4).
@@ -44,19 +43,18 @@ export function DataPlate({
   return (
     <div
       className={cn(
-        'relative rounded-plate bg-foil px-5 pt-5 pb-4 text-blue shadow-[inset_0_0_0_1px_rgb(14_42_140/0.12)]',
+        'pop-plate relative px-5 pt-4 pb-4 sm:px-7',
         className,
       )}
     >
-      <Rivets />
       {title && <div className="mb-1 px-1">{title}</div>}
-      <dl className="divide-y divide-blue-12">
+      <dl className="divide-y-[3px] divide-dotted divide-ink">
         {visible.map((r) => (
-          <div key={r.label} className="flex items-baseline justify-between gap-4 px-1 py-2.5">
-            <dt className="type-small text-blue/80">{r.label}</dt>
+          <div key={r.label} className="flex items-baseline justify-between gap-4 px-1 py-3">
+            <dt className="text-[0.9375rem] leading-tight font-semibold">{r.label}</dt>
             <dd
               className={cn(
-                'text-end font-display text-[1.375rem] leading-none font-extrabold tabular',
+                'text-end text-[1.375rem] leading-none font-black tracking-[-0.03em] tabular rtl:tracking-normal',
                 valueClassName,
               )}
             >
@@ -71,8 +69,8 @@ export function DataPlate({
           </div>
         ))}
         {collapsed && collapsedLabel && (
-          <div className="flex items-baseline justify-between gap-4 px-1 py-2.5">
-            <dt className="type-small font-semibold">{collapsedLabel}</dt>
+          <div className="flex items-baseline justify-between gap-4 px-1 py-3">
+            <dt className="text-[0.9375rem] font-bold">{collapsedLabel}</dt>
           </div>
         )}
       </dl>

@@ -6,10 +6,12 @@ import { Catalogue } from '@/components/catalogue/Catalogue';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { faqSchema, itemListSchema } from '@/components/seo/schemas';
-import { HandNote } from '@/components/primitives/HandNote';
+import { Button } from '@/components/primitives/Button';
+import { FactsBox, type FactRow } from '@/components/catalogue/FactsBox';
+import { EdgeWaves } from '@/components/pop/Edges';
+import { Marker } from '@/components/pop/Shapes';
 import { richTags } from '@/components/primitives/Pending';
 import { FaqAccordion } from '@/components/primitives/FaqAccordion';
-import { Link } from '@/i18n/navigation';
 import { categories, categoryBySlug, isCategorySlug } from '@/data/categories';
 import { productsIn } from '@/data/products';
 import { familyFaqIds } from '@/data/faq';
@@ -42,7 +44,14 @@ export async function generateMetadata({
   });
 }
 
-/** Category pages (§7.3): §7.2 template with the family pre-selected, intro, family FAQ. */
+/** Marker colour per header tone. */
+const MARKER = {
+  containers: '[&_.marker-word]:text-red',
+  platters: '[&_.marker-word]:text-yellow',
+  foil: '[&_.marker-word]:text-yellow',
+} as const;
+
+/** Category pages: the catalogue with the family pre-selected, intro, family FAQ. */
 export default async function CategoryPage({
   params,
 }: {
@@ -59,6 +68,37 @@ export default async function CategoryPage({
   const faqIds = familyFaqIds[category];
   const faqItems = faqEntries(faqIds, locale);
   const schemaFaqs = faqSchemaItems(faqIds);
+  const tp = await getTranslations('product');
+  const count =
+    category === 'foil' ? tc('productsCount', { count: list.length }) : tc('modelsCount', { count: list.length });
+  const foilSub = (st: string) => list.filter((p) => p.subtype === st);
+  const sqft = foilSub('household-roll').flatMap((p) => (p.specs.rollLengths.value ?? []).map((l) => l.value));
+  // True values only (src/data): counts, lids, compartments, widths, lengths, material, Ajman.
+  const facts: Record<typeof category, FactRow[]> = {
+    containers: [
+      { label: t('facts.range'), value: count },
+      { label: tp('lid'), value: tp('lidIncluded') },
+      { label: t('facts.trays'), value: t('facts.traysValue') },
+      { label: t('facts.specialty'), value: t('facts.broast') },
+    ],
+    platters: [
+      { label: t('facts.range'), value: count },
+      { label: t('facts.shape'), value: t('facts.oval') },
+      { label: t('facts.use'), value: t('facts.platterUse') },
+      { label: t('facts.supplied'), value: t('facts.byCarton') },
+    ],
+    foil: [
+      { label: t('facts.range'), value: count },
+      { label: t('facts.widths'), value: <bdi>{t('facts.widthsValue')}</bdi> },
+      {
+        label: t('facts.household'),
+        value: <bdi>{t('facts.householdValue', { min: Math.min(...sqft), max: Math.max(...sqft) })}</bdi>,
+      },
+      { label: t('facts.catering'), value: <bdi>{t('facts.cateringValue')}</bdi> },
+      { label: t('facts.promo'), value: foilSub('promo-pack').length },
+    ],
+  };
+  const rich = { m: (chunks: React.ReactNode) => <Marker>{chunks}</Marker> };
 
   return (
     <>
@@ -68,45 +108,49 @@ export default async function CategoryPage({
         items={items}
         fixedFamily={category}
         headerTone={cat.tone}
+        next={faqItems.length > 0 ? 'white' : 'blue'}
+        aside={
+          <FactsBox
+            title={t('facts.familyTitle')}
+            rows={[...facts[category], { label: tp('material'), value: tp('aluminium') }]}
+            foot={t('facts.foot')}
+          />
+        }
         header={
-          <div className="grid gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-8">
-              <Breadcrumbs
-                items={[
-                  { name: tc('products'), path: '/products' },
-                  { name: tx(cat.shortName, locale), path: `/products/${category}` },
-                ]}
-                className="mb-6"
-              />
-              <h1 className="max-w-[16ch] type-display">{t(`${category}.h1`)}</h1>
-              <p className="mt-6 max-w-[62ch] type-body-l">
-                {t(`${category}.intro`)}
-                {category === 'platters' && <> {t.rich('platters.lidsTemp', richTags())}</>}
-              </p>
-              <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2 font-bold">
-                <Link href="/size-finder" className="underline decoration-2 underline-offset-4">
-                  {t('finderLink')}
-                </Link>
-                <Link href="/wholesale" className="underline decoration-2 underline-offset-4">
-                  {t('wholesaleLink')}
-                </Link>
-              </p>
-            </div>
-            <div className="hidden items-end justify-end lg:col-span-4 lg:flex">
-              <HandNote rotate={-6} arrow="curve-down-left" arrowFirst className="text-[1.6rem]">
-                {t(`${category}.note`)}
-              </HandNote>
-            </div>
-          </div>
+          <>
+            <Breadcrumbs
+              items={[
+                { name: tc('products'), path: '/products' },
+                { name: tx(cat.shortName, locale), path: `/products/${category}` },
+              ]}
+              className="mb-6"
+            />
+            <h1 className={`cat-h1 max-w-[16ch] ${MARKER[category]}`}>{t.rich(`${category}.h1`, rich)}</h1>
+            <p className="cat-intro">
+              {t(`${category}.intro`)}
+              {category === 'platters' && <> {t.rich('platters.lidsTemp', richTags())}</>}
+            </p>
+            <p className="mt-6 flex flex-wrap gap-x-4 gap-y-3">
+              <Button href="/size-finder" variant={cat.tone === 'yellow' ? 'blue' : 'yellow'} shape="ticket" size="sm">
+                {t('finderLink')}
+              </Button>
+              <Button href="/wholesale" variant="secondary" shape="ticket" size="sm">
+                {t('wholesaleLink')}
+              </Button>
+            </p>
+          </>
         }
       />
       {faqItems.length > 0 && (
-        <section className="on-light bg-white pb-16 text-blue lg:pb-24">
-          <div className="shell grid gap-8 lg:grid-cols-12">
-            <h2 className="type-h2 lg:col-span-4">{t('familyFaq')}</h2>
-            <FaqAccordion items={faqItems} className="lg:col-span-8" />
-          </div>
-        </section>
+        <>
+          <section className="on-light bg-white py-16 text-ink lg:py-28">
+            <div className="shell grid gap-10 lg:grid-cols-12">
+              <h2 className="pd-section-title lg:col-span-4 [&_.marker-word]:text-red">{t.rich('familyFaq', rich)}</h2>
+              <FaqAccordion items={faqItems} className="lg:col-span-8" />
+            </div>
+          </section>
+          <EdgeWaves top="white" bottom="blue" line="blue" />
+        </>
       )}
       <FooterBand label={t('footerBand')} cta={tc('chatWhatsApp')} />
     </>

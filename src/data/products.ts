@@ -762,6 +762,48 @@ export const products: Product[] = [...containers, ...platters, ...foil].sort(
   (a, b) => a.sortKey - b.sortKey,
 );
 
+/**
+ * Plain display names (docs/POP_DESIGN.md v2, "Product naming"): what a buyer reads first on cards,
+ * menus and the product page. The model code is demoted to a small "Model 8325" label; `name`
+ * (with the code) still feeds SEO titles, JSON-LD, alt text, WhatsApp and the quote emails.
+ * Sources, nothing else: shape from the product photos (every container is a lidded rectangle,
+ * every platter an oval), compartments and lids from the specs, use from each model's own
+ * description and tagline, widths and lengths from the old names. No capacities or relative
+ * sizes: none are confirmed. Arabic is a draft (arReviewed: false), like the rest of the file.
+ * Read them through `productDisplayName()` in src/lib/catalog.ts.
+ */
+export const displayNames: Record<string, L10n> = {
+  // Containers: use from the description ("takeaway counters", "everyday", "catering"…)
+  'c-8325': l('Takeaway rectangle with lid', 'علبة مستطيلة للطلبات الخارجية بغطاء'),
+  'c-8342': l('Everyday rectangle with lid', 'علبة مستطيلة للاستخدام اليومي بغطاء'),
+  'c-8357': l('Repeat-order rectangle with lid', 'علبة مستطيلة للطلبات المتكررة بغطاء'),
+  'c-8367': l('Hot-meal rectangle with lid', 'علبة مستطيلة للوجبات الساخنة بغطاء'),
+  'c-8389': l('Generous-portion rectangle with lid', 'علبة مستطيلة للحصص السخية بغطاء'),
+  'c-83120': l('Sharing rectangle with lid', 'علبة مستطيلة للمشاركة بغطاء'),
+  'c-83120e': l('Sharing rectangle with lid, variant E', 'علبة مستطيلة للمشاركة بغطاء، النسخة E'),
+  'c-83166': l('Broast box with lid', 'علبة بروستد بغطاء'),
+  'c-83185': l('Family-meal rectangle with lid', 'علبة مستطيلة لوجبات العائلة بغطاء'),
+  'c-83241': l('Buffet rectangle with lid', 'علبة مستطيلة للبوفيه بغطاء'),
+  'c-73365': l('Big-batch rectangle with lid', 'علبة مستطيلة للكميات الكبيرة بغطاء'),
+  'c-8576-2': l('2-compartment meal tray with lid', 'صينية وجبات بقسمين وغطاء'),
+  'c-8576-3': l('3-compartment meal tray with lid', 'صينية وجبات بثلاثة أقسام وغطاء'),
+  // Platters: oval in every photo; use from the taglines ("the table is waiting", "every majlis"…)
+  'p-6550': l('Family-table oval platter', 'صينية بيضاوية للمائدة العائلية'),
+  'p-6586': l('Showpiece oval platter', 'صينية بيضاوية للعرض'),
+  'p-65180': l('Majlis oval platter', 'صينية بيضاوية للمجلس'),
+  'p-65220': l('Main-event oval platter', 'صينية بيضاوية للمناسبات الكبرى'),
+  // Foil: width and length are the identity
+  'f-30-25': l('Household foil roll 30 cm × 25 sq ft', 'رول ألمنيوم منزلي 30 سم × 25 قدم مربع'),
+  'f-30-75': l('Household foil roll 30 cm × 75 sq ft', 'رول ألمنيوم منزلي 30 سم × 75 قدم مربع'),
+  'f-30-200': l('Household foil roll 30 cm × 200 sq ft', 'رول ألمنيوم منزلي 30 سم × 200 قدم مربع'),
+  'f-30-cat': l('Catering foil roll 30 cm × 150 m / 300 m', 'رول ألمنيوم للمطاعم 30 سم × 150 م / 300 م'),
+  'f-45-13': l('Household foil roll 45 cm × 13.5 sq ft', 'رول ألمنيوم منزلي 45 سم × 13.5 قدم مربع'),
+  'f-45-37': l('Household foil roll 45 cm × 37.5 sq ft', 'رول ألمنيوم منزلي 45 سم × 37.5 قدم مربع'),
+  'f-45-cat': l('Catering foil roll 45 cm × 150 m / 300 m', 'رول ألمنيوم للمطاعم 45 سم × 150 م / 300 م'),
+  'f-promo-cf': l('Foil and cling film promo pack', 'عرض ورق ألمنيوم ونايلون تغليف'),
+  'f-promo-3': l('3-roll foil promo pack, 45 cm', 'عرض 3 رولات ورق ألمنيوم، 45 سم'),
+};
+
 export const productById = new Map(products.map((p) => [p.id, p]));
 export const productBySlug = new Map(products.map((p) => [`${p.category}/${p.slug}`, p]));
 

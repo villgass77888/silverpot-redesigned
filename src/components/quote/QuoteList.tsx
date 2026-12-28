@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
@@ -13,7 +14,7 @@ import { buildQuoteMessage, waStrings, type WaLine } from '@/lib/whatsapp';
 import type { CardProduct } from '@/lib/catalog';
 import { ProductThumbFallback } from '../catalogue/PhotoComingSoon';
 
-/** Editable list of quote items (drawer: compact; /quote + wholesale: with notes). */
+/** Editable list of quote items, printed like till-receipt lines (drawer: compact; /quote + wholesale: with notes). */
 export function QuoteList({
   variant = 'full',
   className,
@@ -26,7 +27,7 @@ export function QuoteList({
   const t = useTranslations('quote');
   return (
     <ul
-      className={cn('divide-y-2 divide-blue/10', className)}
+      className={cn('text-ink', className)}
       aria-label={t('listHeading')}
       aria-busy={!ready}
     >
@@ -35,9 +36,9 @@ export function QuoteList({
         // The catalogue index loads on first open; hold each row's place meanwhile.
         if (!p)
           return ready ? null : (
-            <li key={item.productId} className="flex gap-3 py-4" aria-hidden>
-              <span className="shimmer size-16 shrink-0 rounded-rim sm:size-20" />
-              <span className="shimmer h-10 flex-1 rounded-[8px]" />
+            <li key={item.productId} className="receipt-row flex gap-3 py-5" aria-hidden>
+              <span className="shimmer size-18 shrink-0 rounded-[14px] sm:size-22" />
+              <span className="shimmer h-12 flex-1 rounded-[14px]" />
             </li>
           );
         return <QuoteRow key={item.productId} item={item} p={p} variant={variant} />;
@@ -51,14 +52,16 @@ function QuoteRow({ item, p, variant }: { item: QuoteItem; p: CardProduct; varia
   const tc = useTranslations('common');
   const { setQty, setUnit, setNote, remove } = useQuote.getState();
   const close = useUI((s) => s.setQuoteOpen);
+  // The note is one tap away; rows stay short until someone needs it.
+  const [noteOpen, setNoteOpen] = useState(!!item.note);
 
   return (
-    <li className="py-4">
-      <div className="flex gap-3">
+    <li className="receipt-row py-5">
+      <div className="flex gap-3 sm:gap-4">
         <Link
           href={p.href}
           onClick={() => close(false)}
-          className="rim relative size-16 shrink-0 overflow-hidden bg-foil bg-blueprint-fine sm:size-20"
+          className="pop-thumb size-18 shrink-0 self-start sm:size-22"
           tabIndex={-1}
           aria-hidden
         >
@@ -67,7 +70,7 @@ function QuoteRow({ item, p, variant }: { item: QuoteItem; p: CardProduct; varia
               src={p.image.src}
               alt=""
               fill
-              sizes="80px"
+              sizes="88px"
               className="object-contain product-cutout"
               quality={78}
             />
@@ -78,14 +81,14 @@ function QuoteRow({ item, p, variant }: { item: QuoteItem; p: CardProduct; varia
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <Link href={p.href} onClick={() => close(false)} className="min-w-0 hover:underline">
-              {p.code && (
-                <span className="block font-display text-2xl leading-none font-extrabold tabular">
-                  <bdi dir="ltr">{p.code}</bdi>
-                </span>
-              )}
-              <span className={cn('block text-sm leading-snug font-semibold', !p.code && 'text-base')}>
+              <span className="block text-lg leading-tight font-extrabold tracking-[-0.02em] rtl:tracking-normal">
                 {p.name}
               </span>
+              {p.code && (
+                <span className="mt-1 block text-[0.9375rem] leading-snug font-semibold">
+                  {tc('model')} <bdi dir="ltr">{p.code}</bdi>
+                </span>
+              )}
             </Link>
             <button
               type="button"
@@ -93,7 +96,7 @@ function QuoteRow({ item, p, variant }: { item: QuoteItem; p: CardProduct; varia
                 remove(item.productId);
                 useUI.getState().toast(t('toastRemoved'));
               }}
-              className="-me-2 -mt-1 grid size-11 shrink-0 place-items-center rounded-full text-blue hover:bg-foil"
+              className="-me-2 -mt-1 grid size-11 shrink-0 place-items-center rounded-full hover:bg-red hover:text-white"
               aria-label={t('removeItem', { name: p.code ?? p.name })}
             >
               <IconTrash size={20} />
@@ -109,18 +112,24 @@ function QuoteRow({ item, p, variant }: { item: QuoteItem; p: CardProduct; varia
                 : tc('unitPieces', { count: item.qty })}
             </span>
           </div>
-          {variant === 'full' && (
+          {variant === 'full' && !noteOpen && (
+            <button type="button" className="ip-link mt-1 text-[0.9375rem]" onClick={() => setNoteOpen(true)}>
+              {t('addNote')}
+            </button>
+          )}
+          {variant === 'full' && noteOpen && (
             <div className="mt-3">
-              <label className="mb-1 block type-small font-semibold" htmlFor={`note-${item.productId}`}>
+              <label className="mb-1.5 block type-small font-bold" htmlFor={`note-${item.productId}`}>
                 {t('note')}
               </label>
               <input
                 id={`note-${item.productId}`}
                 defaultValue={item.note ?? ''}
+                autoFocus={!item.note}
                 onBlur={(e) => setNote(item.productId, e.target.value)}
                 placeholder={t('notePlaceholder')}
                 maxLength={300}
-                className="h-11 w-full rounded-btn border-2 border-blue/40 bg-white px-3 text-[0.9375rem] outline-none focus:border-blue focus:shadow-hard-sm"
+                className="pop-control h-12 w-full px-3 text-[0.9375rem] outline-none"
               />
             </div>
           )}

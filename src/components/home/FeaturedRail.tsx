@@ -1,16 +1,24 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import type { CardProduct } from '@/lib/catalog';
 import { ProductCard } from '../catalogue/ProductCard';
-import { IconCaretLeft, IconCaretRight } from '../icons';
+import { cn } from '@/lib/cn';
 
 /**
- * H6 rail (§7.1): horizontal scroll-snap; 4 cards + Prev/Next on desktop, 1.3 on mobile.
- * Progress is a thin "conveyor" track with a Yellow block.
+ * H6 rail: horizontal scroll-snap, 1.4 cards on a phone to 4 on desktop, two round ink arrows
+ * and a thin ruled progress track.
  */
-export function FeaturedRail({ items }: { items: CardProduct[] }) {
+export function FeaturedRail({
+  items,
+  action,
+  badge,
+}: {
+  items: CardProduct[];
+  action?: ReactNode;
+  badge?: ReactNode;
+}) {
   const t = useTranslations('common');
   const rail = useRef<HTMLUListElement>(null);
   const [state, setState] = useState({ progress: 0, ratio: 0.3, atStart: true, atEnd: false });
@@ -41,59 +49,67 @@ export function FeaturedRail({ items }: { items: CardProduct[] }) {
     const el = rail.current;
     if (!el) return;
     const card = el.querySelector('li');
-    const w = card ? card.getBoundingClientRect().width + 24 : el.clientWidth * 0.8;
+    const w = card ? card.getBoundingClientRect().width + 28 : el.clientWidth * 0.8;
     const rtl = document.documentElement.dir === 'rtl';
     el.scrollBy({ left: dir * w * (rtl ? -1 : 1), behavior: 'smooth' });
   };
 
   const blockW = Math.max(0.12, Math.min(1, state.ratio));
+  const arrow = (dir: 1 | -1) => (
+    <button
+      type="button"
+      onClick={() => step(dir)}
+      disabled={dir < 0 ? state.atStart : state.atEnd}
+      aria-label={dir < 0 ? t('previous') : t('next')}
+      className="rail-arrow"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        className={cn('size-5', dir < 0 ? 'ltr:-scale-x-100' : 'rtl:-scale-x-100')}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden
+      >
+        <path d="M4 12h15M13 6l6 6-6 6" />
+      </svg>
+    </button>
+  );
 
   return (
     <div>
+      {badge && <div className="mb-5 text-center md:hidden">{badge}</div>}
       <ul
         ref={rail}
         data-reveal-stagger="start"
-        className="-mx-4 scrollbar-none flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pt-1 pb-3 md:-mx-6 md:scroll-px-6 md:gap-6 md:px-6 lg:-mx-8 lg:scroll-px-8 lg:px-8"
+        className="-mx-4 scrollbar-none flex snap-x snap-mandatory scroll-px-5 gap-5 overflow-x-auto px-5 pt-3 pb-8 md:-mx-6 md:scroll-px-6 md:gap-6 md:px-6 lg:-mx-8 lg:scroll-px-8 lg:gap-7 lg:px-8"
       >
         {items.map((p) => (
           <li
             key={p.id}
-            className="w-[72%] shrink-0 snap-start sm:w-[44%] md:w-[31%] lg:w-[calc((100%-72px)/4)]"
+            className="w-[66%] max-w-[290px] shrink-0 snap-start sm:w-[42%] md:w-[31%] lg:w-[calc((100%-84px)/4)]"
           >
             <ProductCard product={p} />
           </li>
         ))}
       </ul>
-      <div className="mt-5 flex items-center gap-4">
-        <div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-blue/15" aria-hidden>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-5">
+        <div className="rail-track order-2 max-sm:order-1" aria-hidden>
           <span
-            className="absolute inset-y-0 start-0 rounded-full border border-blue bg-yellow"
+            className="rail-thumb"
             style={{
               width: `${blockW * 100}%`,
               transform: `translateX(calc(${state.progress * (1 / blockW - 1) * 100}% * var(--dirx, 1)))`,
             }}
           />
         </div>
-        <div className="hidden gap-2 md:flex">
-          <button
-            type="button"
-            onClick={() => step(-1)}
-            disabled={state.atStart}
-            aria-label={t('previous')}
-            className="grid size-11 press place-items-center rounded-full border-2 border-blue bg-white disabled:opacity-40 disabled:shadow-hard-none"
-          >
-            <IconCaretLeft size={20} className="rtl:-scale-x-100" />
-          </button>
-          <button
-            type="button"
-            onClick={() => step(1)}
-            disabled={state.atEnd}
-            aria-label={t('next')}
-            className="grid size-11 press place-items-center rounded-full border-2 border-blue bg-white disabled:opacity-40 disabled:shadow-hard-none"
-          >
-            <IconCaretRight size={20} className="rtl:-scale-x-100" />
-          </button>
+        <div className="order-1 flex gap-2 max-sm:order-2">
+          {arrow(-1)}
+          {arrow(1)}
         </div>
+        {action && <div className="order-3">{action}</div>}
       </div>
     </div>
   );

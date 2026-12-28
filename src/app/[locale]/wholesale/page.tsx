@@ -1,22 +1,21 @@
 import type { Metadata } from 'next';
-import { Crinkle } from '@/components/brand/Crinkle';
-import { SlideInMascot } from '@/components/brand/SlideInMascot';
-import { PalletStack } from '@/components/illustrations/PalletStack';
 import { getLocale, getTranslations, setRequestLocale } from 'next-intl/server';
-import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
+import { Link } from '@/i18n/navigation';
 import { LeadForm } from '@/components/forms/LeadForm';
+import { IconPhone } from '@/components/icons';
+import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
+import { PageHead, Slip } from '@/components/pages/PageHead';
+import { PopArt, PopFilm } from '@/components/pop/Art';
+import { EdgeScallop, EdgeZigzag } from '@/components/pop/Edges';
 import { Button } from '@/components/primitives/Button';
-import { Pending, Placeholder, richTags } from '@/components/primitives/Pending';
 import { DataPlate } from '@/components/primitives/DataPlate';
-import { Sticker } from '@/components/primitives/Sticker';
-import { SEGMENT_ICONS } from '@/components/illustrations/segments';
+import { Pending, Placeholder, richTags } from '@/components/primitives/Pending';
 import { segments } from '@/data/segments';
-import { site } from '@/data/site';
-import { SHOW_UNCONFIRMED } from '@/lib/review-mode';
-import { stickerRotation } from '@/lib/format';
+import { site, telHref } from '@/data/site';
 import { tx } from '@/lib/l10n';
-import { waHref } from '@/lib/whatsapp';
+import { SHOW_UNCONFIRMED } from '@/lib/review-mode';
 import { pageMetadata } from '@/lib/seo';
+import { waHref } from '@/lib/whatsapp';
 
 export async function generateMetadata({
   params,
@@ -37,6 +36,8 @@ const TERMS: { key: 'moq' | 'lead' | 'areas' | 'payment' | 'samples'; value: str
   { key: 'samples', value: null },
 ];
 
+const STEPS = ['1', '2', '3', '4'] as const;
+
 /** Wholesale (§7.6). */
 export default async function WholesalePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -44,6 +45,7 @@ export default async function WholesalePage({ params }: { params: Promise<{ loca
   const t = await getTranslations('wholesale');
   const tc = await getTranslations('common');
   const tn = await getTranslations('nav');
+  const ts = await getTranslations('home.bulk.slip');
   const loc = await getLocale();
   const confirmedTerms = TERMS.filter((x) => x.value).length;
   const showTerms = site.flags.showWholesaleTerms || confirmedTerms >= 3 || SHOW_UNCONFIRMED;
@@ -53,96 +55,93 @@ export default async function WholesalePage({ params }: { params: Promise<{ loca
 
   return (
     <>
-      {/* 1. Hero */}
-      <section className="on-blue grain relative overflow-hidden bg-blue text-white">
-        <div className="relative z-[2] shell grid items-center gap-10 pt-10 pb-16 md:pt-14 lg:grid-cols-12 lg:pb-24">
-          <div className="lg:col-span-8">
-            <Breadcrumbs
-              items={[{ name: tn('wholesale'), path: '/wholesale' }]}
-              className="mb-8 text-white/90"
-            />
-            <h1 className="max-w-[15ch] type-display text-yellow">{t('h1')}</h1>
-            <p className="mt-6 max-w-[52ch] type-body-l">{t.rich('sub', richTags())}</p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Button href="#quote" variant="yellow" size="lg" raised>
-                {t('send')}
-              </Button>
-              <Button
-                href={waHref()}
-                variant="whatsapp"
-                size="lg"
-                track="whatsapp_click"
-                trackLocation="wholesale"
-              >
-                {tc('chatWhatsApp')}
-              </Button>
-            </div>
+      {/* 1. Head: what we do, and the two ways to order, on the first screen */}
+      <PageHead
+        className="on-yellow bg-orange"
+        crumbs={<Breadcrumbs items={[{ name: tn('wholesale'), path: '/wholesale' }]} />}
+        title={t('h1')}
+        mark={t('h1Mark')}
+        markClassName="text-blue"
+        sub={t.rich('sub', richTags())}
+        aside={
+          <div className="ip-art">
+            <PopFilm name="bulk/stride" ratio={16 / 9} className="w-full" />
           </div>
-          <div className="mx-auto w-72 sm:w-80 lg:col-span-4 lg:w-full">
-            <PalletStack day={t('heroDay')} className="block h-auto w-full overflow-visible" />
-          </div>
+        }
+      >
+        <div className="ip-actions">
+          <Button href="#quote" size="lg">
+            {t('send')}
+          </Button>
+          <Button href={waHref()} variant="whatsapp" size="lg" track="whatsapp_click" trackLocation="wholesale">
+            {tc('chatWhatsApp')}
+          </Button>
         </div>
-      </section>
+      </PageHead>
+      <EdgeScallop top="orange" bottom="cream" line="ink" />
 
-      {/* 2. How ordering works — a real sequence, so numbered */}
-      <section className="on-light bg-white section-pad text-blue">
-        <div className="shell">
-          <h2 className="type-h2">{t('howH2')}</h2>
-          <ol className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4" data-reveal-stagger="start">
-            {(['1', '2', '3', '4'] as const).map((n) => (
-              <li key={n} className="border-t-2 border-blue pt-5">
-                <span
-                  className="font-display text-[5.5rem] leading-[0.8] font-black text-blue tabular"
-                  aria-hidden
-                >
+      {/* 2. How ordering works: a real sequence, on one label */}
+      <section className="on-light bg-cream text-ink">
+        <div className="shell ip-wrap ip-pad">
+          <div className="ip-ruled">
+            <h2 className="ip-h2">{t('howH2')}</h2>
+            <p>{t('subB')}</p>
+          </div>
+          <ol className="ip-steps">
+            {STEPS.map((n) => (
+              <li key={n}>
+                <span className="ip-step-n" aria-hidden dir="ltr">
                   {n}
                 </span>
-                <h3 className="mt-4 type-h3">{t(`steps.${n}.title`)}</h3>
-                <p className="mt-2 type-body">{t.rich(`steps.${n}.body`, richTags())}</p>
+                <h3>{t(`steps.${n}.title`)}</h3>
+                <p>{t.rich(`steps.${n}.body`, richTags())}</p>
+                {n === '1' && (
+                  <Link href="/products" className="ip-link">
+                    {tc('browseProducts')}
+                  </Link>
+                )}
               </li>
             ))}
           </ol>
         </div>
       </section>
+      <EdgeZigzag top="cream" bottom="white" line="ink" />
 
-      {/* 3. Who we supply (static sticker grid) */}
-      <section className="on-light bg-foil section-pad text-blue">
-        <div className="shell">
-          <h2 className="type-h2">{t('whoH2')}</h2>
-          <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger="deal">
-            {supply.map((s, i) => {
-              const Icon = SEGMENT_ICONS[s.id];
-              return (
-                <li
-                  key={s.id}
-                  className="flex gap-4 rounded-[22px] border-[3px] border-white bg-white p-5"
-                  style={{ transform: `rotate(${stickerRotation(i, 2)}deg)` }}
-                >
-                  <span className="w-16 shrink-0" aria-hidden>
-                    <Icon />
-                  </span>
-                  <span>
-                    <h3 className="type-h4">{tx(s.label, loc)}</h3>
-                    <p className="mt-1 type-body">{tx(s.wholesaleLine, loc)}</p>
+      {/* 3. Who we supply */}
+      <section className="on-light bg-white text-ink">
+        <div className="shell ip-wrap ip-pad">
+          <div className="ip-ruled">
+            <h2 className="ip-h2">{t('whoH2')}</h2>
+          </div>
+          <ul className="ip-who" data-reveal-stagger="up">
+            {supply.map((s) => (
+              <li key={s.id}>
+                <div className="ip-who-field">
+                  <PopArt name={`seg/${s.id}`} ratio={1.33} sizes="(min-width:768px) 28vw, 44vw" />
+                </div>
+                <div className="ip-who-text">
+                  <h3>{tx(s.label, loc)}</h3>
+                  <p>
+                    {tx(s.wholesaleLine, loc)}
                     {!s.confirmed &&
                       (s.placeholder ? (
                         <Placeholder note={s.note} className="mt-2" />
                       ) : (
                         <Pending note={s.note} className="mt-2" />
                       ))}
-                  </span>
-                </li>
-              );
-            })}
+                  </p>
+                </div>
+              </li>
+            ))}
           </ul>
         </div>
       </section>
 
       {/* 4. Terms at a glance */}
       {showTerms && (
-        <section className="on-light bg-white section-pad text-blue">
-          <div className="shell grid gap-8 lg:grid-cols-12">
-            <h2 className="type-h2 lg:col-span-5">{t('termsH2')}</h2>
+        <section className="on-light bg-white pb-24 text-ink">
+          <div className="shell ip-wrap grid gap-8 lg:grid-cols-12">
+            <h2 className="ip-h2 lg:col-span-5">{t('termsH2')}</h2>
             <DataPlate
               className="lg:col-span-7"
               rows={TERMS.map((x) => ({
@@ -158,37 +157,43 @@ export default async function WholesalePage({ params }: { params: Promise<{ loca
 
       {/* 5. Private label (flag off) */}
       {site.flags.privateLabel && (
-        <section className="on-yellow bg-yellow section-pad text-blue">
+        <section className="on-light bg-pink section-pad text-ink">
           <div className="shell">
-            <h2 className="type-h2">{t('privateH2')}</h2>
+            <h2 className="ip-h2 text-center">{t('privateH2')}</h2>
           </div>
         </section>
       )}
 
-      {/* 6. Quote / distributor form */}
-      <section
-        id="quote"
-        className="on-light relative scroll-mt-24 overflow-hidden bg-foil section-pad text-blue"
-      >
-        <div className="shell grid gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <h2 className="type-h2">{t('formH2')}</h2>
-            <Sticker tone="yellow" hand rotate={-5} className="mt-6 text-lg">
-              {tc('getBulkQuote')}
-            </Sticker>
-            <SlideInMascot className="mt-8 w-32 sm:w-40 lg:mt-12 lg:w-52">
-              <Crinkle pose="clipboard" />
-            </SlideInMascot>
-          </div>
-          <div className="lg:col-span-8">
-            <div className="rounded-tile border-2 border-blue bg-white p-5 sm:p-8">
-              <LeadForm
-                mode="wholesale"
-                turnstileSiteKey={process.env.TURNSTILE_SITE_KEY || undefined}
-                responseTimeHours={site.responseTimeHours}
-              />
+      {/* 6. Quote / distributor form: the order slip */}
+      <EdgeScallop top="white" bottom="yellow" line="ink" />
+      <section id="quote" className="on-yellow scroll-mt-16 bg-yellow text-ink" data-reveal-skip>
+        <div className="shell ip-wrap ip-pad ip-order">
+          <div className="ip-order-side">
+            <h2 className="ip-h2">{t('formH2')}</h2>
+            <p className="ip-sub">{t.rich('steps.3.body', richTags())}</p>
+            <p className="mt-7 font-bold">{t('talk')}</p>
+            <div className="ip-actions !mt-3">
+              <Button href={waHref()} variant="whatsapp" track="whatsapp_click" trackLocation="wholesale-form">
+                {tc('chatWhatsApp')}
+              </Button>
             </div>
+            <a
+              href={telHref(site.phones.landline.e164)}
+              className="ip-link mt-2"
+              data-track="call_click"
+              data-track-location="wholesale-form"
+            >
+              <IconPhone size={18} />
+              <bdi dir="ltr">{site.phones.landline.display}</bdi>
+            </a>
           </div>
+          <Slip title={<p className="ip-slip-title">{ts('title')}</p>} from={ts('from')}>
+            <LeadForm
+              mode="wholesale"
+              turnstileSiteKey={process.env.TURNSTILE_SITE_KEY || undefined}
+              responseTimeHours={site.responseTimeHours}
+            />
+          </Slip>
         </div>
       </section>
     </>

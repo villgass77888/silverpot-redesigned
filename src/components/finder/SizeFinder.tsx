@@ -1,10 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import type { CardProduct } from '@/lib/catalog';
 import { ProductCard } from '../catalogue/ProductCard';
-import { Chip } from '../primitives/Chip';
+import { PosterTitle } from '../pages/Poster';
+import { PopArt } from '../pop/Art';
+import { EdgeZigzag, SeamZigzag } from '../pop/Edges';
 import { Button } from '../primitives/Button';
 import { waHref } from '@/lib/whatsapp';
 import { track } from '@/lib/analytics';
@@ -15,8 +17,8 @@ export type FinderOutcome = { productIds: string[]; reason: string; needsConfirm
 type Answers = { food?: string; servings?: string; comp?: string };
 
 /**
- * Size finder (§7.5): three stamped steps on a conveyor track, URL-synced so results
- * can be shared and Back works. Outcomes are precomputed on the server from §9.6.
+ * Size finder (§7.5): red poster, white question. Three steps, URL-synced so results can be shared
+ * and Back works. The question and its answers sit on the first phone screen; focus follows the step. Outcomes are precomputed on the server from §9.6.
  */
 export function SizeFinder({
   foods,
@@ -25,6 +27,7 @@ export function SizeFinder({
   outcomes,
   catalog,
   skipCompFor,
+  breadcrumbs,
 }: {
   foods: Opt[];
   servings: Opt[];
@@ -32,9 +35,14 @@ export function SizeFinder({
   outcomes: Record<string, FinderOutcome>;
   catalog: Record<string, CardProduct>;
   skipCompFor: string[];
+  breadcrumbs: ReactNode;
 }) {
   const t = useTranslations('finder');
   const [a, setA] = useState<Answers>({});
+  const root = useRef<HTMLElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  /** True after a press, so focus and scroll only move for the visitor's own steps. */
+  const pressed = useRef(false);
 
   useEffect(() => {
     const read = () => {
@@ -54,7 +62,19 @@ export function SizeFinder({
   const key = `${a.food}|${a.servings}|${skipComp ? 'no' : a.comp}`;
   const outcome = step === 3 ? outcomes[key] : undefined;
 
+  useEffect(() => {
+    if (!pressed.current) return;
+    pressed.current = false;
+    heading.current?.focus({ preventScroll: true });
+    if ((root.current?.getBoundingClientRect().top ?? 0) < 0 || step === 3)
+      root.current?.scrollIntoView({
+        block: 'start',
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      });
+  }, [step]);
+
   const set = (patch: Answers) => {
+    pressed.current = true;
     const next = { ...a, ...patch };
     setA(next);
     const sp = new URLSearchParams();
@@ -75,6 +95,7 @@ export function SizeFinder({
     }
   };
   const restart = () => {
+    pressed.current = true;
     setA({});
     window.history.pushState(null, '', window.location.pathname);
   };
@@ -87,164 +108,153 @@ export function SizeFinder({
     comp: skipComp ? label(comps, 'no') : label(comps, a.comp),
   });
 
+  const people = t('people', { label: label(servings, a.servings) });
+
+  const back: Answers[] = [
+    { food: undefined, servings: undefined, comp: undefined },
+    { servings: undefined, comp: undefined },
+    { comp: undefined },
+  ];
+  const questions = [t('step1'), t('step2'), t('step3')];
+  const chosen = [label(foods, a.food), people, ...(skipComp ? [] : [label(comps, a.comp)])];
+
   return (
-    <div className="mx-auto max-w-[760px]">
-      <div className="rounded-tile border-2 border-blue bg-foil p-5 sm:p-8">
-        {/* Progress conveyor: a real sequence, so the stations are numbered */}
-        <ol
-          className="relative mb-8 grid"
-          style={{ gridTemplateColumns: `repeat(${total}, 1fr)` }}
-          aria-label={t('progressLabel')}
-        >
-          <span aria-hidden className="absolute inset-x-[16%] top-5 h-1 rounded-full bg-blue/20" />
-          {stations.map((s, i) => {
-            const state = i < step ? 'done' : i === step ? 'current' : 'todo';
-            return (
-              <li
-                key={s}
-                className="relative flex flex-col items-center gap-2 text-center"
-                aria-current={state === 'current' ? 'step' : undefined}
-              >
-                <span
-                  className={cn(
-                    'relative z-[1] grid size-10 place-items-center rounded-full border-2 border-blue font-display text-xl font-black tabular transition-colors',
-                    state === 'done' && 'bg-blue text-white',
-                    state === 'current' && 'bg-yellow',
-                    state === 'todo' && 'bg-white',
-                  )}
-                  style={state === 'current' ? { animation: 'sp-stamp 380ms var(--ease-stamp)' } : undefined}
-                >
-                  {i + 1}
-                </span>
-                <span className="type-small font-semibold">{s}</span>
-              </li>
-            );
-          })}
-        </ol>
-
-        {step < 3 && (
-          <p className="mb-2 type-small font-semibold text-blue/80">{t('stepOf', { n: step + 1, total })}</p>
-        )}
-
-        {step === 0 && (
-          <Step title={t('step1')}>
-            {foods.map((f) => (
-              <Chip key={f.id} size="lg" onClick={() => set({ food: f.id })}>
-                {f.label}
-              </Chip>
-            ))}
-          </Step>
-        )}
-        {step === 1 && (
-          <Step title={t('step2')} onBack={() => set({ food: undefined })} back={t('change')}>
-            {servings.map((s) => (
-              <Chip
-                key={s.id}
-                size="lg"
-                onClick={() => set({ servings: s.id })}
-                className="min-w-16 justify-center tabular"
-              >
-                {s.label}
-              </Chip>
-            ))}
-          </Step>
-        )}
-        {step === 2 && (
-          <Step title={t('step3')} onBack={() => set({ servings: undefined })} back={t('change')}>
-            {comps.map((c) => (
-              <Chip key={c.id} size="lg" onClick={() => set({ comp: c.id })}>
-                {c.label}
-              </Chip>
-            ))}
-          </Step>
-        )}
-
-        {step === 3 && (
-          <div>
-            <p className="type-small font-semibold">{t('yourAnswers')}</p>
-            <ul className="mt-2 flex flex-wrap gap-2">
-              <li>
-                <Chip selected onClick={() => set({ food: undefined, servings: undefined, comp: undefined })}>
-                  {label(foods, a.food)}
-                </Chip>
-              </li>
-              <li>
-                <Chip selected onClick={() => set({ servings: undefined, comp: undefined })}>
-                  {t('people', { label: label(servings, a.servings) })}
-                </Chip>
-              </li>
-              {!skipComp && (
-                <li>
-                  <Chip selected onClick={() => set({ comp: undefined })}>
-                    {label(comps, a.comp)}
-                  </Chip>
-                </li>
-              )}
-            </ul>
+    <>
+      <section ref={root} className="fd on-red scroll-mt-24 bg-red" data-done={step === 3 || undefined} data-reveal-skip>
+        <div className="fd-red on-red marker-brush bg-red text-white">
+          {breadcrumbs}
+          <PosterTitle text={t('h1')} mark={t('h1Mark')} markClassName="text-yellow" className="fd-h1" />
+          <p className="fd-sub">{t('subA')}</p>
+          <div className="fd-art" aria-hidden>
+            <PopArt name="hero/box-full" ratio={1.4} sizes="360px" />
           </div>
-        )}
-      </div>
-
-      {outcome && (
-        <section className="mt-12" aria-live="polite">
-          <h2 className="type-h2">{t('result')}</h2>
-          <p className="mt-3 type-hand text-[1.4rem] text-red">{outcome.reason}</p>
-          <ul className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6">
-            {outcome.productIds
-              .map((id) => catalog[id])
-              .filter(Boolean)
-              .map((p) => (
-                <li key={p.id}>
-                  <ProductCard product={p} />
+          {/* Progress: finished steps are links back to their question */}
+          <ol className="fd-steps" aria-label={t('progressLabel')}>
+            {stations.map((s, i) => {
+              const state = i < step ? 'done' : i === step ? 'current' : 'todo';
+              const text = (
+                <>
+                  <span className="font-retro text-lg font-normal" dir="ltr">
+                    {i + 1}
+                  </span>
+                  {s}
+                </>
+              );
+              return (
+                <li key={s} data-state={state} aria-current={state === 'current' ? 'step' : undefined}>
+                  {state === 'done' ? (
+                    <button type="button" className="fd-step" onClick={() => set(back[i])}>
+                      {text}
+                    </button>
+                  ) : (
+                    <span className="fd-step">{text}</span>
+                  )}
                 </li>
-              ))}
-          </ul>
-          {outcome.needsConfirm && (
-            <div className="on-yellow mt-10 flex flex-col items-start gap-4 rounded-tile border-2 border-blue bg-yellow p-6 sm:flex-row sm:items-center sm:justify-between">
-              <p className="type-h4">{t('confirmLine')}</p>
-              <Button
-                href={waHref(waMsg)}
-                variant="whatsapp"
-                track="whatsapp_click"
-                trackLocation="size-finder"
-              >
-                {t('sendAnswers')}
-              </Button>
+              );
+            })}
+          </ol>
+          <SeamZigzag fill="red" line="yellow" className="fd-seam" />
+        </div>
+        <div className="lg:hidden">
+          <EdgeZigzag top="red" bottom="white" line="yellow" />
+        </div>
+
+        <div className="fd-white on-light">
+          {step < 3 ? (
+            <div role="group" aria-labelledby="fd-q" key={step}>
+              <h2 id="fd-q" ref={heading} tabIndex={-1} className="poster-title fd-q">
+                {questions[step]}
+              </h2>
+              <div className={cn('fd-opts', step === 1 && 'fd-opts--big', step === 2 && 'fd-opts--comp')}>
+                {step === 0 &&
+                  foods.map((f) => (
+                    <Option key={f.id} onClick={() => set({ food: f.id })}>
+                      {f.label}
+                    </Option>
+                  ))}
+                {step === 1 &&
+                  servings.map((s) => (
+                    <Option key={s.id} onClick={() => set({ servings: s.id })}>
+                      <bdi dir="ltr">{s.label}</bdi>
+                    </Option>
+                  ))}
+                {step === 2 &&
+                  comps.map((c) => (
+                    <Option key={c.id} onClick={() => set({ comp: c.id })}>
+                      {c.label}
+                    </Option>
+                  ))}
+              </div>
+            </div>
+          ) : (
+            <div>
+              <h2 ref={heading} tabIndex={-1} className="poster-title fd-q">
+                {t('yourAnswers')}
+              </h2>
+              <ul className="fd-answers">
+                {chosen.map((c, i) => (
+                  <li key={i}>
+                    <button type="button" className="fd-answer" onClick={() => set(back[i])}>
+                      <span className="fd-answer-k">{stations[i]}</span>
+                      <span className="fd-answer-v">{c}</span>
+                      <span className="fd-answer-c">{t('change')}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <button type="button" onClick={restart} className="ip-link mt-4">
+                {t('startAgain')}
+              </button>
             </div>
           )}
-          <Button variant="ghost" onClick={restart} className="mt-6 px-0">
-            {t('startAgain')}
-          </Button>
-        </section>
+        </div>
+      </section>
+
+      {outcome && (
+        <>
+          <EdgeZigzag top="white" bottom="yellow" line="ink" />
+          <section className="on-yellow bg-yellow text-ink" aria-live="polite" data-reveal-skip>
+            <div className="shell ip-wrap ip-pad">
+              <div className="ip-ruled">
+                <h2 className="ip-h2">{t('result')}</h2>
+                <p className="text-lg !font-semibold">{outcome.reason}</p>
+              </div>
+              <ul className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-7 lg:mt-12 lg:grid-cols-4">
+                {outcome.productIds
+                  .map((id) => catalog[id])
+                  .filter(Boolean)
+                  .map((p) => (
+                    <li key={p.id}>
+                      <ProductCard product={p} />
+                    </li>
+                  ))}
+              </ul>
+              {outcome.needsConfirm && (
+                <div className="ip-band mt-12 border-t-[3px] border-ink pt-8 lg:mt-16">
+                  <p className="type-h3 max-w-[24ch]">{t('confirmLine')}</p>
+                  <Button
+                    href={waHref(waMsg)}
+                    variant="whatsapp"
+                    size="lg"
+                    track="whatsapp_click"
+                    trackLocation="size-finder"
+                  >
+                    {t('sendAnswers')}
+                  </Button>
+                </div>
+              )}
+            </div>
+          </section>
+        </>
       )}
-    </div>
+    </>
   );
 }
 
-function Step({
-  title,
-  children,
-  onBack,
-  back,
-}: {
-  title: string;
-  children: React.ReactNode;
-  onBack?: () => void;
-  back?: string;
-}) {
+function Option({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
-    <fieldset>
-      <legend className="type-h3">{title}</legend>
-      <div className="mt-5 flex flex-wrap gap-2.5">{children}</div>
-      {onBack && (
-        <button
-          type="button"
-          onClick={onBack}
-          className="mt-6 min-h-11 font-semibold underline underline-offset-4"
-        >
-          {back}
-        </button>
-      )}
-    </fieldset>
+    <button type="button" className="fd-opt" onClick={onClick}>
+      <span>{children}</span>
+    </button>
   );
 }

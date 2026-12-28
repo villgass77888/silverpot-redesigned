@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
 import type { CategorySlug } from '@/data/types';
-import { BiryaniTray, FoilRollIll, KunafaTray, ScribbleRed } from '../illustrations/objects';
+import { BiryaniTray, FoilRollIll, KunafaTray } from '../illustrations/objects';
+import { PopArt } from '../pop/Art';
 import { Sticker } from '../primitives/Sticker';
 import { cn } from '@/lib/cn';
 
@@ -10,9 +11,8 @@ const ART: Record<CategorySlug, (p: { className?: string }) => React.ReactElemen
   foil: FoilRollIll,
 };
 
-/** PhotoComingSoon (§7.4, §8): the product illustration + red scribble + sticker. */
+/** No photo yet: Aloom is thinking about it, and the sticker says so. */
 export function PhotoComingSoon({
-  category,
   className,
   compact,
 }: {
@@ -21,18 +21,19 @@ export function PhotoComingSoon({
   compact?: boolean;
 }) {
   const t = useTranslations('common');
-  const Art = ART[category];
   return (
     <div className={cn('absolute inset-0 grid place-items-center', className)}>
-      <ScribbleRed className="absolute inset-x-[12%] top-[22%] w-[76%] opacity-70" />
-      <div className="relative w-[64%]">
-        <Art />
-      </div>
+      <PopArt
+        name="aloom/think"
+        ratio={0.62}
+        sizes={compact ? '140px' : '320px'}
+        style={{ width: compact ? '36%' : '44%' }}
+      />
       <Sticker
+        shape="ticket"
         tone="yellow"
-        rotate={-6}
-        hand
-        className={cn('absolute', compact ? 'start-3 bottom-3 text-sm' : 'start-[10%] bottom-[12%]')}
+        rotate={-5}
+        className={cn('absolute max-w-[92%]', compact ? 'bottom-[4%] text-[0.75rem]' : 'bottom-[10%] text-lg')}
       >
         {t('photoComingSoon')}
       </Sticker>

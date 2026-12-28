@@ -8,7 +8,9 @@ import { usePathname } from '@/i18n/navigation';
 import { useUI } from '../ui-store';
 import { useQuote } from './store';
 import { QuoteList, useQuoteWhatsApp } from './QuoteList';
-import { Crinkle } from '../brand/Crinkle';
+import { ReceiptFoot } from './ReceiptParts';
+import { PopArt } from '../pop/Art';
+import { Ticket } from '../pop/Shapes';
 import { Button } from '../primitives/Button';
 import { IconClose } from '../icons';
 import { waHref } from '@/lib/whatsapp';
@@ -16,7 +18,7 @@ import { track } from '@/lib/analytics';
 
 /**
  * Quote drawer (§4.4): slides from the right on desktop (left in RTL), bottom sheet with a
- * drag handle on mobile. Backdrop Blue at 40%.
+ * drag handle on mobile. Torn off a till roll: zigzag along the open edge.
  */
 export function QuoteDrawer({ open }: { open: boolean }) {
   const returnFocus = useReturnFocus();
@@ -61,29 +63,30 @@ export function QuoteDrawer({ open }: { open: boolean }) {
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Portal>
-        <Dialog.Overlay className="quote-overlay fixed inset-0 z-[75] bg-blue/40" />
+        <Dialog.Overlay className="quote-overlay fixed inset-0 z-[75] bg-night/80" />
         <Dialog.Content
           {...returnFocus}
           ref={sheet}
-          className="quote-drawer on-light fixed inset-x-0 bottom-0 z-[76] flex max-h-[88svh] flex-col rounded-t-[22px] border-2 border-b-0 border-blue bg-white text-blue md:inset-y-0 md:start-auto md:end-0 md:max-h-none md:w-[440px] md:rounded-none md:border-y-0 md:border-e-0"
+          className="quote-drawer on-light fixed inset-x-0 bottom-0 z-[76] flex max-h-[88svh] flex-col md:inset-y-0 md:start-auto md:end-0 md:max-h-none md:w-[460px]"
           aria-describedby={undefined}
         >
+          <DrawerZig />
           <div
-            className="flex h-7 shrink-0 cursor-grab touch-none items-center justify-center md:hidden"
+            className="flex h-8 shrink-0 cursor-grab touch-none items-center justify-center bg-yellow md:hidden"
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerUp}
             aria-hidden
           >
-            <span className="h-1.5 w-12 rounded-full bg-blue/30" />
+            <span className="h-2 w-14 rounded-full bg-ink" />
           </div>
-          <div className="flex shrink-0 items-center justify-between border-b-2 border-blue px-5 pb-3 md:h-[var(--header-h)] md:pb-0">
-            <Dialog.Title className="type-h3">
-              {t('drawerTitle')} <span className="text-blue/80 tabular">({count})</span>
+          <div className="flex shrink-0 items-center justify-between border-b-[3px] border-ink bg-yellow px-5 pb-4 md:min-h-24 md:px-7 md:pt-4">
+            <Dialog.Title className="flex items-baseline gap-3 text-[2.25rem] leading-none font-black tracking-[-0.05em] rtl:font-normal rtl:tracking-normal">
+              {t('drawerTitle')} <span className="font-retro text-2xl font-normal tracking-normal">({count})</span>
             </Dialog.Title>
             <Dialog.Close
-              className="grid size-11 place-items-center rounded-full hover:bg-foil"
+              className="grid size-12 place-items-center rounded-full border-[3px] border-ink bg-white transition-transform duration-200 hover:rotate-90 hover:bg-red hover:text-white"
               aria-label={tc('close')}
             >
               <IconClose size={22} />
@@ -92,21 +95,22 @@ export function QuoteDrawer({ open }: { open: boolean }) {
 
           {count === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center px-6 py-10 text-center">
-              <div className="w-40">
-                <Crinkle pose="sleeping" />
-              </div>
+              <PopArt name="aloom/think" ratio={0.7} sizes="200px" className="boil !w-40" />
               <p className="mt-6 type-h3">{t('empty')}</p>
-              <p className="mt-2 max-w-[30ch] type-body text-blue/80">{t('emptySub')}</p>
-              <Button href="/products" className="mt-6" onClick={() => setOpen(false)}>
-                {tc('browseProducts')}
-              </Button>
+              <p className="mt-2 max-w-[30ch] type-body">{t('emptySub')}</p>
+              <span className="mt-7" onClick={() => setOpen(false)}>
+                <Ticket href="/products" size="lg" fill="red" ink="white" tilt={-2}>
+                  {tc('browseProducts')}
+                </Ticket>
+              </span>
             </div>
           ) : (
             <>
-              <div className="flex-1 overflow-y-auto overscroll-contain px-5">
+              <div className="flex-1 overflow-y-auto overscroll-contain px-5 pb-6 md:px-7">
                 <QuoteList variant="compact" />
+                <ReceiptFoot count={count} />
               </div>
-              <div className="grid shrink-0 gap-2.5 border-t-2 border-blue bg-foil px-5 pt-4 pb-[calc(16px+env(safe-area-inset-bottom))]">
+              <div className="grid shrink-0 gap-2.5 border-t-[3px] border-ink bg-cream px-5 pt-4 md:px-7 pb-[calc(16px+env(safe-area-inset-bottom))]">
                 <Button href="/quote" full size="lg" onClick={() => setOpen(false)}>
                   {t('review')}
                 </Button>
@@ -124,5 +128,31 @@ export function QuoteDrawer({ open }: { open: boolean }) {
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
+  );
+}
+
+/** Pinking-shear edge: along the top on mobile, down the open side on desktop. */
+function DrawerZig() {
+  return (
+    <>
+      <svg className="drawer-zig -top-[13px] start-0 h-[14px] w-full md:hidden" aria-hidden focusable="false">
+        <defs>
+          <pattern id="dz-h" width="22" height="14" patternUnits="userSpaceOnUse">
+            <path d="M0 14L11 2L22 14V15H0Z" fill="var(--color-yellow)" />
+            <path d="M-11 2L0 14L11 2L22 14L33 2" fill="none" stroke="var(--color-ink)" strokeWidth="3" strokeLinejoin="round" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#dz-h)" />
+      </svg>
+      <svg className="drawer-zig -start-[13px] top-0 hidden h-full w-[14px] md:block rtl:-scale-x-100" aria-hidden focusable="false">
+        <defs>
+          <pattern id="dz-v" width="14" height="22" patternUnits="userSpaceOnUse">
+            <path d="M14 0L2 11L14 22H15V0Z" fill="var(--color-white)" />
+            <path d="M2 -11L14 0L2 11L14 22L2 33" fill="none" stroke="var(--color-ink)" strokeWidth="3" strokeLinejoin="round" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#dz-v)" />
+      </svg>
+    </>
   );
 }

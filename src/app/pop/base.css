@@ -1,0 +1,248 @@
+/* ───────────────────────────────────────────────────────────────
+   POP BASE (docs/POP_DESIGN.md): shared pieces only.
+   Section-specific CSS lives in the sibling files.
+   ─────────────────────────────────────────────────────────────── */
+
+/* Text helpers */
+@utility font-retro {
+  font-family: var(--font-retro);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+@utility type-retro {
+  font-family: var(--font-retro);
+  font-weight: 400;
+  line-height: 1;
+}
+/* One painted word inside a headline. Slightly bigger, tilted, sits off the baseline. */
+/* The highlighted word: same family, accent colour. The brush version is kept for the size finder only. */
+.marker-word {
+  font: inherit;
+  letter-spacing: inherit;
+}
+.marker-brush .marker-word,
+.marker-word.is-brush {
+  display: inline-block;
+  font-family: var(--font-marker);
+  font-weight: 400;
+  letter-spacing: 0;
+  font-size: 1.12em;
+  line-height: 0.7;
+  rotate: -3deg;
+  -webkit-text-stroke: 0.04em currentcolor;
+  paint-order: stroke fill;
+}
+[lang='ar'] .marker-word {
+  font-size: 1.05em;
+  line-height: 1;
+  -webkit-text-stroke: 0;
+  rotate: -2deg;
+}
+
+/* Newspaper-justified body block, as in reference (4).png */
+.text-poster {
+  text-align: justify;
+  text-align-last: center;
+  hyphens: auto;
+  letter-spacing: -0.01em;
+}
+[lang='ar'] .text-poster {
+  hyphens: none;
+}
+
+/* Textures (all static, all cheap) */
+/* Retired: backgrounds stay solid (design feedback, Dec 2026) */
+@utility halftone {
+  display: none;
+}
+.sunrays {
+  background: none !important;
+}
+.checker {
+  --c: 18px;
+  background:
+    conic-gradient(var(--check-a, var(--color-ink)) 25%, var(--check-b, var(--color-white)) 0 50%, var(--check-a, var(--color-ink)) 0 75%, var(--check-b, var(--color-white)) 0)
+    0 0 / calc(var(--c) * 2) calc(var(--c) * 2);
+}
+.awning {
+  background: repeating-linear-gradient(90deg, var(--awn-a, var(--color-red)) 0 44px, var(--awn-b, var(--color-white)) 44px 88px);
+}
+
+/* Poster card: double keyline + flat colour slab behind (reference (5).png) */
+.pop-card {
+  --card-r: 44px;
+  --slab: var(--color-blue);
+  --slab-x: 14px;
+  --slab-y: 14px;
+  position: relative;
+  border: 3px solid var(--color-ink);
+  border-radius: var(--card-r);
+  background: var(--color-white);
+  color: var(--color-ink);
+  box-shadow: var(--slab-x) var(--slab-y) 0 0 var(--slab);
+  transition:
+    transform 260ms var(--ease-stamp),
+    box-shadow 260ms var(--ease-stamp);
+}
+[dir='rtl'] .pop-card {
+  --slab-x: -14px;
+}
+.pop-card--double::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 3px solid var(--color-ink);
+  border-radius: calc(var(--card-r) - 9px);
+  pointer-events: none;
+  z-index: 3;
+}
+@media (hover: hover) {
+  a.pop-card:hover,
+  .pop-card:has(a.card-link:hover) {
+    transform: translate(-4px, -4px) rotate(-0.6deg);
+    --slab-x: 20px;
+    --slab-y: 20px;
+  }
+  [dir='rtl'] a.pop-card:hover,
+  [dir='rtl'] .pop-card:has(a.card-link:hover) {
+    transform: translate(4px, -4px) rotate(0.6deg);
+    --slab-x: -20px;
+  }
+}
+a.pop-card:active,
+.pop-card:has(a.card-link:active) {
+  transform: translate(6px, 6px);
+  --slab-x: 4px;
+  --slab-y: 4px;
+}
+@media (max-width: 767.98px) {
+  .pop-card {
+    --card-r: 32px;
+    --slab-x: 8px;
+    --slab-y: 8px;
+  }
+  [dir='rtl'] .pop-card {
+    --slab-x: -8px;
+  }
+}
+
+/* Sticker shapes */
+.pop-shape {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  isolation: isolate;
+}
+.pop-shape > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  z-index: -1;
+}
+.pop-shape-link {
+  transition:
+    transform 320ms var(--ease-stamp),
+    filter 160ms;
+}
+@media (hover: hover) {
+  .pop-shape-link:hover {
+    transform: rotate(var(--tilt-hover, 3deg)) scale(1.06);
+  }
+  .pop-shape-link:hover .pop-spin {
+    animation: pop-spin 6s linear infinite;
+  }
+}
+.pop-shape-link:active {
+  transform: scale(0.94);
+}
+.pop-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes pop-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Boil: two-frame hand-drawn jitter for masked art (on twos, never smooth) */
+.boil {
+  animation: none;
+}
+@keyframes pop-boil {
+  0%,
+  100% {
+    rotate: 0deg;
+    translate: 0 0;
+  }
+  50% {
+    rotate: 0.7deg;
+    translate: 1px -1px;
+  }
+}
+.float-a {
+  animation: pop-float 5.2s ease-in-out infinite;
+}
+.float-b {
+  animation: pop-float 6.4s ease-in-out -2.2s infinite reverse;
+}
+@keyframes pop-float {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  50% {
+    translate: 0 -14px;
+    rotate: 3deg;
+  }
+}
+
+/* Section edges: an <svg> strip that overlaps both neighbours so no hairline shows */
+.pop-edge {
+  position: relative;
+  z-index: 5;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  line-height: 0;
+}
+.pop-edge > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.film-loop {
+  position: relative;
+  display: block;
+}
+.film-loop > canvas,
+.film-loop > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.film-loop > canvas {
+  opacity: 0;
+}
+.film-loop[data-live] > canvas {
+  opacity: 1;
+}
+.film-loop[data-live] > img {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boil,
+  .float-a,
+  .float-b,
+  .pop-shape-link:hover .pop-spin {
+    animation: none;
+  }
+}

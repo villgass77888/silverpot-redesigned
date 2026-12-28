@@ -1,78 +1,121 @@
+import type { CSSProperties } from 'react';
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 import type { CategorySlug } from '@/data/types';
 import { cn } from '@/lib/cn';
-import { Sticker } from '../primitives/Sticker';
-import { BiryaniTray, KunafaTray, ShawarmaWrap } from '../illustrations/objects';
+import { OvalBadge, pc, type PopColor } from '../pop/Shapes';
 
-const ART: Record<CategorySlug, (p: { className?: string }) => React.ReactElement> = {
-  containers: BiryaniTray,
-  platters: KunafaTray,
-  foil: ShawarmaWrap,
-};
-const TONE = {
-  yellow: { bg: 'bg-yellow text-blue on-yellow', sticker: 'white' as const },
-  red: { bg: 'bg-red text-white on-red', sticker: 'yellow' as const },
-  blue: { bg: 'bg-blue text-white on-blue', sticker: 'yellow' as const },
+export type FamilySpec = {
+  a: { title: string; text: string };
+  /** One true value from the catalogue, big, with its unit under it. */
+  mid: { value: string; unit: string };
+  b: { title: string; text: string };
 };
 
-/** CategoryTile (§7.1 H5): one pressable link, shadow-md, press only (no hover lift). */
+/** Photo placement inside the top half, per family (card-width units). */
+const PHOTO: Record<CategorySlug, CSSProperties> = {
+  containers: { width: '78cqw', rotate: 'calc(-4deg * var(--dirx, 1))', translate: '0 9cqw' },
+  platters: { width: '70cqw', rotate: 'calc(-8deg * var(--dirx, 1))', translate: '0 3cqw' },
+  foil: { width: '84cqw', rotate: 'calc(3deg * var(--dirx, 1))', translate: '0 5cqw' },
+};
+
+const SCALLOPS = 16;
+/** Even scallops: a whole number of bumps at any width (no half waves at the ends). */
+const SEAM = `M0 12${Array.from({ length: SCALLOPS }, (_, i) => ` A10 9 0 0 1 ${(i + 1) * 20} 12`).join('')}`;
+
+/**
+ * Family label card (references/ (5).png). `seam`: double keyline, white top, scalloped seam,
+ * flat colour base. `panel`: all colour with an inset white panel. Both: big name, a ruled
+ * one-liner, a three-column spec row (true data only) and a ring-text oval hanging off the corner.
+ * The whole card is one link.
+ */
 export function CategoryTile({
   slug,
-  tone,
+  variant,
+  colour,
+  slab = 'blue',
   title,
   line,
   countLabel,
+  spec,
   image,
   index,
+  className,
 }: {
   slug: CategorySlug;
-  tone: 'yellow' | 'red' | 'blue';
+  variant: 'seam' | 'panel';
+  colour: PopColor;
+  slab?: PopColor;
   title: string;
   line: string;
   countLabel: string;
+  spec: FamilySpec;
   image: { src: string; alt: string } | null;
   index: number;
+  className?: string;
 }) {
-  const Art = ART[slug];
-  const c = TONE[tone];
+  const seam = variant === 'seam';
   return (
-    <Link
-      href={`/products/${slug}`}
-      className={cn(
-        'group grain relative flex aspect-[16/11] flex-col overflow-hidden rounded-tile border-2 border-blue p-5 shadow-hard-md transition-[transform,box-shadow] duration-[120ms] active:translate-x-[3px] active:translate-y-[3px] active:shadow-hard-none md:aspect-[3/4] lg:aspect-[4/5] lg:p-7',
-        c.bg,
-      )}
-    >
-      <Sticker
-        tone={c.sticker}
-        rotate={index % 2 ? 6 : -6}
-        hand
-        className="absolute end-4 top-4 z-[3] text-lg"
+    <div className={cn('fam-wrap', className)}>
+      <Link
+        href={`/products/${slug}`}
+        className={cn('fam', seam ? 'fam--seam' : 'fam--panel')}
+        style={
+          {
+            '--fam': pc(colour),
+            '--slab': pc(slab),
+            '--len': Math.max(title.length, 7),
+          } as CSSProperties
+        }
       >
-        {countLabel}
-      </Sticker>
-      <div className="relative z-[2] mx-auto mt-2 flex w-full flex-1 items-center justify-center">
-        {image && (
-          <div className="rim relative aspect-square w-[46%] -rotate-3 overflow-hidden bg-white bg-blueprint-fine transition-transform duration-300 group-hover:rotate-0 md:w-[64%] lg:w-[62%]">
-            <Image
-              src={image.src}
-              alt={image.alt}
-              fill
-              sizes="(min-width:1024px) 20vw, (min-width:768px) 22vw, 40vw"
-              quality={78}
-              className="object-contain p-[8%] product-cutout"
-            />
-          </div>
-        )}
-        <div className="absolute end-[4%] bottom-0 w-[28%] md:bottom-[2%] md:w-[46%]">
-          <Art />
-        </div>
-      </div>
-      <div className="relative z-[3] mt-3">
-        <h3 className="type-h3">{title}</h3>
-        <p className="mt-1 type-hand">{line}</p>
-      </div>
-    </Link>
+        <span className="fam-badge" aria-hidden>
+          <OvalBadge tilt={index % 2 ? -6 : 6} fill="white" ink="blue" className="fam-oval">
+            <span className="fam-badge-label">{countLabel}</span>
+          </OvalBadge>
+        </span>
+        <span className="fam-top">
+          {image && (
+            <span className="fam-photo" style={PHOTO[slug]}>
+              <Image
+                src={image.src}
+                alt={image.alt}
+                width={800}
+                height={800}
+                sizes="(min-width:1024px) 300px, (min-width:768px) 40vw, 80vw"
+                quality={78}
+                className="fam-img"
+                draggable={false}
+              />
+            </span>
+          )}
+        </span>
+        <span className="fam-base">
+          {seam && (
+            <svg className="fam-seam" viewBox={`0 0 ${SCALLOPS * 20} 14`} preserveAspectRatio="none" aria-hidden focusable="false">
+              <path d={`${SEAM} V14 H0Z`} fill="var(--fam)" />
+              <path d={SEAM} fill="none" stroke="var(--color-ink)" strokeWidth="2.5" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+            </svg>
+          )}
+          <span className="fam-body">
+            <h3 className="fam-title">{title}</h3>
+            <span className="fam-line">{line}</span>
+            <span className="fam-spec">
+              <span className="fam-col">
+                <strong>{spec.a.title}</strong>
+                <span>{spec.a.text}</span>
+              </span>
+              <span className="fam-col fam-col--mid">
+                <bdi>{spec.mid.value}</bdi>
+                <span>{spec.mid.unit}</span>
+              </span>
+              <span className="fam-col">
+                <strong>{spec.b.title}</strong>
+                <span>{spec.b.text}</span>
+              </span>
+            </span>
+          </span>
+        </span>
+      </Link>
+    </div>
   );
 }

@@ -1,16 +1,13 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
-import { RegistrationMarks } from './Motifs';
 
 /**
- * RimFrame (§3.6): 14px outer radius + inner 1px rim line inset 5px, echoing a
- * container's rolled rim. A blueprint grid behind means "technical data" (§3.2).
+ * RimFrame: an ink-outlined poster frame. `grid` (blueprint) and `marks` (registration
+ * marks) are retired; the props stay so old call sites keep compiling.
  */
 export function RimFrame({
   children,
   tone = 'foil',
-  grid = true,
-  marks = true,
   className,
 }: {
   children?: ReactNode;
@@ -22,13 +19,11 @@ export function RimFrame({
   return (
     <div
       className={cn(
-        'rim isolate overflow-hidden',
-        tone === 'foil' ? 'bg-foil' : 'bg-white',
-        grid && 'bg-blueprint',
+        'relative isolate overflow-hidden rounded-[28px] border-[3px] border-ink',
+        tone === 'foil' ? 'bg-cream' : 'bg-white',
         className,
       )}
     >
-      {marks && <RegistrationMarks inset={11} size={14} />}
       {children}
     </div>
   );

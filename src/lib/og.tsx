@@ -1,32 +1,65 @@
+import type React from 'react';
 import { ImageResponse } from 'next/og';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 import { LOGO } from '@/components/brand/logo-data';
+import { burstPath, kapowPath } from '@/components/pop/paths';
 
 /**
- * Open Graph images (§11.6), 1200×630, fonts from local TTFs (src/assets/fonts).
- * Text is set in English for both locales: the OG renderer has no Arabic shaping,
- * and model codes read the same in both (see docs/DECISIONS.md).
+ * Open Graph images (§11.6), 1200×630: flat pop posters (docs/POP_DESIGN.md), fonts from local
+ * TTFs (src/assets/fonts). Text is set in English for both locales: the OG renderer has no Arabic
+ * shaping, and model codes read the same in both (see docs/DECISIONS.md).
  */
 export const OG_SIZE = { width: 1200, height: 630 };
-const BLUE = '#0E2A8C';
-const YELLOW = '#FFD21F';
-const RED = '#B8322A';
-const FOIL = '#E9ECF1';
+const BLUE = '#1414F0';
+const YELLOW = '#FFE93B';
+const RED = '#E01414';
+const PINK = '#FF9CC6';
+const INK = '#0B0B12';
 
 const font = (f: string) => readFile(path.join(process.cwd(), 'src', 'assets', 'fonts', f));
 async function fonts() {
-  const [bs, br, gh] = await Promise.all([
-    font('BigShoulders-900.ttf'),
-    font('Bricolage-800.ttf'),
+  const [fg, cb, rm, gh] = await Promise.all([
+    font('Figtree-900.ttf'),
+    font('CaveatBrush-400.ttf'),
+    font('RammettoOne-400.ttf'),
     font('GochiHand-400.ttf'),
   ]);
   return [
-    { name: 'Big Shoulders', data: bs, weight: 900 as const, style: 'normal' as const },
-    { name: 'Bricolage', data: br, weight: 800 as const, style: 'normal' as const },
+    { name: 'Figtree', data: fg, weight: 900 as const, style: 'normal' as const },
+    { name: 'Marker', data: cb, weight: 400 as const, style: 'normal' as const },
+    { name: 'Retro', data: rm, weight: 400 as const, style: 'normal' as const },
     { name: 'Gochi', data: gh, weight: 400 as const, style: 'normal' as const },
   ];
+}
+
+/** A masked pop still as a PNG data URI (the OG renderer doesn't read WebP). Null if it isn't there. */
+async function art(name: string, height: number) {
+  try {
+    const { data, info } = await sharp(path.join(process.cwd(), 'public', 'images', 'pop', `${name}.webp`))
+      .resize({ height: height * 2, withoutEnlargement: true })
+      .png()
+      .toBuffer({ resolveWithObject: true });
+    return {
+      src: `data:image/png;base64,${data.toString('base64')}`,
+      width: Math.round((info.width * height) / info.height),
+      height,
+    };
+  } catch {
+    return null;
+  }
+}
+type Art = Awaited<ReturnType<typeof art>>;
+
+function Pic({ a, style }: { a: Art; style: React.CSSProperties }) {
+  if (!a) return null;
+  return (
+    <div style={{ position: 'absolute', display: 'flex', ...style }}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- next/og renders plain <img> */}
+      <img src={a.src} width={a.width} height={a.height} alt="" />
+    </div>
+  );
 }
 
 /** The logo badge in its own colours, with a white die-cut outline so it holds on any tone. */
@@ -56,125 +89,245 @@ function Logo({ height }: { height: number }) {
   );
 }
 
-/** Crinkle, deadpan, as plain SVG for the OG renderer. */
-function Crinkle({ size }: { size: number }) {
-  const body =
-    'M132 72L122.6 91.9L115.5 111.4L94.2 115.7L75.6 122.8L56 113.6L36.6 102.4L35 81.6L29.1 61.2L41.5 45L53.5 26.1L75.8 24.2L97.8 23.1L112.5 39.5L127.3 52.9Z';
+/** Flat sunrays from the bottom edge. */
+function Rays({ color }: { color: string }) {
+  const n = 18;
+  let d = '';
+  const pt = (t: number) => `${(760 + Math.cos(t) * 1500).toFixed(0)} ${(660 + Math.sin(t) * 1500).toFixed(0)}`;
+  for (let i = 0; i < n; i++) {
+    const a = Math.PI + (Math.PI * i) / n;
+    d += `M760 660L${pt(a)}L${pt(a + Math.PI / n / 2)}Z`;
+  }
   return (
-    <svg width={size} height={(size * 172) / 160} viewBox="0 0 160 172">
-      <path d={body} fill="#fff" stroke="#fff" strokeWidth="10" strokeLinejoin="round" />
-      <path d={body} fill={FOIL} transform="translate(3 3)" />
-      <path d={body} fill="none" stroke={BLUE} strokeWidth="3" strokeLinejoin="round" />
-      <path
-        d="M53.5 26.1L58 38L46 46M97.8 23.1L92 35L104 43M115.5 111.4L105 99L117 88M36.6 102.4L51 95L57 104"
-        fill="none"
-        stroke={BLUE}
-        strokeWidth="2"
-      />
-      <circle cx="62" cy="64" r="12.5" fill="#fff" stroke={BLUE} strokeWidth="2.5" />
-      <circle cx="96" cy="62" r="12.5" fill="#fff" stroke={BLUE} strokeWidth="2.5" />
-      <circle cx="62" cy="67" r="4.8" fill="#000" />
-      <circle cx="96" cy="65" r="4.8" fill="#000" />
-      <path d="M49 64A13 13 0 0 1 75 64Z" fill={FOIL} stroke={BLUE} strokeWidth="2.5" />
-      <path d="M83 62A13 13 0 0 1 109 62Z" fill={FOIL} stroke={BLUE} strokeWidth="2.5" />
-      <path d="M70 120L66 150M90 120L94 150" stroke={BLUE} strokeWidth="3" strokeLinecap="round" />
-      <path
-        d="M70 150C70 144 50 143 45 149C41 155 45 160 54 160L70 160C74 160 74 152 70 150Z"
-        fill={RED}
-        stroke={BLUE}
-        strokeWidth="2.5"
-      />
-      <path
-        d="M90 150C90 144 110 143 115 149C119 155 115 160 106 160L90 160C86 160 86 152 90 150Z"
-        fill={RED}
-        stroke={BLUE}
-        strokeWidth="2.5"
-      />
+    <svg width={1200} height={630} viewBox="0 0 1200 630" style={{ position: 'absolute', left: 0, top: 0 }}>
+      <path d={d} fill={color} />
     </svg>
   );
 }
 
+/** Pinking-shear strip along the bottom. */
+function Zigzag({ fill }: { fill: string }) {
+  let d = 'M-20 640V600';
+  for (let x = -20; x <= 1220; x += 40) d += `L${x} 602L${x + 20} 574`;
+  d += 'L1260 602V640Z';
+  return (
+    <svg width={1200} height={630} viewBox="0 0 1200 630" style={{ position: 'absolute', left: 0, top: 0 }}>
+      <path d={d} fill={fill} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function Sticker({
+  w,
+  h,
+  fill,
+  color,
+  kapow,
+  style,
+  children,
+}: {
+  w: number;
+  h: number;
+  fill: string;
+  color: string;
+  kapow?: boolean;
+  style: React.CSSProperties;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        width: w,
+        height: h,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        ...style,
+      }}
+    >
+      <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{ position: 'absolute', left: 0, top: 0 }}>
+        <path
+          d={kapow ? kapowPath(w, h, 16, 0.3, 3) : burstPath(w, h, 36, 0.14, 1)}
+          fill={fill}
+          stroke={kapow ? INK : 'none'}
+          strokeWidth={kapow ? 4 : 0}
+          strokeLinejoin="round"
+        />
+      </svg>
+      <div style={{ display: 'flex', fontFamily: 'Retro', fontSize: 28, color }}>{children}</div>
+    </div>
+  );
+}
+
 const TONES = {
-  yellow: { bg: YELLOW, fg: BLUE, mark: BLUE },
-  red: { bg: RED, fg: '#ffffff', mark: '#ffffff' },
-  blue: { bg: BLUE, fg: '#ffffff', mark: YELLOW },
-  white: { bg: '#ffffff', fg: BLUE, mark: BLUE },
+  yellow: {
+    bg: YELLOW,
+    ray: '#FFF17E',
+    fg: INK,
+    mark: BLUE,
+    zig: BLUE,
+    burst: RED,
+    burstFg: '#ffffff',
+    art: 'aloom/think',
+  },
+  red: {
+    bg: RED,
+    ray: '#EC3A3A',
+    fg: '#ffffff',
+    mark: YELLOW,
+    zig: YELLOW,
+    burst: BLUE,
+    burstFg: YELLOW,
+    art: 'aloom/walk',
+  },
+  blue: {
+    bg: BLUE,
+    ray: '#2E2EF7',
+    fg: '#ffffff',
+    mark: YELLOW,
+    zig: YELLOW,
+    burst: RED,
+    burstFg: '#ffffff',
+    art: 'aloom/hardhat',
+  },
+  white: {
+    bg: PINK,
+    ray: '#FFB3D4',
+    fg: INK,
+    mark: BLUE,
+    zig: BLUE,
+    burst: YELLOW,
+    burstFg: BLUE,
+    art: 'aloom/phone',
+  },
 } as const;
 export type OgTone = keyof typeof TONES;
 
-/** Default: logo badge on Yellow with "Light metal. Heavy duty." */
-export async function defaultOg() {
-  return new ImageResponse(
+const frame: React.CSSProperties = {
+  width: '100%',
+  height: '100%',
+  display: 'flex',
+  position: 'relative',
+  overflow: 'hidden',
+};
+
+/** Headline with its last word painted in marker. */
+function Headline({
+  text,
+  size,
+  fg,
+  mark,
+  maxWidth,
+}: {
+  text: string;
+  size: number;
+  fg: string;
+  mark: string;
+  maxWidth: number;
+}) {
+  const words = text.split(' ');
+  return (
     <div
       style={{
-        width: '100%',
-        height: '100%',
         display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
+        flexWrap: 'wrap',
         alignItems: 'center',
-        background: YELLOW,
-        border: `6px solid ${BLUE}`,
-        position: 'relative',
+        maxWidth,
+        fontFamily: 'Figtree',
+        fontSize: size,
+        lineHeight: 0.95,
+        letterSpacing: -size * 0.05,
+        color: fg,
       }}
     >
-      <Logo height={300} />
-      <div style={{ fontFamily: 'Bricolage', fontSize: 64, color: BLUE, marginTop: 40, letterSpacing: -2 }}>
-        Light metal. Heavy duty.
-      </div>
-      <div style={{ position: 'absolute', right: 60, bottom: 26, display: 'flex' }}>
-        <Crinkle size={130} />
-      </div>
-      <div
-        style={{ position: 'absolute', left: 60, bottom: 40, fontFamily: 'Gochi', fontSize: 30, color: RED }}
-      >
-        Pressed in Ajman since 1997
-      </div>
-    </div>,
-    { ...OG_SIZE, fonts: await fonts() },
+      {words.map((w, i) =>
+        i === words.length - 1 ? (
+          <div
+            key={i}
+            style={{
+              display: 'flex',
+              fontFamily: 'Marker',
+              fontSize: size * 1.22,
+              lineHeight: 0.8,
+              letterSpacing: 0,
+              color: mark,
+              transform: 'rotate(-4deg)',
+            }}
+          >
+            {w}
+          </div>
+        ) : (
+          <div key={i} style={{ display: 'flex', marginRight: size * 0.24 }}>
+            {w}
+          </div>
+        ),
+      )}
+    </div>
   );
 }
 
-/** Category and pages: the family/page colour, H1 in Bricolage 800 at 96px, Crinkle in the corner. */
+/** Default: logo badge on Yellow with "Light metal. Heavy duty." and Aloom waving. */
+export async function defaultOg() {
+  const [f, wave] = await Promise.all([fonts(), art('aloom/wave', 430)]);
+  return new ImageResponse(
+    <div style={{ ...frame, background: YELLOW }}>
+      <Rays color="#FFF17E" />
+      <Zigzag fill={BLUE} />
+      <div style={{ position: 'absolute', left: 64, top: 48, display: 'flex' }}>
+        <Logo height={230} />
+      </div>
+      <div style={{ position: 'absolute', left: 60, top: 310, display: 'flex' }}>
+        <Headline text="Light metal. Heavy duty." size={112} fg={INK} mark={RED} maxWidth={760} />
+      </div>
+      <Pic a={wave} style={{ right: 60, bottom: 38 }} />
+      <Sticker
+        w={290}
+        h={130}
+        fill={RED}
+        color="#ffffff"
+        style={{ left: 470, top: 80, transform: 'rotate(-7deg)' }}
+      >
+        since 1997
+      </Sticker>
+    </div>,
+    { ...OG_SIZE, fonts: f },
+  );
+}
+
+/** Category and pages: flat page colour, huge headline with one marker word, Aloom in the corner. */
 export async function pageOg(title: string, tone: OgTone = 'yellow') {
   const c = TONES[tone];
+  const [f, pic] = await Promise.all([fonts(), art(c.art, 420)]);
+  const size = title.length > 34 ? 100 : title.length > 22 ? 118 : 136;
   return new ImageResponse(
-    <div
-      style={{
-        width: '100%',
-        height: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        padding: 64,
-        background: c.bg,
-        border: `6px solid ${BLUE}`,
-        position: 'relative',
-      }}
-    >
-      <Logo height={110} />
+    <div style={{ ...frame, background: c.bg }}>
+      <Rays color={c.ray} />
+      <Zigzag fill={c.zig} />
+      <div style={{ position: 'absolute', left: 60, top: 40, display: 'flex' }}>
+        <Logo height={124} />
+      </div>
       <div
-        style={{
-          fontFamily: 'Bricolage',
-          fontSize: 96,
-          lineHeight: 0.95,
-          letterSpacing: -3,
-          color: c.fg,
-          maxWidth: 860,
-          display: 'flex',
-        }}
+        style={{ position: 'absolute', left: 58, top: 185, height: 370, display: 'flex', alignItems: 'center' }}
       >
-        {title}
+        <Headline text={title} size={size} fg={c.fg} mark={c.mark} maxWidth={770} />
       </div>
-      <div style={{ position: 'absolute', right: 56, bottom: 40, display: 'flex' }}>
-        <Crinkle size={170} />
-      </div>
+      <Pic a={pic} style={{ right: 50, bottom: 38 }} />
+      <Sticker
+        w={280}
+        h={122}
+        fill={c.burst}
+        color={c.burstFg}
+        style={{ left: 330, top: 40, transform: 'rotate(-5deg)' }}
+      >
+        since 1997
+      </Sticker>
     </div>,
-    { ...OG_SIZE, fonts: await fonts() },
+    { ...OG_SIZE, fonts: f },
   );
 }
 
-/** Product: huge model code on the left, photo in a rim frame on the right, tagline in Gochi Red. */
+/** Product: huge retro model code on the left, photo on a poster card, tagline by hand. */
 export async function productOg({
   code,
   name,
@@ -198,79 +351,78 @@ export async function productOg({
       photo = null;
     }
   }
+  const [f, stand] = await Promise.all([fonts(), photo ? Promise.resolve(null) : art('aloom/stand', 400)]);
   return new ImageResponse(
-    <div
-      style={{
-        width: '100%',
-        height: '100%',
-        display: 'flex',
-        background: YELLOW,
-        border: `6px solid ${BLUE}`,
-        padding: 48,
-        position: 'relative',
-      }}
-    >
+    <div style={{ ...frame, background: YELLOW, padding: 52 }}>
+      <Rays color="#FFF17E" />
       <div
         style={{
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
           flex: 1,
-          paddingRight: 32,
+          paddingRight: 36,
         }}
       >
-        <Logo height={96} />
+        <Logo height={110} />
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           {code ? (
             <div
-              style={{
-                fontFamily: 'Big Shoulders',
-                fontSize: code.length > 5 ? 200 : 260,
-                lineHeight: 0.82,
-                color: BLUE,
-              }}
+              style={{ fontFamily: 'Retro', fontSize: code.length > 5 ? 108 : 150, lineHeight: 1, color: INK }}
             >
               {code}
             </div>
           ) : null}
           <div
             style={{
-              fontFamily: 'Bricolage',
-              fontSize: code ? 40 : 64,
-              lineHeight: 1.05,
+              fontFamily: 'Figtree',
+              fontSize: code ? 46 : 70,
+              lineHeight: 1,
               color: BLUE,
-              marginTop: 18,
-              maxWidth: 560,
-              letterSpacing: -1,
+              marginTop: 14,
+              maxWidth: 540,
+              letterSpacing: -2,
             }}
           >
             {name}
           </div>
         </div>
-        <div style={{ fontFamily: 'Gochi', fontSize: 34, color: RED, maxWidth: 600 }}>{tagline}</div>
+        <div style={{ fontFamily: 'Gochi', fontSize: 38, color: RED, maxWidth: 540 }}>{tagline}</div>
       </div>
       <div
         style={{
-          width: 520,
-          height: 520,
+          width: 500,
+          height: 500,
           alignSelf: 'center',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
+          position: 'relative',
+          overflow: 'hidden',
           background: '#ffffff',
-          border: `4px solid ${BLUE}`,
-          borderRadius: 26,
-          boxShadow: `10px 10px 0 0 ${BLUE}`,
+          border: `5px solid ${INK}`,
+          borderRadius: 56,
+          boxShadow: `18px 18px 0 0 ${BLUE}`,
         }}
       >
         {photo ? (
           // eslint-disable-next-line @next/next/no-img-element -- next/og renders plain <img>
-          <img src={photo} width={480} height={480} alt="" style={{ objectFit: 'contain' }} />
+          <img src={photo} width={470} height={470} alt="" style={{ objectFit: 'contain' }} />
         ) : (
-          <Crinkle size={220} />
+          <Pic a={stand} style={{ left: 120, bottom: 30 }} />
         )}
       </div>
+      <Sticker
+        w={230}
+        h={150}
+        fill={RED}
+        color="#ffffff"
+        kapow
+        style={{ right: 470, top: 30, transform: 'rotate(-8deg)' }}
+      >
+        1997
+      </Sticker>
     </div>,
-    { ...OG_SIZE, fonts: await fonts() },
+    { ...OG_SIZE, fonts: f },
   );
 }

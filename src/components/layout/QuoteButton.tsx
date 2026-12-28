@@ -28,7 +28,7 @@ export function TrayGlyph({ className }: { className?: string }) {
 }
 
 /**
- * Header Quote button (§6.2): White, 3px outline, shadow-sm, Red count badge, "Quote (3)".
+ * Header Quote button (§6.2): the bar's one accent. The count shows once there is something in it.
  * `data-quote-target` is where the fly-to-quote ghost lands (§4.3-3).
  */
 export function QuoteButton() {
@@ -55,30 +55,19 @@ export function QuoteButton() {
       onClick={() => setOpen(true)}
       data-quote-target
       aria-label={t('quoteLabel', { count })}
-      className="relative inline-flex min-h-11 press items-center gap-2 rounded-btn border-[3px] border-blue bg-white px-2.5 font-bold lg:px-3.5"
+      className="bar-quote"
     >
-      <TrayGlyph className="size-6" />
-      <span className="hidden lg:inline">
-        {t('quote')} <span className="tabular">({count})</span>
-      </span>
-      <span
-        aria-hidden
-        onAnimationEnd={() => setStamp(false)}
-        className={cn(
-          'absolute -end-2.5 -top-2.5 grid h-6 min-w-6 place-items-center rounded-full border-2 border-white bg-red px-1 text-xs font-bold text-white tabular lg:hidden',
-          count === 0 && 'hidden',
-          stamp && 'badge-stamp',
-        )}
-      >
-        {count}
-      </span>
-      <span
-        aria-hidden
-        className={cn(
-          'pointer-events-none absolute inset-0 hidden rounded-[7px] lg:block',
-          stamp && 'badge-stamp',
-        )}
-      />
+      <TrayGlyph className="size-[22px]" />
+      <span className="hidden lg:inline">{t('quote')}</span>
+      {count > 0 && (
+        <span
+          aria-hidden
+          onAnimationEnd={() => setStamp(false)}
+          className={cn('bar-quote-n tabular', stamp && 'badge-stamp')}
+        >
+          {count}
+        </span>
+      )}
     </button>
   );
 }

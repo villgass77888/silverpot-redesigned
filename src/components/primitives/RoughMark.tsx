@@ -9,8 +9,8 @@ import { useEffect, useRef, type ReactNode } from 'react';
 export function RoughMark({
   children,
   type = 'underline',
-  color = '#B8322A',
-  strokeWidth = 2,
+  color = '#E01414',
+  strokeWidth = 4,
   padding = 2,
   delay = 0,
 }: {

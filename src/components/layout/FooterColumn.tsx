@@ -9,8 +9,8 @@ export function FooterColumn({ title, children }: { title: string; children: Rea
   const [open, setOpen] = useState(false);
   const id = useId();
   return (
-    <div className="border-b-2 border-blue/15 md:border-0">
-      <h2 className="type-h4">
+    <div className="border-b-2 border-white/25 md:border-0">
+      <h2 className="foot-title">
         <button
           type="button"
           className="flex min-h-14 w-full items-center justify-between text-start md:pointer-events-none md:min-h-0 md:pb-3"

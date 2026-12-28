@@ -71,7 +71,7 @@
 .sh-h2 {
   font-family: var(--font-poster);
   font-weight: 400;
-  font-size: clamp(2.6rem, 11.6vw, 6.25rem);
+  font-size: clamp(2.2rem, 10.8vw, 5.5rem);
   line-height: 0.94;
   letter-spacing: -0.01em;
   color: var(--color-blue);
@@ -216,7 +216,7 @@
     padding-inline: 44px 0;
   }
   .fl-item--containers .fl-name {
-    font-size: clamp(3.5rem, 6.4vw, 5.75rem);
+    font-size: clamp(3rem, 5vw, 4.5rem);
   }
   .fl-art {
     padding: 24px 28px 32px;
@@ -274,7 +274,7 @@
     justify-content: space-between;
   }
   .sh-h2 {
-    font-size: clamp(4rem, 6.9vw, 6.25rem);
+    font-size: clamp(3.5rem, 6vw, 5.5rem);
   }
   .sh-picks {
     margin-top: 120px;
@@ -409,8 +409,7 @@
   }
   .hm-finder-art {
     flex: none;
-    width: 56%;
-    margin-inline-end: -5%;
+    width: 50%;
   }
   .hm-finder-copy {
     position: relative;
@@ -420,7 +419,7 @@
     padding-inline: 0 clamp(28px, 3vw, 56px);
   }
   .hm-finder-h2 {
-    font-size: clamp(3.75rem, 5.9vw, 6.5rem);
+    font-size: clamp(3.5rem, 5.4vw, 6rem);
   }
   .hm-seam {
     display: block;
@@ -1065,6 +1064,10 @@
   font-weight: 400;
   letter-spacing: 0;
   line-height: 1.25;
+}
+.hm-bulk-h2 .marker-word {
+  font-size: 1em;
+  white-space: nowrap;
 }
 .hm-bulk-n {
   font-variant-numeric: tabular-nums;

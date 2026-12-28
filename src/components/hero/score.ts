@@ -99,6 +99,7 @@ export function buildScore({ W, H, dir, land, story, zone, poster, foods, layers
         his counter. The frame comes back the same way for the ending ── */
   const OUT = 'cubic-bezier(.55,0,.8,.3)';
   A.chrome = [{ t: 0, y: 0 }, { t: 3, y: 0, e: OUT }, { t: 11, y: -H * 0.3, e: 'steps(1)' }, { t: 140, y: -H * 0.3, e: EXPO }, { t: 150, y: 0 }, { t: T }];
+  A.side = [{ t: 0, o: 1 }, { t: 3, o: 1, e: SMOOTH }, { t: 9, o: 0 }, { t: 142, o: 0, e: SMOOTH }, { t: 150, o: 1 }, { t: T }];
   A.strip = [{ t: 0, y: 0 }, { t: 3, y: 0, e: OUT }, { t: 11, y: H * 0.3, e: 'steps(1)' }, { t: 140, y: H * 0.3, e: EXPO }, { t: 150, y: 0 }, { t: T }];
   A.words = [{ t: 0, y: 0 }, { t: 3.5, y: 0, e: OUT }, { t: 14, y: -H * 1.04 }, { t: T }];
   A.scene = [{ t: 0, y: 0 }, { t: 5, y: 0, e: 'cubic-bezier(.5,0,.7,.6)' }, { t: 14, y: H * 0.95 }, { t: T }];

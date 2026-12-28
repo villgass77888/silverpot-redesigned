@@ -99,10 +99,10 @@ export function Hero() {
 
           {/* ── The label: landing, ending and the static composition ── */}
           <div className="hs-label">
-            <p aria-hidden className="hs-side hs-side-a" dir="ltr" data-h="chrome">
+            <p aria-hidden className="hs-side hs-side-a" dir="ltr" data-h="side">
               {t('stamp').split('·')[0]!.trim()}
             </p>
-            <p aria-hidden className="hs-side hs-side-b" dir="ltr" data-h="chrome">
+            <p aria-hidden className="hs-side hs-side-b" dir="ltr" data-h="side">
               silverpot.org
             </p>
 

@@ -80,6 +80,7 @@ export function HeroDirector() {
       const layers = qa('[data-layer]');
       const burger = layers[0]?.parentElement;
       const lid = q('[data-h="lid"]');
+      const opener = q('[data-h="opener"]');
       const steps = qa('[data-step]');
 
       let films: Animation[] = [];
@@ -111,6 +112,7 @@ export function HeroDirector() {
           land: place(spots.land!, safe),
           story: place(spots.story!, safe),
           zone: place(spots.zone!, safe),
+          poster: opener ? place(opener, safe) : { x: 0, y: 0, w: 1, h: 1 },
           foods: foods.map((f) => place(f, safe)),
           layers: burger ? layers.map((l) => place(l, burger)) : [],
           lid: lid ? place(lid, spots.land!) : { x: 0, y: 0, w: 1, h: 1 },

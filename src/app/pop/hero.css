@@ -326,13 +326,34 @@
   position: relative;
   min-height: clamp(280px, 58svh, 640px);
   container-type: size;
-  overflow: clip;
-  overflow-clip-margin: 0px;
 }
-.ho-art > * {
-  --a: min(88cqw, 100cqh);
+/* Only the chef's side is cut at the counter: he sinks behind it, the tray leaves over it */
+.ho-stand {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(-100% -100% 0);
+}
+.ho-scene {
+  position: absolute;
+  inset: 0;
+}
+:is(.ho-flower, .ho-person, .ho-tray) {
+  --a: min(100cqw, 104cqh);
   position: absolute;
   bottom: 0;
+}
+/* The counter carries the whole tray */
+.ho-scene::after {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  bottom: 0;
+  inset-inline: calc(100% - 1.12 * min(100cqw, 104cqh)) 0;
+  height: calc(0.036 * min(100cqw, 104cqh));
+  background: #030303;
+}
+.ho-art > .ho-tray {
+  z-index: 1;
 }
 .ho-flower {
   width: calc(1.06 * var(--a));
@@ -340,7 +361,7 @@
   inset-inline-end: calc(-0.02 * var(--a));
   translate: 0 14%;
 }
-.ho-art > .ho-person {
+.ho-scene > .ho-person {
   width: auto;
   max-width: none;
   height: calc(0.9 * var(--a));
@@ -677,7 +698,7 @@
   .ho-copy .hs-cta {
     margin-top: 14px;
   }
-  .ho-art > * {
+  :is(.ho-flower, .ho-person, .ho-tray) {
     --a: min(84cqw, 106cqh);
   }
   /* The scroll ticket sits in the corner of the picture */
@@ -775,7 +796,7 @@
       rgb(142 14 20 / 1) 100%
     );
   }
-  :is(.hs-tp, .hs-food, .hs-layer, .hs-lid, .hs-stamp, [data-h='chrome'], .hs-cue) {
+  :is(.hs-tp, .hs-food, .hs-layer, .hs-lid, .hs-stamp, [data-h='chrome'], .hs-strip, .ho-copy, .ho-scene, .ho-tray) {
     will-change: translate, scale;
   }
   .hero-story[data-off] * {

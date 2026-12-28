@@ -11,7 +11,8 @@ import { cn } from '@/lib/cn';
 const SPIKES = burstPath(100, 100, 22, 0.13, 5);
 
 /**
- * Floating WhatsApp sticker (§6.4): a spiky yellow round, bottom-end; appears after 30% scroll;
+ * Floating WhatsApp sticker (§6.4): a spiky yellow round, bottom-end; appears after 30% scroll,
+ * when the visitor scrolls back up or reaches the end (never over the text being read);
  * hidden on product/category pages (bottom bar) and while the home scroll story is playing.
  */
 export function FloatingWhatsApp() {
@@ -22,9 +23,16 @@ export function FloatingWhatsApp() {
 
   useEffect(() => {
     if (suppressed) return;
+    let last = window.scrollY;
     const onScroll = () => {
+      const y = window.scrollY;
       const max = document.documentElement.scrollHeight - window.innerHeight;
-      setShow(max > 0 && window.scrollY / max > 0.3);
+      const deep = max > 0 && y / max > 0.3;
+      // Reading on (scrolling down) it steps aside, so it never sits on the text; back up, or at the end, it returns.
+      if (!deep) setShow(false);
+      else if (y < last - 4 || y > max - 80) setShow(true);
+      else if (y > last + 4) setShow(false);
+      last = y;
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });

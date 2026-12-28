@@ -57,6 +57,10 @@ export const popArt = {
   'seg/home': { src: '/images/pop/seg/home.webp', w: 1500, h: 1348 },
   'seg/hotels': { src: '/images/pop/seg/hotels.webp', w: 1500, h: 1287 },
   'seg/restaurants': { src: '/images/pop/seg/restaurants.webp', w: 1500, h: 1422 },
+  'tray/chicken': { src: '/images/pop/tray/chicken.webp', w: 1242, h: 622 },
+  'tray/platter': { src: '/images/pop/tray/platter.webp', w: 1200, h: 844 },
+  'tray/foil': { src: '/images/pop/tray/foil.webp', w: 1300, h: 527 },
+  'tray/plain': { src: '/images/pop/tray/plain.webp', w: 900, h: 446 },
   'tray/veg': { src: '/images/pop/tray/veg.webp', w: 1242, h: 463 },
 } as const;
 export const popFilms = {

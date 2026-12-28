@@ -303,7 +303,7 @@
       "next": "Next stamp"
     },
     "recycle": {
-      "h2": "Use once.<br></br>Recycle forever.",
+      "h2": "Use once.<br></br>Recycle <m>forever.</m>",
       "body": "Aluminium can be recycled <b>again and again</b> without losing its quality. So <b>“disposable”</b> really just means <b>“between jobs”.</b> Eat the biryani, rinse the tray, and let it find work again. Most of us should be so employable.",
       "cta": "How to recycle us",
       "bubble": "Not trash. Pre-recycled.",
@@ -313,7 +313,9 @@
       "left": "Scrape off the leftovers. <b>A quick rinse is enough;</b> it doesn’t need to sparkle. Your tray is not going on a date.",
       "right": "Scrunch used foil into <b>a ball the size of your fist.</b> Small scraps are easier to sort that way, and it feels great.",
       "colA": "Got a paper or board lid? <b>Take it off</b> and recycle it with <b>the paper.</b> It has its own journey.",
-      "colB": "Then use <b>the recycling bins</b> from your emirate’s municipality or <b>your building.</b> Job done."
+      "colB": "Then use <b>the recycling bins</b> from your emirate’s municipality or <b>your building.</b> Job done.",
+      "lead": "Our products are made to be <b>used once</b> and <b>recycled forever.</b> Our standards are made to last a lot longer.",
+      "steps": "How to recycle a tray"
     },
     "why": {
       "h2": "Why order from the <m>factory?</m>",

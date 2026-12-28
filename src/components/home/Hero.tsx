@@ -48,7 +48,8 @@ function Food({ k }: { k: (typeof FOODS)[number] }) {
  *
  *  1. Landing, the poster: the H1 in the brandbook's lettering, both tickets, one of the pop people
  *     behind a real tray, and a small SCROLL ticket that plays the story.
- *  2. The landing drifts up and out while the field blends yellow → amber → deep red.
+ *  2. The poster stays pinned and hands over: its words lift off, the chef sinks behind the counter,
+ *     and the real tray glides to the middle while the field blends yellow → amber → deep red.
  *  3. The burger builds layer by layer near the top, drops to the centre, and the other foods join
  *     it one by one as the step pills advance ("We can seal anything." sits bottom-start).
  *  4. The foil tray slides in from the bottom-start corner, the foods settle into it, the lid claps
@@ -112,7 +113,7 @@ export function Hero() {
 
               <div className="hs-grid">
                 <div className="hs-cue" data-h="cue">
-                  <div className="ho-copy">
+                  <div className="ho-copy" data-h="words">
                     <h1 id="hero-h1" className="ho-h1">
                       {h1}
                     </h1>
@@ -132,13 +133,19 @@ export function Hero() {
                   </div>
 
                   <div aria-hidden className="ho-art">
-                    <svg viewBox="0 0 500 500" focusable="false" className="ho-flower">
-                      <path d={FLOWER} fill="var(--color-red)" />
-                      <path d={FLOWER} fill="var(--color-cream)" transform="translate(250 250) scale(.86) translate(-250 -250)" />
-                      <path d={FLOWER} fill="var(--color-blue)" transform="translate(250 250) scale(.74) translate(-250 -250)" />
-                    </svg>
-                    <PopArt name="hero/chef" className="ho-person" sizes="(min-width:900px) 44vw, 80vw" priority />
-                    <PopArt name="tray/veg" className="ho-tray" sizes="(min-width:900px) 36vw, 66vw" priority />
+                    <div className="ho-stand">
+                      <div className="ho-scene" data-h="scene">
+                        <svg viewBox="0 0 500 500" focusable="false" className="ho-flower">
+                          <path d={FLOWER} fill="var(--color-red)" />
+                          <path d={FLOWER} fill="var(--color-cream)" transform="translate(250 250) scale(.86) translate(-250 -250)" />
+                          <path d={FLOWER} fill="var(--color-blue)" transform="translate(250 250) scale(.74) translate(-250 -250)" />
+                        </svg>
+                        <PopArt name="hero/chef" className="ho-person" sizes="(min-width:900px) 44vw, 80vw" priority />
+                      </div>
+                    </div>
+                    <span className="ho-tray" data-h="opener">
+                      <PopArt name="tray/veg" sizes="(min-width:900px) 40vw, 66vw" priority />
+                    </span>
                   </div>
                 </div>
 
@@ -181,7 +188,7 @@ export function Hero() {
                 </div>
               </div>
 
-              <div className="hs-strip" data-h="chrome">
+              <div className="hs-strip" data-h="strip">
                 <p className="hs-cell">
                   {t('since')}{' '}
                   <span className="hs-year" dir="ltr">
@@ -203,14 +210,14 @@ export function Hero() {
               </div>
               <div className="hs-words">
                 <p className="hs-mask hs-title">
-                  <span data-in="24" data-out="136">
+                  <span data-in="15.5" data-out="136">
                     {t.rich('seal', { m: (c: ReactNode) => <span className="hs-title-m">{c}</span> })}
                   </span>
                 </p>
                 <ol className="hs-pills">
                   {steps.map((s, i) => (
                     <li key={i} className="hs-mask" data-step={i}>
-                      <span data-in={String(25.5 + i * 0.6)} data-out={String(136.4 + i * 0.3)}>
+                      <span data-in={String(17 + i * 0.6)} data-out={String(136.4 + i * 0.3)}>
                         <span className="hs-pill">
                           <span className="hs-pill-n" dir="ltr">
                             {i + 1}

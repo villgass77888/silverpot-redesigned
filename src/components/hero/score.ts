@@ -4,10 +4,11 @@
  * and this file only decides the timing. Slow and filmic: long eases, held frames, one gentle
  * settle on the lid and on the stamp, no other overshoot.
  *
- *    0–  8  establishing hold on the label
- *    8– 22  the label drifts up and out; the field blends yellow → amber → deep red
- *   22– 28  an empty red beat; the words come up
- *   28– 46  the burger builds, a layer every 3.2, each with a pause    46– 52  held
+ *    0–  3  the poster, a short hold
+ *    3– 15  the poster hands over: its words lift off, the chef sinks behind the counter, and the real
+ *           tray glides to the middle while the field blends yellow → amber → deep red
+ *   16– 26  the story's words come up under the tray; it drops away as the first bun falls
+ *   22– 46  the burger builds, a layer every 4.2, each with a pause    46– 52  held
  *   52– 58  it sinks to the centre       60– 86  pizza, biryani, salad, fries join, 7 apart
  *   86– 90  held       90– 99  the tray glides in       98–104  the foods settle into it
  *  107–115  the lid comes down and closes      118–126  the packed tray turns to centre
@@ -17,9 +18,9 @@
 export const T = 168;
 
 /** Beats for the header and the page: 1 leaving the label, 2 the story, 3 the label again. */
-export const BEATS = [8, 24, 142];
+export const BEATS = [3, 15, 142];
 /** When each step (food) takes the stage, and when it has landed. */
-export const STEPS = [28, 60, 67, 74, 81];
+export const STEPS = [22, 60, 67, 74, 81];
 export const LANDED = [46, 65, 72, 79, 86];
 
 export type Frame = {
@@ -46,6 +47,8 @@ export type Geo = {
   land: Rect;
   story: Rect;
   zone: Rect;
+  /** The real tray on the opening poster, stage px. */
+  poster: Rect;
   /** Each food's resting box (its slot in the tray at home), stage px. */
   foods: Rect[];
   /** The burger's layers, in burger px (unscaled), bottom to top. */
@@ -60,15 +63,15 @@ const SMOOTH = 'cubic-bezier(.65,0,.35,1)'; // ease-in-out
 const EXPO = 'cubic-bezier(.16,1,.3,1)'; // expo out
 const SETTLE = 'cubic-bezier(.3,1.25,.5,1)'; // the one gentle overshoot (lid, stamp)
 
-export function buildScore({ W, H, dir, land, story, zone, foods, layers, lid }: Geo): Record<string, Frame[]> {
+export function buildScore({ W, H, dir, land, story, zone, poster, foods, layers, lid }: Geo): Record<string, Frame[]> {
   const A: Record<string, Frame[]> = {};
 
   /* ── Camera: a long, slow push through the story, the faintest nudge on SEALED, back for the label ── */
   const j = Math.max(1.5, W * 0.0012);
   A.cam = [
     { t: 0, x: 0, y: 0, s: 1, e: 'linear' },
-    { t: 8, s: 1.006, e: SMOOTH },
-    { t: 22, s: 1.01, e: 'linear' },
+    { t: 3, s: 1, e: SMOOTH },
+    { t: 16, s: 1.01, e: 'linear' },
     { t: 128.4, s: 1.045, x: 0, y: 0, e: 'cubic-bezier(.3,0,.7,1)' },
     { t: 129, x: -j, y: j, e: 'cubic-bezier(.3,0,.7,1)' },
     { t: 129.7, x: j * 0.5, y: -j * 0.5, e: 'cubic-bezier(.3,0,.7,1)' },
@@ -80,8 +83,8 @@ export function buildScore({ W, H, dir, land, story, zone, foods, layers, lid }:
 
   /* ── Fields: slow blends, yellow → amber → deep red, and back; the vignette deepens and drifts
         slower than the camera (a little depth) ── */
-  A.amber = [{ t: 0, o: 0 }, { t: 9, o: 0, e: SMOOTH }, { t: 17, o: 1 }, { t: 138, o: 1, e: SMOOTH }, { t: 146, o: 0 }, { t: T }];
-  A.red = [{ t: 0, o: 0 }, { t: 13, o: 0, e: SMOOTH }, { t: 22, o: 1 }, { t: 136, o: 1, e: SMOOTH }, { t: 142, o: 0 }, { t: T }];
+  A.amber = [{ t: 0, o: 0 }, { t: 3, o: 0, e: SMOOTH }, { t: 10, o: 1 }, { t: 138, o: 1, e: SMOOTH }, { t: 146, o: 0 }, { t: T }];
+  A.red = [{ t: 0, o: 0 }, { t: 6, o: 0, e: SMOOTH }, { t: 15, o: 1 }, { t: 136, o: 1, e: SMOOTH }, { t: 142, o: 0 }, { t: T }];
   A.vignette = [
     { t: 0, o: 0, s: 1.12 },
     { t: 18, o: 0, s: 1.12, e: 'cubic-bezier(.4,0,.6,1)' },
@@ -92,16 +95,28 @@ export function buildScore({ W, H, dir, land, story, zone, foods, layers, lid }:
     { t: T },
   ];
 
-  /* ── The label drifts up and away, and back in from below at the end ── */
-  A.chrome = [
-    { t: 0, y: 0 },
-    { t: 8, y: 0, e: SMOOTH },
-    { t: 21, y: -H * 1.04, e: 'steps(1)' },
-    { t: 140, y: H * 0.5, e: EXPO },
-    { t: 150, y: 0 },
+  /* ── The poster stays pinned and comes apart: eyebrow and headline up, strip down, the chef behind
+        his counter. The frame comes back the same way for the ending ── */
+  const OUT = 'cubic-bezier(.55,0,.8,.3)';
+  A.chrome = [{ t: 0, y: 0 }, { t: 3, y: 0, e: OUT }, { t: 11, y: -H * 0.3, e: 'steps(1)' }, { t: 140, y: -H * 0.3, e: EXPO }, { t: 150, y: 0 }, { t: T }];
+  A.strip = [{ t: 0, y: 0 }, { t: 3, y: 0, e: OUT }, { t: 11, y: H * 0.3, e: 'steps(1)' }, { t: 140, y: H * 0.3, e: EXPO }, { t: 150, y: 0 }, { t: T }];
+  A.words = [{ t: 0, y: 0 }, { t: 3.5, y: 0, e: OUT }, { t: 14, y: -H * 1.04 }, { t: T }];
+  A.scene = [{ t: 0, y: 0 }, { t: 5, y: 0, e: 'cubic-bezier(.5,0,.7,.6)' }, { t: 14, y: H * 0.95 }, { t: T }];
+  A.cue = [{ t: 0, o: 1, e: 'steps(1)' }, { t: 28, o: 0 }, { t: T, o: 0 }];
+
+  /* ── The real tray leads into the story: to the middle, a slow turn, then down as the bun drops ── */
+  const pk = Math.min((zone.w * 0.56) / poster.w, (zone.h * 0.5) / poster.h, 1.7);
+  const px = zone.x + zone.w / 2 - (poster.x + poster.w / 2);
+  const py = zone.y + zone.h * 0.56 - (poster.y + poster.h / 2);
+  A.opener = [
+    { t: 0, x: 0, y: 0, s: 1, r: 0 },
+    { t: 3, x: 0, y: 0, s: 1, r: 0, e: 'cubic-bezier(.5,0,.6,.7)' },
+    { t: 8, x: px * 0.45, y: py * 0.6 - H * 0.06, s: (1 + pk) / 2, r: -7 * dir, e: 'cubic-bezier(.3,.4,.3,1)' },
+    { t: 14, x: px, y: py, s: pk, r: 3 * dir, e: SMOOTH },
+    { t: 20, x: px, y: py - H * 0.012, s: pk * 1.03, r: -2 * dir, e: 'cubic-bezier(.6,0,.85,.4)' },
+    { t: 26, x: px, y: py + H * 1.05, s: pk * 1.03, r: 5 * dir, e: 'steps(1)' },
     { t: T },
   ];
-  A.cue = [{ t: 0, y: 0, o: 1 }, { t: 8, y: 0, e: SMOOTH }, { t: 21, y: -H * 1.04, o: 1, e: 'steps(1)' }, { t: 21.1, o: 0 }, { t: T, o: 0 }];
 
   /* ── Tray poses, anchored at the tray's bottom centre ── */
   const k = story.w / land.w;
@@ -168,7 +183,7 @@ export function buildScore({ W, H, dir, land, story, zone, foods, layers, lid }:
       /* Layers come down one by one onto the stack, each followed by a pause */
       const high = -(zone.y + bw * 1.4) / bs;
       layers.forEach((l, n) => {
-        const lt = 30 + n * 3.2;
+        const lt = 24.4 + n * 4.2;
         A[`layer${n}`] = [
           { t: 0, y: high - l.y, r: (n % 2 ? 1 : -1) * 4, o: 0, e: 'steps(1)' },
           { t: lt - 2.4, y: high - l.y, r: (n % 2 ? 1 : -1) * 4, o: 1, e: FALL },

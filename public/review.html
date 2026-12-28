@@ -13,10 +13,11 @@ async function one(path,i){
   const D=f.contentDocument,W=f.contentWindow;
   const st=D.createElement('style');st.textContent='html{scroll-behavior:auto!important;scrollbar-width:none}';D.head.append(st);
   for(let c of clicks){const fo=c[0]==='!';if(fo)c=c.slice(1);const el=[...D.querySelectorAll(fo?'.mega-fam':D.querySelector('[role=dialog]')?'[role=dialog] button':'main button,main a,main label,header button')].find(e=>e.textContent.trim().startsWith(c)||e.getAttribute('aria-label')===c);if(el)fo?el.focus():el.click();else out.push('no click target '+c);await wait(700)}
-  if(P.has('rm')){const kill=L=>{for(let i=L.cssRules.length-1;i>=0;i--){const r=L.cssRules[i];if(r.media&&/scripting/.test(r.conditionText||r.media.mediaText))L.deleteRule(i);else if(r.cssRules&&r.cssRules.length)kill(r)}};for(const S of D.styleSheets)try{kill(S)}catch(e){}D.getAnimations().forEach(a=>a.cancel());delete D.querySelector('.hero-story').dataset.ready}
   const rv=()=>D.querySelectorAll('[data-reveal]').forEach(e=>e.dataset.revealDone='');rv();
   if(P.has('y')){for(const y of P.get('y').split(',')){W.scrollTo(0,+y);await wait(500)}}else
   W.scrollTo(0,(from+i)*h*(+P.get('step')||.92));await wait(900);rv();
+  if(P.has('rm')){const kill=L=>{for(let i=L.cssRules.length-1;i>=0;i--){const r=L.cssRules[i];if(r.media&&/scripting/.test(r.conditionText||r.media.mediaText))L.deleteRule(i);else if(r.cssRules&&r.cssRules.length)kill(r)}};for(const S of D.styleSheets)try{kill(S)}catch(e){}D.getAnimations().forEach(a=>a.cancel());delete D.querySelector('.hero-story').dataset.ready}
+  await wait(400);
   if(i===0){
     const de=D.documentElement,bad=[],small=[];
     for(const e of D.querySelectorAll('main *')){const b=e.getBoundingClientRect();if(b.width&&(b.right>w+1||b.left<-1)&&!e.closest('[aria-hidden]')&&getComputedStyle(e).position!=='absolute'){let q=e.parentElement,cl=false;while(q&&q!==D.body){const o=getComputedStyle(q);if(/hidden|clip|auto|scroll/.test(o.overflowX)){cl=true;break}q=q.parentElement}if(!cl)bad.push(e.tagName+'.'+String(e.className.baseVal??e.className).slice(0,40)+' '+Math.round(b.left)+'..'+Math.round(b.right))}}

@@ -177,13 +177,9 @@
     "hero": {
       "h1": "<big>Aluminium</big> <big>containers</big> <mid>and foil that take the</mid> <hot>heat.</hot>",
       "sub": "Pressed in Ajman for restaurants, caterers, cloud kitchens and every kitchen in between.",
-      "note": "meet Aloom. head of QC*",
-      "noteSmall": "*unofficially",
       "stamp": "MADE IN AJMAN · SINCE 1997 ·",
       "scroll": "Scroll",
       "scrollLabel": "Scroll: play the story",
-      "admit": "Admit one lunch",
-      "landA": "<b>Aluminium containers</b> and foil, <b>made in Ajman</b>",
       "landB": "<b>Hungry?</b> Go on, scroll. Lunch is <b>about to fall</b>",
       "food1": "Burger",
       "food2": "Pizza",
@@ -195,7 +191,6 @@
       "hotSticker": "Ouch!",
       "since": "since",
       "skip": "Skip the story",
-      "hurry": "In a hurry? Browse products",
       "eyebrow": "Aluminium food packaging",
       "made": "Made in Ajman, UAE",
       "direct": "Factory-direct",
@@ -211,27 +206,14 @@
       "catering": "Catering foil rolls",
       "promo": "Foil promo packs"
     },
-    "manifesto": {
-      "p1": "<b>Silverpot</b> has been pressing aluminium in <s>Ajman since 1997.</s> We make the <s>containers, platters and foil</s> that carry the UAE’s food from kitchen to table: the cafeteria on the corner, <s>the cloud kitchen with 40 riders,</s> the wedding buffet down the road.",
-      "p2": "Our products are made to be <s>used once</s> and <s>recycled forever.</s> Our standards are made to last a lot longer.",
-      "edition": "Ajman edition",
-      "masthead": "The Silverpot Press",
-      "since": "Since 1997",
-      "h2": "Dinner travels.<br></br>We press its <m>luggage.</m>",
-      "caption": "Aloom, our correspondent, spotted <b>on duty</b> again.",
-      "side": "<b>Hot off the press.</b> Read all about <b>foil.</b>",
-      "badge": "Extra!"
-    },
     "bento": {
       "h2": "Light metal. <m>Heavy</m> duty.",
       "body": "<temp>Aluminium weighs next to nothing and does the heavy lifting: hot food, cold storage, a full delivery bag.</temp> We just make sure it’s done properly.",
       "bodyNote": "Oven and freezer claims apply to the range",
-      "note": "wait… both?",
       "whiteNote": "lifts more biryani than you’d think*",
       "footnote": "*Not lab tested. Emotionally accurate.",
       "yearLabel": "Pressing aluminium since",
-      "countLabel": "products across 3 families",
-      "side": "<b>Lifts</b> like a champion, <b>weighs</b> like a gossip."
+      "countLabel": "products across 3 families"
     },
     "families": {
       "h2": "Pick your <m>family.</m>",
@@ -286,12 +268,7 @@
       "h2": "Not sure which <m>size?</m>",
       "body": "Tell us <b>what you’re packing</b> and for how many. We’ll point you to <b>the right model,</b> or to someone who knows.",
       "chipsLabel": "What are you <m>packing?</m>",
-      "poster": "Biryani for one or <b>a wedding for four hundred,</b> curry that sloshes, kunafa that sulks if the tray is wrong. <b>Nobody here will laugh</b> at your portions. <b>We have seen bigger.</b>",
-      "corner": "<b>Containers</b> for rice, grills<br></br>and <b>everything saucy</b>",
-      "side": "<b>Pick a dish,</b> any dish.<br></br>We have a <b>tray</b> for that.",
-      "subA": "Three quick questions,<br></br>absolutely no maths",
-      "subB": "The right model, or<br></br>a human who knows",
-      "yearTop": "pressing since"
+      "poster": "Biryani for one or <b>a wedding for four hundred,</b> curry that sloshes, kunafa that sulks if the tray is wrong. <b>Nobody here will laugh</b> at your portions. <b>We have seen bigger.</b>"
     },
     "segments": {
       "h2": "Who we <m>pack</m> for.",
@@ -306,10 +283,6 @@
       "h2": "Use once.<br></br>Recycle <m>forever.</m>",
       "body": "Aluminium can be recycled <b>again and again</b> without losing its quality. So <b>“disposable”</b> really just means <b>“between jobs”.</b> Eat the biryani, rinse the tray, and let it find work again. Most of us should be so employable.",
       "cta": "How to recycle us",
-      "bubble": "Not trash. Pre-recycled.",
-      "corner": "<b>Foil</b> goes out crumpled,<br></br>comes back <b>employed</b>",
-      "subB": "More comebacks<br></br>than a pop star",
-      "yearTop": "pressing since",
       "left": "Scrape off the leftovers. <b>A quick rinse is enough;</b> it doesn’t need to sparkle. Your tray is not going on a date.",
       "right": "Scrunch used foil into <b>a ball the size of your fist.</b> Small scraps are easier to sort that way, and it feels great.",
       "colA": "Got a paper or board lid? <b>Take it off</b> and recycle it with <b>the paper.</b> It has its own journey.",

@@ -106,7 +106,7 @@ export function buildScore({ W, H, dir, land, story, zone, poster, foods, layers
   A.cue = [{ t: 0, o: 1, e: 'steps(1)' }, { t: 28, o: 0 }, { t: T, o: 0 }];
 
   /* ── The real tray leads into the story: to the middle, a slow turn, then down as the bun drops ── */
-  const pk = Math.min((zone.w * 0.56) / poster.w, (zone.h * 0.5) / poster.h, 1.7);
+  const pk = Math.min((zone.w * (W < 700 ? 0.8 : 0.56)) / poster.w, (zone.h * 0.5) / poster.h, 1.7);
   const px = zone.x + zone.w / 2 - (poster.x + poster.w / 2);
   const py = zone.y + zone.h * 0.56 - (poster.y + poster.h / 2);
   A.opener = [

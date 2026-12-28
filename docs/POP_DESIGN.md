@@ -24,6 +24,7 @@ notes, `(2).png (3).png (4).png (5).png` are the design lead's own layouts (foll
 > - **People:** the stamp people (`pop/seg`) are the only characters on home, apart from the runner by the order slip. No Aloom.
 > - **Products:** real cut-out photos, big, on flat yellow, red, blue or orange. `pop/tray/veg` and `chicken` are the real 8389 and 83166 photos with food from the brand kit's kitchen scenes placed inside; the trays themselves are not redrawn.
 > - **Edges:** the zigzag only. "1997" appears once, in the poster's ruled strip.
+> - **Taken off, easy to bring back:** the recycling loop with the falling scraps. `git checkout c9036cc -- src/components/home/RecycleStage.tsx` restores the component; its `.rc-stage` styles are in `src/app/pop/home.css` at the same commit. The art is still in `public/images/pop/scrap` and `aloom`.
 
 ## 1. Colour
 Tailwind tokens (globals.css). Brand three: `yellow #FFE93B`, `blue #1414F0`, `red #E01414`, plus `white`, `ink #0B0B12`.

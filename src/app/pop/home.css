@@ -385,8 +385,9 @@
   max-width: 10.6em;
 }
 .hm-food--burst {
-  padding: 1.1em 1.4em;
-  max-width: 10.4em;
+  /* The dotted ring is an ellipse at 73% of the badge: the words stay inside it */
+  padding: 1.25em 2.1em;
+  max-width: 13em;
   min-width: 7.4em;
 }
 [lang='ar'] .hm-food {
@@ -516,7 +517,7 @@
 .hm-seg-title {
   font-family: var(--font-heading);
   font-weight: 800;
-  font-size: min(15cqh, calc(62cqh / var(--len) / 0.5));
+  font-size: min(15cqh, calc(55cqh / var(--len) / 0.5));
   line-height: 0.9;
   letter-spacing: -0.035em;
   writing-mode: vertical-rl;

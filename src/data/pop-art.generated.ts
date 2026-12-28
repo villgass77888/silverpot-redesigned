@@ -27,6 +27,7 @@ export const popArt = {
   'hero/box': { src: '/images/pop/hero/box.webp', w: 856, h: 515 },
   'hero/bun-bottom': { src: '/images/pop/hero/bun-bottom.webp', w: 773, h: 383 },
   'hero/bun-top': { src: '/images/pop/hero/bun-top.webp', w: 789, h: 449 },
+  'hero/chef': { src: '/images/pop/hero/chef.webp', w: 1500, h: 1441 },
   'hero/cheese': { src: '/images/pop/hero/cheese.webp', w: 837, h: 428 },
   'hero/fries': { src: '/images/pop/hero/fries.webp', w: 638, h: 774 },
   'hero/lettuce': { src: '/images/pop/hero/lettuce.webp', w: 832, h: 372 },
@@ -56,6 +57,11 @@ export const popArt = {
   'seg/home': { src: '/images/pop/seg/home.webp', w: 1500, h: 1348 },
   'seg/hotels': { src: '/images/pop/seg/hotels.webp', w: 1500, h: 1287 },
   'seg/restaurants': { src: '/images/pop/seg/restaurants.webp', w: 1500, h: 1422 },
+  'tray/chicken': { src: '/images/pop/tray/chicken.webp', w: 1242, h: 622 },
+  'tray/platter': { src: '/images/pop/tray/platter.webp', w: 1200, h: 844 },
+  'tray/foil': { src: '/images/pop/tray/foil.webp', w: 1300, h: 527 },
+  'tray/plain': { src: '/images/pop/tray/plain.webp', w: 900, h: 446 },
+  'tray/veg': { src: '/images/pop/tray/veg.webp', w: 1242, h: 463 },
 } as const;
 export const popFilms = {
   'about/bike': { src: '/films/about/bike.mp4', poster: '/films/about/bike.webp', w: 1100, h: 568 },

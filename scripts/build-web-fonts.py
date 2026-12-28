@@ -9,6 +9,7 @@ subset to the characters the UI uses, then instanced down to the axes it needs:
   Big Shoulders Stencil  opsz 72, wght 900 (static)
   Bricolage Grotesque    wdth pinned at 100, wght 400–800, opsz kept (12–96)
   Gochi Hand             static
+  Gasoek One, Shrikhand  static, the brandbook's lettering (one word per section on the home page)
   IBM Plex Sans Arabic   400 / 500 / 700, Arabic block only (Latin falls through to Bricolage)
   Lalezar                Arabic block + ASCII (its heavy Latin suits Arabic headlines)
 
@@ -43,6 +44,8 @@ FONTS = [
     ("rammettoone/RammettoOne-Regular.ttf", "RammettoOne-400.woff2", LATIN, None),
     ("caveatbrush/CaveatBrush-Regular.ttf", "CaveatBrush-400.woff2", LATIN, None),
     ("gochihand/GochiHand-Regular.ttf", "GochiHand-400.woff2", LATIN, None),
+    ("gasoekone/GasoekOne-Regular.ttf", "GasoekOne-400.woff2", LATIN, None),
+    ("shrikhand/Shrikhand-Regular.ttf", "Shrikhand-400.woff2", LATIN, None),
     ("ibmplexsansarabic/IBMPlexSansArabic-Regular.ttf", "IBMPlexSansArabic-400.woff2", ARABIC, None),
     ("ibmplexsansarabic/IBMPlexSansArabic-Medium.ttf", "IBMPlexSansArabic-500.woff2", ARABIC, None),
     ("ibmplexsansarabic/IBMPlexSansArabic-Bold.ttf", "IBMPlexSansArabic-700.woff2", ARABIC, None),

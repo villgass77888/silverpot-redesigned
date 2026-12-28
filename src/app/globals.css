@@ -40,6 +40,8 @@
   --font-hand: var(--font-gochi), cursive;
   --font-retro: var(--font-rammetto), var(--font-bricolage), sans-serif;
   --font-marker: var(--font-caveat-brush), var(--font-gochi), cursive;
+  --font-poster: var(--font-gasoek), var(--font-bricolage), sans-serif;
+  --font-crazy: var(--font-shrikhand), var(--font-gasoek), cursive;
   --font-ar-display: var(--font-lalezar), var(--font-plex-ar), sans-serif;
   /* Plex Arabic is subset to the Arabic block; Latin runs use Figtree */
   --font-ar: var(--font-plex-ar), var(--font-bricolage), system-ui, sans-serif;
@@ -112,6 +114,8 @@
   /* Arabic has no marker or Rammetto cut: Lalezar carries both */
   --font-retro: var(--font-ar-display);
   --font-marker: var(--font-ar-display);
+  --font-poster: var(--font-ar-display);
+  --font-crazy: var(--font-ar-display);
 }
 
 /* Surface contexts: shadow, ink and focus colours flip by background (§3.3) */

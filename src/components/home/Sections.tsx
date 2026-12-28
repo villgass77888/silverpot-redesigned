@@ -2,13 +2,12 @@ import { useLocale, useTranslations } from 'next-intl';
 import { teaserFoods } from '@/data/usecases';
 import { tx } from '@/lib/l10n';
 import { faqEntries, homeTeaserIds } from '@/lib/faq';
-import { EdgeTorn, EdgeWaves, EdgeZigzag, RuleZigzag, SeamZigzag } from '../pop/Edges';
+import { SeamZigzag } from '../pop/Edges';
 import { PopArt } from '../pop/Art';
-import { Burst, Ticket, YearTab } from '../pop/Shapes';
+import { Burst, Ticket } from '../pop/Shapes';
 import { richTags } from '../primitives/Pending';
 import { FaqAccordion } from '../primitives/FaqAccordion';
-import { RecycleStage } from './RecycleStage';
-import { SideCaption, markerTags, popTags } from './bits';
+import { markerTags, popTags } from './bits';
 
 export { WhoWePackFor } from './Segments';
 
@@ -19,32 +18,22 @@ export function FinderTeaser() {
   const t = useTranslations('home.finder');
   const locale = useLocale();
   return (
-    <section className="hm-finder marker-brush">
+    <section className="hm-finder lt">
       <div className="hm-finder-red on-red">
-        <p className="hm-corner hm-finder-corner">{t.rich('corner', popTags)}</p>
-        <div className="hm-finder-top">
-          <h2 className="hm-finder-h2">{t.rich('h2', markerTags('text-yellow'))}</h2>
-          <div className="hm-subs">
-            <p>{t.rich('subA', popTags)}</p>
-            <YearTab ink="white" top={t('yearTop')} year="1997" />
-            <p>{t.rich('subB', popTags)}</p>
-          </div>
+        <div aria-hidden className="hm-finder-art">
+          <PopArt name="seg/home" sizes="(min-width:1024px) 34vw, 70vw" />
         </div>
-        <RuleZigzag color="yellow" className="hm-finder-rule" />
-        <p className="hm-finder-poster text-poster">
-          {t.rich('body', popTags)} {t.rich('poster', popTags)}
-        </p>
-        <SeamZigzag fill="red" line="yellow" className="hm-seam" />
+        <div className="hm-finder-copy">
+          <h2 className="hm-finder-h2">{t.rich('h2', markerTags('text-yellow'))}</h2>
+          <p className="hm-finder-body">{t.rich('body', popTags)}</p>
+          <p className="hm-finder-more">{t.rich('poster', popTags)}</p>
+        </div>
       </div>
-      <div className="lg:hidden">
-        <EdgeZigzag top="red" bottom="white" line="yellow" />
-      </div>
+      <SeamZigzag fill="red" className="hm-seam" />
       <div className="hm-finder-white on-light">
-        <SideCaption className="hm-finder-side">{t.rich('side', popTags)}</SideCaption>
         <p id="finder-chips" className="hm-finder-q">
-          {t.rich('chipsLabel', popTags)}
+          {t.rich('chipsLabel', markerTags('text-red'))}
         </p>
-        <RuleZigzag color="ink" className="hm-finder-rule2" />
         <ul className="hm-foods" aria-labelledby="finder-chips" data-reveal-stagger="stamp">
           {teaserFoods.map((f, i) => {
             // Ticket, burst / burst, ticket / ticket, burst … so no neighbour shares a shape.
@@ -69,71 +58,68 @@ export function FinderTeaser() {
           })}
         </ul>
       </div>
-      {/* The edge above ends in red; over the white half it must end in white. The same edge,
-          full width (so its teeth line up exactly), clipped to the white column. */}
-      <div aria-hidden className="hm-finder-cap">
-        <EdgeTorn top="mint" bottom="white" line="ink" />
-      </div>
-      {/* Into "Who we pack for": the yellow rises over both halves */}
-      <div aria-hidden className="hm-finder-foot">
-        <EdgeWaves top="none" bottom="yellow" line="ink" />
-      </div>
     </section>
   );
 }
 
-/* H9 Use once. Recycle forever.: reference (4).png and sketch (4) */
+/** Star of the ring, drawn between the words. */
+const STAR = 'M0-10 2.9-3.1 10.2-2.6 4.6 2.2 6.4 9.4 0 5.4-6.4 9.4-4.6 2.2-10.2-2.6-2.9-3.1Z';
+
+/* H9 Use once. Recycle forever.: the brandbook's platter with the words going round it. */
 export function RecycleBand() {
   const t = useTranslations('home.recycle');
-  const [bubbleA, ...bubbleB] = t('bubble').split(/(?<=\.)\s+/);
+  const locale = useLocale();
+  const steps = ['left', 'right', 'colA', 'colB'] as const;
   return (
-    <section className="hm-recycle">
-      <div className="hm-recycle-blue on-blue">
-        <p className="hm-corner hm-recycle-corner">{t.rich('corner', popTags)}</p>
-        <h2 className="hm-recycle-h2">{t.rich('h2', popTags)}</h2>
-        <div className="hm-subs text-yellow">
-          <p>
-            {bubbleA}
-            <br />
-            {bubbleB.join(' ')}
-          </p>
-          <YearTab top={t('yearTop')} year="1997" />
-          <p>{t.rich('subB', popTags)}</p>
-        </div>
-      </div>
-      <EdgeWaves top="blue" bottom="yellow" />
-      <div className="hm-recycle-yellow on-yellow">
-        <div className="hm-recycle-text">
-          <p className="hm-recycle-lead text-poster">{t.rich('body', popTags)}</p>
-          <div className="hm-recycle-wrap">
-            <p className="text-poster">
-              <span aria-hidden className="hm-wrap hm-wrap--end" />
-              {t.rich('left', popTags)}
-            </p>
-            <p className="text-poster">
-              <span aria-hidden className="hm-wrap hm-wrap--start" />
-              {t.rich('right', popTags)}
-            </p>
-            <Burst
-              href="/sustainability"
-              fill="white"
-              ink="blue"
-              tilt={-4}
-              spikes={52}
-              depth={0.13}
-              className="hm-recycle-btn"
-            >
+    <section className="hm-recycle lt on-blue relative overflow-clip bg-blue text-white">
+      <div className="shell hm-narrow">
+        <div className="rc-top">
+          <div>
+            <h2 className="rc-h2">{t.rich('h2', markerTags('text-yellow'))}</h2>
+            <p className="rc-lead">{t.rich('lead', popTags)}</p>
+            <p className="rc-body">{t.rich('body', popTags)}</p>
+            <Ticket href="/sustainability" fill="yellow" ink="ink" stroke="ink" size="md" className="rc-cta">
               {t('cta')}
-            </Burst>
+            </Ticket>
           </div>
-          <hr className="hm-rule" />
-          <div className="hm-recycle-cols">
-            <p className="text-poster">{t.rich('colA', popTags)}</p>
-            <p className="text-poster">{t.rich('colB', popTags)}</p>
+          <div aria-hidden className="rc-ring" data-reveal-skip>
+            <svg viewBox="0 0 600 600" focusable="false" className="rc-words">
+              {locale === 'ar' ? (
+                Array.from({ length: 12 }, (_, i) => (
+                  <path key={i} d={STAR} transform={`rotate(${i * 30} 300 300) translate(300 46) scale(2.1)`} fill={i % 2 ? 'var(--color-white)' : 'var(--color-yellow)'} />
+                ))
+              ) : (
+                <>
+                  <defs>
+                    <path id="rc-circle" d="M300 300m-236 0a236 236 0 1 1 472 0a236 236 0 1 1-472 0" />
+                  </defs>
+                  <text className="rc-word">
+                    <textPath href="#rc-circle" startOffset="0" textLength="1440" lengthAdjust="spacing">
+                      <tspan>USE ONCE</tspan>
+                      <tspan className="rc-star"> ★ </tspan>
+                      <tspan className="rc-word-b">RECYCLE FOREVER</tspan>
+                      <tspan className="rc-star"> ★ </tspan>
+                    </textPath>
+                  </text>
+                </>
+              )}
+            </svg>
+            <PopArt name="tray/platter" className="rc-platter" sizes="(min-width:1024px) 380px, 60vw" />
           </div>
         </div>
+
+        <h3 className="rc-steps-h">{t('steps')}</h3>
+        <ol className="rc-steps" data-reveal-stagger="up">
+          {steps.map((k, i) => (
+            <li key={k}>
+              <span aria-hidden className="rc-n" dir="ltr">
+                {i + 1}
+              </span>
+              <p>{t.rich(k, popTags)}</p>
+            </li>
+          ))}
+        </ol>
       </div>
-      <RecycleStage />
     </section>
   );
 }
@@ -142,18 +128,18 @@ export function RecycleBand() {
 export function WhyFactory() {
   const t = useTranslations('home.why');
   const tags = [
-    { k: 'factory', icon: 'factory', tone: 'yellow', body: t('factory.body') },
+    { k: 'factory', art: 'tray/plain', tone: 'red', body: t('factory.body') },
     {
       k: 'delivered',
-      icon: 'truck',
-      tone: 'red',
+      art: 'seg/hotels',
+      tone: 'yellow',
       body: t.rich('delivered.body', richTags(t('delivered.note'))),
     },
-    { k: 'bulk', icon: 'pallet', tone: 'blue', body: t.rich('bulk.body', richTags()) },
-    { k: 'people', icon: 'people', tone: 'orange', body: t('people.body') },
+    { k: 'bulk', art: 'seg/distributors', tone: 'blue', body: t.rich('bulk.body', richTags()) },
+    { k: 'people', art: 'seg/caterers', tone: 'orange', body: t('people.body') },
   ] as const;
   return (
-    <section className="hm-why on-light relative overflow-clip bg-pink text-ink">
+    <section className="hm-why lt on-light relative overflow-clip bg-pink text-ink">
       <div className="hm-narrow shell">
         <div className="hm-why-head">
           <h2 className="type-display">{t.rich('h2', markerTags('text-red'))}</h2>
@@ -167,8 +153,8 @@ export function WhyFactory() {
                   <div className="hm-tag-card">
                     <div className="hm-tag-field">
                       <span aria-hidden className="hm-tag-eye" />
-                      <span aria-hidden className="hm-tag-icon">
-                        <PopArt name={`icon/${r.icon}`} ratio={1.2} sizes="160px" />
+                      <span aria-hidden className={`hm-tag-art hm-tag-art--${r.k}`}>
+                        <PopArt name={r.art} ratio={1.2} sizes="(min-width:1024px) 280px, 160px" />
                       </span>
                     </div>
                     <div className="hm-tag-text">
@@ -186,25 +172,19 @@ export function WhyFactory() {
   );
 }
 
-/* H12 Quick answers: title and Aloom on the start side, the accordion on the end side. */
+/* H12 Quick answers: title and a cook on the start side, the accordion on the end side. */
 export function QuickAnswers() {
   const t = useTranslations('home.faq');
   const locale = useLocale();
   const items = faqEntries(homeTeaserIds, locale);
   return (
-    <section className="hm-faq on-light relative overflow-clip bg-white text-ink">
+    <section className="hm-faq lt on-light relative overflow-clip bg-white text-ink">
       <div className="hm-narrow hm-faq-grid shell">
         <div className="hm-faq-side">
           <h2 className="type-display">{t.rich('h2', markerTags('text-red'))}</h2>
           <p className="hm-faq-cap">{t.rich('side', popTags)}</p>
-          <div className="hm-faq-figure" data-reveal-skip>
-            <p className="hm-faq-note type-hand">{t('aside')}</p>
-            <PopArt
-              name="aloom/think"
-              ratio={0.8}
-              className="hm-faq-art"
-              sizes="(min-width:1024px) 240px, 40vw"
-            />
+          <div aria-hidden className="hm-faq-figure" data-reveal-skip>
+            <PopArt name="seg/bakeries" className="hm-faq-art" sizes="(min-width:1024px) 320px, 40vw" />
           </div>
           <Ticket href="/faq" fill="yellow" ink="blue" stroke="ink" size="md" className="hm-faq-all">
             {t('all')}

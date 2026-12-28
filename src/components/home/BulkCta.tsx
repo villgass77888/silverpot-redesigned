@@ -7,7 +7,7 @@ import { OrderSlip } from './OrderSlip';
 export async function BulkCta() {
   const { common, home } = await getMessages();
   return (
-    <section className="hm-bulk on-light relative overflow-clip bg-orange text-ink">
+    <section className="hm-bulk lt on-light relative overflow-clip bg-orange text-ink">
       <div className="shell hm-narrow hm-bulk-in">
         {/* Only this section's strings go to the client, not the whole home namespace. */}
         <NextIntlClientProvider messages={{ common, home: { bulk: home.bulk } }}>

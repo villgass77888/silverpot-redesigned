@@ -18,6 +18,14 @@ The references are in `references/` (view them before building): `(1)..(4).jpeg`
 notes, `(2).png (3).png (4).png (5).png` are the design lead's own layouts (follow these closely), and
 `reference design style (1..3).jpg` set the mood of the drawings. **The sketches and layouts win over anything older in docs/.**
 
+> **Home, Dec 28 2026 (overrides v2 on the home page only).** Eight sections: poster and story, shelf, size finder, stamps, recycling, factory tags, FAQ, order slip.
+>
+> - **Lettering:** one word per section in the brandbook's lettering: Shrikhand (`--font-crazy`) for the word, Gasoek One (`--font-poster`) for the hero and the shelf headline. Both are OFL. Arabic uses Lalezar for both. Everything else stays Bricolage.
+> - **People:** the stamp people (`pop/seg`) are the only characters on home, apart from the runner by the order slip. No Aloom.
+> - **Products:** real cut-out photos, big, on flat yellow, red, blue or orange. `pop/tray/veg` and `chicken` are the real 8389 and 83166 photos with food from the brand kit's kitchen scenes placed inside; the trays themselves are not redrawn.
+> - **Edges:** the zigzag only. "1997" appears once, in the poster's ruled strip.
+> - **Taken off, easy to bring back:** the recycling loop with the falling scraps. `git checkout c9036cc -- src/components/home/RecycleStage.tsx` restores the component; its `.rc-stage` styles are in `src/app/pop/home.css` at the same commit. The art is still in `public/images/pop/scrap` and `aloom`.
+
 ## 1. Colour
 Tailwind tokens (globals.css). Brand three: `yellow #FFE93B`, `blue #1414F0`, `red #E01414`, plus `white`, `ink #0B0B12`.
 Complements: `pink`, `sky`, `mint`, `orange`, `green`, `cream`, `night` (deep moody navy), `foil`.

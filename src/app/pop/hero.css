@@ -1,7 +1,6 @@
 /* Pop layer: home hero (a retro packaging label that plays one scroll story) and the conveyor strip.
    Owned by the hero builder; see docs/POP_DESIGN.md (v2) and references/ (1).mp4 for the choreography.
-   Default = the final label (no JS, reduced motion, old browsers): eyebrow, H1, sub, tickets, the
-   sealed tray, the ruled strip.
+   Default = the poster, then the ending under it (no JS, reduced motion, old browsers).
    `@media (scripting: enabled) and (prefers-reduced-motion: no-preference)` = the sticky story,
    which HeroDirector scrubs. Inside the camera (.hs-safe), bottom to top: fields (z -1) · label ·
    story words (z 2) · tray back (z 5) · foods (z 6, 7) · tray front (z 8) · lid (z 9) · stamp (z 10).
@@ -28,8 +27,7 @@
 }
 .hs-field,
 .hs-story,
-.hs-food,
-.hs-cue {
+.hs-food {
   display: none;
 }
 
@@ -66,16 +64,17 @@
   flex: 1;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  grid-template-rows: minmax(0, 1fr);
+  row-gap: clamp(32px, 6svh, 64px);
   column-gap: var(--gut);
   align-items: center;
-  padding-block: clamp(16px, 3svh, 32px);
+  --grid-pad: clamp(12px, 2.6svh, 28px);
+  padding-block: var(--grid-pad);
 }
 
 /* ── Copy ── */
 .hs-copy {
   grid-column: 1 / span 7;
-  grid-row: 1;
+  grid-row: 2;
   container-type: inline-size;
 }
 .hs-h1 {
@@ -103,6 +102,10 @@
 }
 .hs-hot {
   color: var(--deep);
+  font-family: var(--font-crazy);
+  font-weight: 400;
+  font-size: 1.12em;
+  letter-spacing: 0;
 }
 .hs-sub {
   max-width: 40ch;
@@ -123,7 +126,7 @@
   font-size: 1rem;
   font-weight: 700;
 }
-[lang='ar'] :is(.hs-head, .hs-cell, .hs-side, .hs-ticket-admit) {
+[lang='ar'] :is(.hs-head, .hs-cell, .hs-side) {
   letter-spacing: 0;
   text-transform: none;
 }
@@ -200,128 +203,193 @@
   letter-spacing: 0.02em;
 }
 
-/* ── The SCROLL ticket (landing only) ── */
+/* ── The poster: headline in the brandbook's lettering, a pop person behind a real tray ── */
 .hs-cue {
   grid-column: 1 / -1;
   grid-row: 1;
-  justify-self: center;
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gut);
+  min-height: 0;
+  /* The counter stands on the ruled strip */
+  margin-bottom: calc(-1 * var(--grid-pad));
+}
+.ho-copy {
+  grid-column: 1 / span 6;
   align-self: center;
-  flex-direction: column;
+  container-type: inline-size;
+  padding-bottom: var(--grid-pad);
+}
+.ho-h1 {
+  --u: min(14cqi, 9.9svh);
+  color: var(--color-blue);
+  font-family: var(--font-poster);
+  font-weight: 400;
+  font-size: var(--u);
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  font-synthesis: none;
+}
+.ho-h1 > span {
+  display: block;
+}
+.ho-big {
+  text-transform: uppercase;
+}
+.ho-mid,
+.ho-hot {
+  font-family: var(--font-crazy);
+  letter-spacing: 0;
+}
+.ho-mid {
+  margin-top: 0.34em;
+  color: var(--color-ink);
+  font-size: 0.5em;
+  line-height: 1;
+}
+/* Cut-out lettering, like the brandbook cover: white edge, hard ink shadow */
+.ho-hot {
+  width: fit-content;
+  margin-top: 0.02em;
+  margin-inline-start: 0.05em;
+  color: var(--color-red);
+  font-size: 1.95em;
+  line-height: 0.98;
+  -webkit-text-stroke: 0.1em var(--color-white);
+  paint-order: stroke fill;
+  filter: drop-shadow(calc(0.035em * var(--dirx, 1)) 0.045em 0 var(--color-ink));
+  rotate: -3deg;
+  transform-origin: 0 100%;
+}
+[dir='rtl'] .ho-hot {
+  rotate: 2deg;
+  transform-origin: 100% 100%;
+}
+[lang='ar'] .ho-h1 {
+  --u: min(17cqi, 11.4svh);
+  line-height: 1.05;
+}
+[lang='ar'] .ho-mid {
+  margin-top: 0.1em;
+  font-size: 0.62em;
+}
+[lang='ar'] .ho-hot {
+  font-size: 1.4em;
+  line-height: 1.15;
+  -webkit-text-stroke-width: 0.12em;
+}
+.ho-sub {
+  max-width: 38ch;
+  margin-top: clamp(2px, 0.8svh, 12px);
+  font-size: clamp(1rem, 1.2vw, 1.125rem);
+  font-weight: 500;
+  line-height: 1.45;
+}
+.ho-copy .hs-cta {
+  margin-top: clamp(14px, 3svh, 28px);
+}
+.ho-scroll {
+  display: none;
   align-items: center;
-  text-align: center;
+  gap: 14px;
+  margin-top: clamp(14px, 3svh, 30px);
+}
+.ho-note {
+  max-width: 24ch;
+  font-size: 0.875rem;
+  line-height: 1.35;
 }
 .hs-ticket {
-  position: relative;
-  display: inline-block;
-  padding: 0;
+  gap: 10px;
+  padding-inline: 18px;
   border: 0;
   background: none;
-  color: var(--color-white);
   cursor: pointer;
+  flex: none;
 }
-.hs-ticket-slab,
-.hs-ticket-face {
-  --bite: clamp(8px, 1vw, 12px);
+.hs-ticket-word {
+  font-weight: 800;
+  font-size: 0.9375rem;
 }
-.hs-ticket-slab {
-  --tix: var(--color-ink);
-  position: absolute;
-  inset: 0;
-  translate: 8px 8px;
-}
-.hs-ticket-face {
-  align-items: stretch;
-  color: var(--color-white);
-  transition: translate 0.4s cubic-bezier(.16, 1, .3, 1);
-}
-@media (hover: hover) {
-  .hs-ticket:hover .hs-ticket-face {
-    translate: -3px -3px;
-  }
-}
-.hs-ticket:active .hs-ticket-face {
-  translate: 4px 4px;
+.hs-ticket-arrow {
+  width: 9px;
+  height: 15px;
 }
 .hs-ticket:focus-visible {
   outline: 3px solid var(--color-ink);
-  outline-offset: 10px;
+  outline-offset: 4px;
 }
-.hs-ticket-main {
-  display: flex;
-  align-items: center;
-  margin: 8px 0;
-  margin-inline-start: 8px;
-  padding: clamp(16px, 2.4svh, 24px) clamp(24px, 3.4vw, 48px);
-  border-block: 1px dashed color-mix(in srgb, var(--color-yellow) 70%, transparent);
+/* The picture: everything is sized from one unit, the largest square-ish box that fits */
+.ho-art {
+  grid-column: 7 / span 6;
+  position: relative;
+  min-height: clamp(280px, 58svh, 640px);
+  container-type: size;
 }
-.hs-ticket-word {
-  font-family: var(--font-heading);
-  font-weight: 800;
-  font-size: clamp(2.5rem, min(6.4vw, 10svh), 5rem);
-  line-height: 0.86;
-  letter-spacing: -0.03em;
-  text-transform: uppercase;
+/* Only the chef's side is cut at the counter: he sinks behind it, the tray leaves over it */
+.ho-stand {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(-100% -100% 0);
 }
-[lang='ar'] .hs-ticket-word {
-  font-weight: 400;
-  font-size: clamp(3rem, min(8vw, 12svh), 6rem);
-  letter-spacing: 0;
-  line-height: 1.1;
-  text-transform: none;
+.ho-scene {
+  position: absolute;
+  inset: 0;
 }
-.hs-ticket-stub {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  margin-block: 8px;
-  padding-inline: clamp(12px, 1.4vw, 16px);
-  border-inline-start: 1px dashed color-mix(in srgb, var(--color-yellow) 70%, transparent);
+:is(.ho-flower, .ho-person, .ho-tray) {
+  --a: min(100cqw, 104cqh);
+  position: absolute;
+  bottom: 0;
 }
-.hs-ticket-admit {
-  writing-mode: vertical-rl;
-  rotate: 180deg;
-  color: color-mix(in srgb, var(--color-yellow) 85%, transparent);
-  font-size: 0.5625rem;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  white-space: nowrap;
+/* The counter carries the whole tray */
+.ho-scene::after {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  bottom: 0;
+  inset-inline: calc(100% - 1.12 * min(100cqw, 104cqh)) 0;
+  height: calc(0.036 * min(100cqw, 104cqh));
+  background: #030303;
 }
-.hs-ticket-arrow {
-  width: 12px;
-  height: 20px;
-  color: var(--color-yellow);
+.ho-art > .ho-tray {
+  z-index: 1;
 }
-.hs-cue-note {
-  max-width: 34ch;
-  margin-top: 32px;
-  font-size: 0.875rem;
-  line-height: 1.5;
+.ho-flower {
+  width: calc(1.06 * var(--a));
+  height: calc(1.06 * var(--a));
+  inset-inline-end: calc(-0.02 * var(--a));
+  translate: 0 14%;
 }
-
-.hs-cue-skip {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  margin-top: 6px;
-  font-size: 0.9375rem;
-  font-weight: 700;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 5px;
+.ho-scene > .ho-person {
+  width: auto;
+  max-width: none;
+  height: calc(0.9 * var(--a));
+  inset-inline-end: calc(0.01 * var(--a));
+}
+[dir='rtl'] .ho-person {
+  scale: -1 1;
+}
+.ho-art > .ho-tray {
+  width: calc(0.72 * var(--a));
+  max-width: none;
+  inset-inline-end: calc(0.4 * var(--a));
+  filter: drop-shadow(0 calc(0.006 * var(--a)) 0 rgb(11 11 18 / 0.35));
+}
+.hero-story:is([data-beat='2'], [data-beat='3']) .hs-cue {
+  pointer-events: none;
 }
 
 /* ── The tray: parts share one film; slots in % of the box ── */
 .hs-spot {
   position: relative;
   grid-column: 8 / span 5;
-  grid-row: 1;
+  grid-row: 2;
   justify-self: center;
   width: min(100%, calc((100svh - var(--header-h)) * 0.66));
   aspect-ratio: 1.66;
   margin-top: 6%;
+  pointer-events: none;
 }
 .hs-tp {
   position: absolute;
@@ -559,21 +627,41 @@
 @media (max-width: 899.98px) {
   .hs-grid {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto;
-    align-content: center;
-    row-gap: clamp(24px, 4svh, 40px);
   }
   .hs-copy,
-  .hs-spot {
+  .hs-spot,
+  .hs-cue {
     grid-column: 1;
   }
   .hs-spot {
-    grid-row: 2;
-    width: min(78%, 440px, calc(26svh * 1.66));
+    grid-row: 3;
+    width: min(78%, 440px, calc(24svh * 1.66));
     margin-top: 4%;
   }
   .hs-cue {
-    grid-row: 1 / span 2;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    row-gap: 10px;
+  }
+  .ho-copy,
+  .ho-art {
+    grid-column: 1;
+  }
+  .ho-copy {
+    align-self: start;
+    padding-bottom: 0;
+  }
+  .ho-h1 {
+    --u: min(14.4cqi, 7.4svh);
+  }
+  .ho-hot {
+    font-size: 1.8em;
+  }
+  [lang='ar'] .ho-h1 {
+    --u: min(16cqi, 6.6svh);
+  }
+  .ho-art {
+    min-height: 200px;
   }
   .hs-cell-range {
     display: none !important;
@@ -583,23 +671,52 @@
   }
 }
 @media (max-width: 599.98px) {
-  /* The logo hangs below the bar on phones: keep the eyebrow clear of it */
+  /* The logo hangs below the bar on phones: the poster starts under it, without the eyebrow */
   .hs-frame {
-    padding-top: calc(var(--header-h) + 48px);
+    padding-top: calc(var(--header-h) + 44px);
+  }
+  .hs-head {
+    display: none;
+  }
+  .ho-sub {
+    margin-top: 4px;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+  .hs-cta {
+    gap: 8px 10px;
   }
   .hs-btn {
     min-height: 44px;
     padding-inline: 16px;
     font-size: 0.9375rem;
   }
+  .hs-sub {
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+  .ho-copy .hs-cta {
+    margin-top: 14px;
+  }
+  :is(.ho-flower, .ho-person, .ho-tray) {
+    --a: min(84cqw, 106cqh);
+  }
+  /* The scroll ticket sits in the corner of the picture */
+  .ho-scroll {
+    position: relative;
+    z-index: 2;
+    height: 0;
+    margin-top: 10px;
+    align-items: flex-start;
+  }
+  .ho-note {
+    display: none;
+  }
   .hs-cell {
-    min-height: 48px;
+    min-height: 44px;
     padding: 8px 8px;
     font-size: 0.5625rem;
     letter-spacing: 0.12em;
-  }
-  .hs-ticket-admit {
-    font-size: 0.5625rem;
   }
   .hs-pill {
     height: 32px;
@@ -637,8 +754,22 @@
   .hs-food {
     display: block;
   }
-  .hs-cue {
+  .ho-scroll {
     display: flex;
+  }
+  /* One screen: the poster and the ending share it, a beat apart */
+  .hs-grid {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  :is(.hs-cue, .hs-copy, .hs-spot) {
+    grid-row: 1;
+  }
+  .ho-art {
+    min-height: 0;
+  }
+  /* The ending waits, out of reach, until the label is back */
+  .hero-story:not([data-beat='3']) .hs-copy {
+    visibility: hidden;
   }
   .hs-field {
     display: block;
@@ -665,7 +796,7 @@
       rgb(142 14 20 / 1) 100%
     );
   }
-  :is(.hs-tp, .hs-food, .hs-layer, .hs-lid, .hs-stamp, [data-h='chrome'], .hs-cue) {
+  :is(.hs-tp, .hs-food, .hs-layer, .hs-lid, .hs-stamp, [data-h='chrome'], .hs-strip, .ho-copy, .ho-scene, .ho-tray) {
     will-change: translate, scale;
   }
   .hero-story[data-off] * {
@@ -683,6 +814,18 @@
   }
   .hs-ticket-arrow {
     animation: hs-nudge 2.4s cubic-bezier(.65, 0, .35, 1) infinite;
+  }
+}
+@media (max-width: 899.98px) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .hs-grid {
+    grid-template-rows: auto minmax(0, 1fr);
+    row-gap: 0;
+  }
+  .hs-cue {
+    grid-row: 1 / span 2;
+  }
+  .hs-spot {
+    grid-row: 2;
   }
 }
 @keyframes hs-nudge {

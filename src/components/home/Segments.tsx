@@ -43,7 +43,7 @@ export function WhoWePackFor() {
   const locale = useLocale();
   const items = segments.filter((s) => s.confirmed || s.placeholder || SHOW_UNCONFIRMED);
   return (
-    <section className="hm-segments on-yellow relative overflow-clip bg-yellow text-ink">
+    <section className="hm-segments lt on-yellow relative overflow-clip bg-yellow text-ink">
       <div className="shell hm-narrow hm-head">
         <h2 className="type-display">{t.rich('h2', markerTags('text-red'))}</h2>
         <p className="hm-head-sub">{t('sub')}</p>

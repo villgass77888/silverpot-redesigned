@@ -80,6 +80,7 @@ export function HeroDirector() {
       const layers = qa('[data-layer]');
       const burger = layers[0]?.parentElement;
       const lid = q('[data-h="lid"]');
+      const opener = q('[data-h="opener"]');
       const steps = qa('[data-step]');
 
       let films: Animation[] = [];
@@ -111,6 +112,7 @@ export function HeroDirector() {
           land: place(spots.land!, safe),
           story: place(spots.story!, safe),
           zone: place(spots.zone!, safe),
+          poster: opener ? place(opener, safe) : { x: 0, y: 0, w: 1, h: 1 },
           foods: foods.map((f) => place(f, safe)),
           layers: burger ? layers.map((l) => place(l, burger)) : [],
           lid: lid ? place(lid, spots.land!) : { x: 0, y: 0, w: 1, h: 1 },
@@ -228,12 +230,13 @@ export function HeroDirector() {
       const btn = q('[data-hero-play]');
       btn?.addEventListener('click', play);
 
-      /* Keyboard: a label link focused mid-story jumps to the end, where the label is back */
+      /* Keyboard: a poster link focused mid-story goes back to the poster, an ending link to the end */
       const label = q('.hs-label');
       const onFocus = (e: FocusEvent) => {
         if (!(e.target as HTMLElement).matches(':focus-visible')) return;
-        if (target < 0.04 || target > 0.97) return;
-        window.scrollTo({ top: top() + range(), behavior: 'instant' });
+        const poster = !!(e.target as HTMLElement).closest('.hs-cue');
+        if (poster ? target < 0.04 : target > 0.97) return;
+        window.scrollTo({ top: poster ? top() : top() + range(), behavior: 'instant' });
         read();
         cur = target;
         draw(cur);

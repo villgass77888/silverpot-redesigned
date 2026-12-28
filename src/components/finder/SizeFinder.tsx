@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import type { CardProduct } from '@/lib/catalog';
 import { ProductCard } from '../catalogue/ProductCard';
 import { PosterTitle } from '../pages/Poster';
+import { PopArt } from '../pop/Art';
 import { EdgeZigzag, SeamZigzag } from '../pop/Edges';
 import { Button } from '../primitives/Button';
 import { waHref } from '@/lib/whatsapp';
@@ -119,11 +120,14 @@ export function SizeFinder({
 
   return (
     <>
-      <section ref={root} className="fd scroll-mt-24" data-reveal-skip>
+      <section ref={root} className="fd on-red scroll-mt-24 bg-red" data-done={step === 3 || undefined} data-reveal-skip>
         <div className="fd-red on-red marker-brush bg-red text-white">
           {breadcrumbs}
           <PosterTitle text={t('h1')} mark={t('h1Mark')} markClassName="text-yellow" className="fd-h1" />
           <p className="fd-sub">{t('subA')}</p>
+          <div className="fd-art" aria-hidden>
+            <PopArt name="hero/box-full" ratio={1.4} sizes="360px" />
+          </div>
           {/* Progress: finished steps are links back to their question */}
           <ol className="fd-steps" aria-label={t('progressLabel')}>
             {stations.map((s, i) => {
@@ -191,8 +195,9 @@ export function SizeFinder({
                 {chosen.map((c, i) => (
                   <li key={i}>
                     <button type="button" className="fd-answer" onClick={() => set(back[i])}>
-                      <span>{c}</span>
-                      <span>{t('change')}</span>
+                      <span className="fd-answer-k">{stations[i]}</span>
+                      <span className="fd-answer-v">{c}</span>
+                      <span className="fd-answer-c">{t('change')}</span>
                     </button>
                   </li>
                 ))}

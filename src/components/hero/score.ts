@@ -12,7 +12,7 @@
  *   86– 90  held       90– 99  the tray glides in       98–104  the foods settle into it
  *  107–115  the lid comes down and closes      118–126  the packed tray turns to centre
  *  127–130  SEALED     131–136  held   136–150  back to yellow, the label returns, the tray goes home
- *  148–161  the H1 line by line, then the sub copy and the tickets      161–168  held
+ *  148–161  the closing headline line by line, then the sub copy and the tickets      161–168  held
  */
 export const T = 168;
 
@@ -101,7 +101,7 @@ export function buildScore({ W, H, dir, land, story, zone, foods, layers, lid }:
     { t: 150, y: 0 },
     { t: T },
   ];
-  A.cue = [{ t: 0, y: 0, o: 1 }, { t: 8, y: 0, e: SMOOTH }, { t: 20, y: -H * 1.04, o: 1, e: 'steps(1)' }, { t: 20.1, o: 0 }, { t: T, o: 0 }];
+  A.cue = [{ t: 0, y: 0, o: 1 }, { t: 8, y: 0, e: SMOOTH }, { t: 21, y: -H * 1.04, o: 1, e: 'steps(1)' }, { t: 21.1, o: 0 }, { t: T, o: 0 }];
 
   /* ── Tray poses, anchored at the tray's bottom centre ── */
   const k = story.w / land.w;

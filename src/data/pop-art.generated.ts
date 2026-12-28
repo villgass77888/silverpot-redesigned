@@ -56,6 +56,7 @@ export const popArt = {
   'seg/home': { src: '/images/pop/seg/home.webp', w: 1500, h: 1348 },
   'seg/hotels': { src: '/images/pop/seg/hotels.webp', w: 1500, h: 1287 },
   'seg/restaurants': { src: '/images/pop/seg/restaurants.webp', w: 1500, h: 1422 },
+  'tray/veg': { src: '/images/pop/tray/veg.webp', w: 1242, h: 463 },
 } as const;
 export const popFilms = {
   'about/bike': { src: '/films/about/bike.mp4', poster: '/films/about/bike.webp', w: 1100, h: 568 },

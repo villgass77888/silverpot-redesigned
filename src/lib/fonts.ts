@@ -42,6 +42,20 @@ export const rammetto = localFont({
   preload: false,
 });
 
+/** The brandbook's lettering: heavy poster capitals, and the fat italic that shouts one word per section. */
+export const gasoek = localFont({
+  src: '../assets/fonts/web/GasoekOne-400.woff2',
+  weight: '400',
+  variable: '--font-gasoek',
+  display: 'swap',
+});
+export const shrikhand = localFont({
+  src: '../assets/fonts/web/Shrikhand-400.woff2',
+  weight: '400',
+  variable: '--font-shrikhand',
+  display: 'swap',
+});
+
 /** Marker scrawl: the one loud hand-painted word in a headline. */
 export const caveatBrush = localFont({
   src: '../assets/fonts/web/CaveatBrush-400.woff2',
@@ -90,6 +104,8 @@ export function fontVariables(locale: string) {
     rammetto.variable,
     caveatBrush.variable,
     gochi.variable,
+    gasoek.variable,
+    shrikhand.variable,
   ];
   return (locale === 'ar' ? [...latin, lalezar.variable, plexArabic.variable] : latin).join(' ');
 }

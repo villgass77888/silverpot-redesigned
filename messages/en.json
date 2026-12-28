@@ -175,8 +175,8 @@
   },
   "home": {
     "hero": {
-      "h1": "<row><l>Aluminium</l> <l>containers</l></row> <row><badge></badge><l>and foil that</l></row> <row><l>take the <hot>heat</hot>.</l></row>",
-      "sub": "Pressed in Ajman since 1997 for restaurants, caterers, cloud kitchens and every kitchen in between.",
+      "h1": "<big>Aluminium</big> <big>containers</big> <mid>and foil that take the</mid> <hot>heat.</hot>",
+      "sub": "Pressed in Ajman for restaurants, caterers, cloud kitchens and every kitchen in between.",
       "note": "meet Aloom. head of QC*",
       "noteSmall": "*unofficially",
       "stamp": "MADE IN AJMAN · SINCE 1997 ·",
@@ -199,7 +199,9 @@
       "eyebrow": "Aluminium food packaging",
       "made": "Made in Ajman, UAE",
       "direct": "Factory-direct",
-      "range": "Containers, platters, foil"
+      "range": "Containers, platters, foil",
+      "end": "<row>Dinner travels.</row> <row>We press its <hot>luggage.</hot></row>",
+      "endSub": "We make the <b>containers, platters and foil</b> that carry the UAE’s food from kitchen to table: the cafeteria on the corner, the cloud kitchen with 40 riders, the wedding buffet down the road."
     },
     "conveyor": {
       "containers": "Aluminium containers",
@@ -355,7 +357,15 @@
     "bulk": {
       "h2": "Need <n>{qty}</n><br></br>by <m>{day}?</m>",
       "body": "Tell us what you need and where it’s going. We’ll come back with price, stock and timing.",
-      "days": { "mon": "Monday", "tue": "Tuesday", "wed": "Wednesday", "thu": "Thursday", "fri": "Friday", "sat": "Saturday", "sun": "Sunday" },
+      "days": {
+        "mon": "Monday",
+        "tue": "Tuesday",
+        "wed": "Wednesday",
+        "thu": "Thursday",
+        "fri": "Friday",
+        "sat": "Saturday",
+        "sun": "Sunday"
+      },
       "slip": {
         "title": "Order slip",
         "from": "Silverpot, Ajman",

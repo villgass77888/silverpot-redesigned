@@ -228,12 +228,13 @@ export function HeroDirector() {
       const btn = q('[data-hero-play]');
       btn?.addEventListener('click', play);
 
-      /* Keyboard: a label link focused mid-story jumps to the end, where the label is back */
+      /* Keyboard: a poster link focused mid-story goes back to the poster, an ending link to the end */
       const label = q('.hs-label');
       const onFocus = (e: FocusEvent) => {
         if (!(e.target as HTMLElement).matches(':focus-visible')) return;
-        if (target < 0.04 || target > 0.97) return;
-        window.scrollTo({ top: top() + range(), behavior: 'instant' });
+        const poster = !!(e.target as HTMLElement).closest('.hs-cue');
+        if (poster ? target < 0.04 : target > 0.97) return;
+        window.scrollTo({ top: poster ? top() : top() + range(), behavior: 'instant' });
         read();
         cur = target;
         draw(cur);

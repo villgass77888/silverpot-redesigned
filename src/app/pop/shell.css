@@ -376,7 +376,7 @@ html:has(.hero-story) .header-chrome:not(.is-shrunk) .pop-logo > svg {
 }
 .mega-scroll {
   max-height: calc(100svh - var(--header-h) - 48px);
-  overflow-y: auto;
+  overflow: hidden auto;
   border-radius: 22px;
   overscroll-behavior: contain;
 }

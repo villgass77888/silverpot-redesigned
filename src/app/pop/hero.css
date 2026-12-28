@@ -222,7 +222,7 @@
   padding-bottom: var(--grid-pad);
 }
 .ho-h1 {
-  --u: min(14cqi, 12.4svh);
+  --u: min(14cqi, 10.6svh);
   color: var(--color-blue);
   font-family: var(--font-poster);
   font-weight: 400;
@@ -252,6 +252,7 @@
 .ho-hot {
   width: fit-content;
   margin-top: 0.02em;
+  margin-inline-start: 0.05em;
   color: var(--color-red);
   font-size: 1.95em;
   line-height: 0.98;
@@ -266,7 +267,7 @@
   transform-origin: 100% 100%;
 }
 [lang='ar'] .ho-h1 {
-  --u: min(17cqi, 13.5svh);
+  --u: min(17cqi, 11.4svh);
   line-height: 1.05;
 }
 [lang='ar'] .ho-mid {
@@ -280,7 +281,7 @@
 }
 .ho-sub {
   max-width: 38ch;
-  margin-top: clamp(10px, 2.4svh, 24px);
+  margin-top: clamp(2px, 0.8svh, 12px);
   font-size: clamp(1rem, 1.2vw, 1.125rem);
   font-weight: 500;
   line-height: 1.45;

@@ -678,7 +678,7 @@
     margin-top: 14px;
   }
   .ho-art > * {
-    --a: min(100cqw, 112cqh);
+    --a: min(84cqw, 106cqh);
   }
   /* The scroll ticket sits in the corner of the picture */
   .ho-scroll {

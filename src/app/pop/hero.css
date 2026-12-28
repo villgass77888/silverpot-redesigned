@@ -222,7 +222,7 @@
   padding-bottom: var(--grid-pad);
 }
 .ho-h1 {
-  --u: min(12.2cqi, 11.5svh);
+  --u: min(14cqi, 12.4svh);
   color: var(--color-blue);
   font-family: var(--font-poster);
   font-weight: 400;
@@ -351,8 +351,7 @@
 .ho-art > .ho-tray {
   width: calc(0.72 * var(--a));
   max-width: none;
-  inset-inline-end: calc(0.42 * var(--a));
-  bottom: 0;
+  inset-inline-end: calc(0.4 * var(--a));
   filter: drop-shadow(0 calc(0.006 * var(--a)) 0 rgb(11 11 18 / 0.35));
 }
 .hero-story:is([data-beat='2'], [data-beat='3']) .hs-cue {
@@ -631,13 +630,13 @@
     padding-bottom: 0;
   }
   .ho-h1 {
-    --u: min(12.4cqi, 7.2svh);
+    --u: min(14.4cqi, 7.4svh);
   }
   .ho-hot {
     font-size: 1.8em;
   }
   [lang='ar'] .ho-h1 {
-    --u: min(16cqi, 7.6svh);
+    --u: min(16cqi, 6.6svh);
   }
   .ho-art {
     min-height: 200px;
@@ -658,6 +657,7 @@
     display: none;
   }
   .ho-sub {
+    margin-top: 4px;
     font-size: 0.9375rem;
     line-height: 1.35;
   }
@@ -672,6 +672,12 @@
   .hs-sub {
     font-size: 0.9375rem;
     line-height: 1.4;
+  }
+  .ho-copy .hs-cta {
+    margin-top: 14px;
+  }
+  .ho-art > * {
+    --a: min(100cqw, 112cqh);
   }
   /* The scroll ticket sits in the corner of the picture */
   .ho-scroll {

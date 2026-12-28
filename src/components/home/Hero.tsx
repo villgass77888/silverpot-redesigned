@@ -137,7 +137,7 @@ export function Hero() {
                       <path d={FLOWER} fill="var(--color-cream)" transform="translate(250 250) scale(.86) translate(-250 -250)" />
                       <path d={FLOWER} fill="var(--color-blue)" transform="translate(250 250) scale(.74) translate(-250 -250)" />
                     </svg>
-                    <PopArt name="seg/cloud-kitchens" className="ho-person" sizes="(min-width:900px) 44vw, 80vw" priority />
+                    <PopArt name="hero/chef" className="ho-person" sizes="(min-width:900px) 44vw, 80vw" priority />
                     <PopArt name="tray/veg" className="ho-tray" sizes="(min-width:900px) 36vw, 66vw" priority />
                   </div>
                 </div>

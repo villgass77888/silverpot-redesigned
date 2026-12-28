@@ -27,6 +27,7 @@ export const popArt = {
   'hero/box': { src: '/images/pop/hero/box.webp', w: 856, h: 515 },
   'hero/bun-bottom': { src: '/images/pop/hero/bun-bottom.webp', w: 773, h: 383 },
   'hero/bun-top': { src: '/images/pop/hero/bun-top.webp', w: 789, h: 449 },
+  'hero/chef': { src: '/images/pop/hero/chef.webp', w: 1500, h: 1441 },
   'hero/cheese': { src: '/images/pop/hero/cheese.webp', w: 837, h: 428 },
   'hero/fries': { src: '/images/pop/hero/fries.webp', w: 638, h: 774 },
   'hero/lettuce': { src: '/images/pop/hero/lettuce.webp', w: 832, h: 372 },

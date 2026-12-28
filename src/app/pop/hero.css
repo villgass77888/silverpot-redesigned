@@ -222,7 +222,7 @@
   padding-bottom: var(--grid-pad);
 }
 .ho-h1 {
-  --u: min(14cqi, 10.6svh);
+  --u: min(14cqi, 9.9svh);
   color: var(--color-blue);
   font-family: var(--font-poster);
   font-weight: 400;

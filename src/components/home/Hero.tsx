@@ -62,17 +62,17 @@ export function Hero() {
   /* data-up: the moment a line rises into place (score units) */
   const h1 = t.rich('h1', {
     big: (chunks: ReactNode) => (
-      <span className="ho-big" data-up="110.5" data-rise="70">
+      <span className="ho-big" data-up="108.6" data-rise="70">
         {chunks}
       </span>
     ),
     mid: (chunks: ReactNode) => (
-      <span className="ho-mid" data-up="112.5" data-rise="50">
+      <span className="ho-mid" data-up="110.4" data-rise="50">
         {chunks}
       </span>
     ),
     hot: (chunks: ReactNode) => (
-      <span className="ho-hot-line" data-up="114" data-rise="70">
+      <span className="ho-hot-line" data-up="112" data-rise="70">
         <span className="ho-hot">{chunks}</span>
       </span>
     ),
@@ -157,10 +157,10 @@ export function Hero() {
                   <h1 id="hero-h1" className="ho-h1">
                     {h1}
                   </h1>
-                  <p className="ho-sub" data-up="116">
+                  <p className="ho-sub" data-up="114.5">
                     {t('sub')}
                   </p>
-                  <div className="hs-cta" data-up="117.5">
+                  <div className="hs-cta" data-up="116">
                     <Link href="/products" className="tix tix-red tix-press hs-btn">
                       {tc('browseProducts')}
                     </Link>
@@ -168,7 +168,7 @@ export function Hero() {
                       {tc('getBulkQuote')}
                     </Link>
                   </div>
-                  <p className="ho-line" data-up="119">
+                  <p className="ho-line" data-up="118">
                     {t.rich('end', { hot: (c: ReactNode) => <span className="ho-luggage">{c}</span> })}
                   </p>
                 </div>
@@ -183,6 +183,7 @@ export function Hero() {
                     <div className="ho-scene" data-h="scene">
                       <PopArt name="hero/chef" className="ho-person" sizes="(min-width:900px) 44vw, 80vw" />
                     </div>
+                    <span className="ho-counter" data-h="counter" />
                   </div>
 
                   {/* The box's home, on the counter. Its parts share one film; the foods sit between

@@ -290,14 +290,14 @@
   position: absolute;
   inset: 0;
 }
-/* The counter carries the whole box */
-.ho-scene::after {
-  content: '';
+/* The counter carries the whole box. It is there before the chef is, so he never floats */
+.ho-counter {
   position: absolute;
   z-index: 0;
   bottom: 0;
   inset-inline: calc(100% - 1.12 * var(--a)) 0;
   height: calc(0.036 * var(--a));
+  transform-origin: 50% 100%;
   background: #030303;
 }
 .ho-flower {
@@ -806,7 +806,7 @@
   .hero-story:is(:not([data-beat]), [data-beat='0'], [data-beat='1']) .hs-cue {
     pointer-events: auto;
   }
-  :is(.hs-tp, .hs-food, .hs-layer, .hs-lid, .hs-stamp, .hs-title, .hs-halo, .ho-scene, [data-h='chrome'], .hs-strip) {
+  :is(.hs-tp, .hs-food, .hs-layer, .hs-lid, .hs-stamp, .hs-title, .hs-halo, .ho-scene, .ho-counter, [data-h='chrome'], .hs-strip) {
     will-change: translate, scale;
   }
   .hero-story[data-off] * {

@@ -13,8 +13,8 @@
  *   87– 94  the printed lid comes down, holds a moment, closes and is crimped
  *   95–102  the packed box comes closer, light runs over the lid     101–104  SEALED
  *  103–113  the field opens: a yellow flower grows from behind the box until it is the page
- *  106–121  the box glides home while the chef rises behind his counter; it lands on it at 120
- *  111–124  the headline line by line, then the copy, the tickets and the label's frame
+ *  105–121  the counter opens, the chef rises behind it, the box glides home and lands at 120
+ *  109–124  the headline line by line, then the copy, the tickets and the label's frame
  *  124–134  held
  */
 export const T = 134;
@@ -119,7 +119,8 @@ export function buildScore({ W, H, dir, land, story, zone, flower, burst, foods,
     { t: 119, x: 0, y: 0, s: 1, r: 0 },
     { t: T },
   ];
-  A.scene = [{ t: 0, y: H * 0.95 }, { t: 108.5, y: H * 0.95, e: 'cubic-bezier(.2,.8,.25,1)' }, { t: 120, y: 0 }, { t: T }];
+  A.counter = [{ t: 0, sx: 0, o: 0, e: HOLD }, { t: 104.6, sx: 0, o: 1, e: EXPO }, { t: 109.6, sx: 1 }, { t: T }];
+  A.scene = [{ t: 0, y: H * 0.95 }, { t: 107.6, y: H * 0.95, e: 'cubic-bezier(.2,.8,.25,1)' }, { t: 120, y: 0 }, { t: T }];
 
   /* ── The words of the story make room for the headline ── */
   A.title = [{ t: 0, y: 0, o: 1 }, { t: 103, y: 0, o: 1, e: OUT }, { t: 109, y: -H * 1.02, o: 1, e: HOLD }, { t: 109.2, o: 0 }, { t: T, o: 0 }];

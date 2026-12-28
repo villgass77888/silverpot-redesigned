@@ -1,6 +1,6 @@
 <!doctype html><meta charset="utf-8"><title>Review strip (branch only, never merge)</title>
 <style>body{margin:0;background:#777;font:12px monospace}#r{display:flex;flex-wrap:wrap;gap:10px;padding:8px}#r>div{position:relative;overflow:hidden;background:#fff}iframe{border:0;transform-origin:0 0;position:absolute;left:0;top:0}pre{margin:0;padding:4px 8px;color:#fff;white-space:pre-wrap}</style>
-<div id="r"></div><pre id="m">loading</pre>
+<div id="r" aria-hidden="true"></div><pre id="m">loading</pre>
 <script>
 const P=new URLSearchParams(location.search),paths=(P.get('p')||'/').split(','),w=+P.get('w')||390,h=+P.get('h')||844,n=+P.get('n')||4,from=+P.get('from')||0,s=+P.get('s')||1,clicks=(P.get('click')||'').split('|').filter(Boolean);
 if(P.has('q'))localStorage.setItem('silverpot-quote-v1',P.get('q')==='0'?JSON.stringify({state:{items:[]},version:0}):JSON.stringify({state:{items:[{productId:'c-8325',qty:20,unit:'cartons'},{productId:'p-6586',qty:5,unit:'cartons'},{productId:'f-30-75',qty:12,unit:'cartons'}].slice(0,+P.get('q'))},version:0}));

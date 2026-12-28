@@ -12,7 +12,7 @@ async function one(path,i){
   await new Promise(r=>f.onload=r);await wait(1500);
   const D=f.contentDocument,W=f.contentWindow;
   const st=D.createElement('style');st.textContent='html{scroll-behavior:auto!important;scrollbar-width:none}';D.head.append(st);
-  for(const c of clicks){const el=[...D.querySelectorAll('main button,main a,main label,header button,[role=dialog] button')].find(e=>e.textContent.trim().startsWith(c)||e.getAttribute('aria-label')===c);if(el)el.click();else out.push('no click target '+c);await wait(700)}
+  for(let c of clicks){const fo=c[0]==='!';if(fo)c=c.slice(1);const el=[...D.querySelectorAll('[role=dialog] button,.mega-fam,main button,main a,main label,header button')].find(e=>e.textContent.trim().startsWith(c)||e.getAttribute('aria-label')===c);if(el)fo?el.focus():el.click();else out.push('no click target '+c);await wait(700)}
   const rv=()=>D.querySelectorAll('[data-reveal]').forEach(e=>e.dataset.revealDone='');rv();
   if(P.has('y')){for(const y of P.get('y').split(',')){W.scrollTo(0,+y);await wait(500)}}else
   W.scrollTo(0,(from+i)*h*(+P.get('step')||.92));await wait(900);rv();

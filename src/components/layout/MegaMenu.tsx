@@ -262,7 +262,7 @@ export function MegaMenu({
                 <Fragment key={c.slug}>
                   <Link
                     href={`/products/${c.slug}`}
-                    className={cn('mega-fam', `mega-tone--${c.tone}`, on && 'is-on')}
+                    className={cn('mega-fam label-card', `mega-tone--${c.tone}`, on && 'is-on')}
                     id={`${id}-${c.slug}`}
                     data-nav
                     data-fam={c.slug}
@@ -306,7 +306,7 @@ export function MegaMenu({
                   >
                     {c.items.map((p, i) => (
                       <li key={p.id} style={{ '--i': i } as CSSProperties}>
-                        <Link href={p.href} className="mega-tile" data-nav>
+                        <Link href={p.href} className="mega-tile label-card" data-nav>
                           <span className="mega-tile-pic" aria-hidden>
                             {p.thumb ? (
                               <Image
@@ -332,7 +332,7 @@ export function MegaMenu({
                       </li>
                     ))}
                     <li style={{ '--i': c.items.length } as CSSProperties}>
-                      <Link href={`/products/${c.slug}`} className="mega-tile mega-tile--all" data-nav>
+                      <Link href={`/products/${c.slug}`} className="mega-tile label-card mega-tile--all" data-nav>
                         <span className="sr-only">{t('megaAll', { name: c.name.toLowerCase() })}</span>
                         <span aria-hidden>{t('megaSeeAll')}</span>
                         <span aria-hidden className="mega-arrow">
@@ -341,7 +341,7 @@ export function MegaMenu({
                       </Link>
                     </li>
                     <li className="mega-li-finder" style={{ '--i': c.items.length + 1 } as CSSProperties}>
-                      <Link href="/size-finder" className="mega-tile mega-tile--finder" data-nav>
+                      <Link href="/size-finder" className="mega-tile label-card mega-tile--finder" data-nav>
                         <span>{t('megaFinderTitle')}</span>
                       </Link>
                     </li>

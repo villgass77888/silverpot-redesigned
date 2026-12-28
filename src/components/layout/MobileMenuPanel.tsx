@@ -109,7 +109,7 @@ export function MobileMenuPanel({
                         >
                           <button
                             type="button"
-                            className="menu-family"
+                            className="menu-family label-card"
                             aria-expanded={on}
                             aria-controls={listId}
                             onClick={() => setFamily(on ? null : c.slug)}
@@ -138,7 +138,7 @@ export function MobileMenuPanel({
                             <ul className="menu-tiles">
                               {c.items.map((p) => (
                                 <li key={p.id}>
-                                  <Link href={p.href} className="menu-prod">
+                                  <Link href={p.href} className="menu-prod label-card">
                                     <span className="menu-prod-pic" aria-hidden>
                                       {p.thumb ? (
                                         <Image

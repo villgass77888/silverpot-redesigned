@@ -122,15 +122,11 @@ html[data-hero-beat='3'] .header-chrome.is-hidden {
   height: 56px;
   margin: 10px 12px 0;
   padding-inline: 6px;
-  border: 2px solid var(--color-ink);
+  border: 2.5px solid var(--color-ink);
   border-radius: 999px;
   background: var(--color-white);
   color: var(--color-ink);
-  transition: box-shadow 200ms ease;
-}
-/* Over scrolled content the pill lifts off the page a little */
-.is-shrunk .pop-bar {
-  box-shadow: 0 10px 28px -14px rgb(11 11 18 / 0.45);
+  box-shadow: 0 4px 0 0 var(--color-ink);
 }
 @media (min-width: 1024px) {
   .pop-bar {
@@ -139,6 +135,7 @@ html[data-hero-beat='3'] .header-chrome.is-hidden {
     margin: 14px auto 0;
     padding-inline: 16px 8px;
     gap: 20px;
+    box-shadow: 0 6px 0 0 var(--color-ink);
   }
 }
 
@@ -301,8 +298,45 @@ html:has(.hero-story) .header-chrome:not(.is-shrunk) .pop-logo > svg {
 }
 
 /* ── Products panel: a ruled label that unfolds (v2, "moody premium") ──
-   White sheet; the 2px keyline draws itself in (SVG rect, pathLength 1). Only the open family
-   carries colour; products sit on white and tint on hover. */
+   White sheet on a hard blue slab; the keyline draws itself in (SVG rect, pathLength 1). Every
+   card is the same bitten-corner label: ink line, white face. The open family is filled in its
+   colour on an ink slab, and its products stand on a slab of that colour. */
+.label-card {
+  --bite: 10px;
+  --ln: 2px;
+  --face: var(--color-white);
+  --slab: var(--color-ink);
+  --off: 0px;
+  position: relative;
+  isolation: isolate;
+  filter: drop-shadow(calc(var(--off) * var(--dirx, 1)) var(--off) 0 var(--slab));
+}
+.label-card::before,
+.label-card::after {
+  --m: radial-gradient(circle at var(--c) var(--c), #0000 var(--b), #000 calc(var(--b) + 0.6px)) 0 0 / 51% 51% no-repeat,
+    radial-gradient(circle at calc(100% - var(--c)) var(--c), #0000 var(--b), #000 calc(var(--b) + 0.6px)) 100% 0 / 51% 51% no-repeat,
+    radial-gradient(circle at var(--c) calc(100% - var(--c)), #0000 var(--b), #000 calc(var(--b) + 0.6px)) 0 100% / 51% 51% no-repeat,
+    radial-gradient(circle at calc(100% - var(--c)) calc(100% - var(--c)), #0000 var(--b), #000 calc(var(--b) + 0.6px)) 100% 100% / 51% 51% no-repeat;
+  content: '';
+  position: absolute;
+  z-index: -1;
+  -webkit-mask: var(--m);
+  mask: var(--m);
+}
+.label-card::before {
+  --c: 0px;
+  --b: var(--bite);
+  inset: 0;
+  background: var(--color-ink);
+}
+/* Same circle centres as the ink layer, so the line keeps one weight round the bites */
+.label-card::after {
+  --c: calc(-1 * var(--ln));
+  --b: calc(var(--bite) + var(--ln));
+  inset: var(--ln);
+  background: var(--face);
+  transition: background-color 160ms ease;
+}
 .mega-panel {
   position: absolute;
   inset-inline: 0;
@@ -310,7 +344,7 @@ html:has(.hero-story) .header-chrome:not(.is-shrunk) .pop-logo > svg {
   border-radius: 22px;
   background: var(--color-white);
   color: var(--color-ink);
-  box-shadow: 0 28px 56px -28px rgb(11 11 18 / 0.5);
+  box-shadow: calc(8px * var(--dirx, 1)) 8px 0 0 var(--color-blue);
   transform-origin: 50% 0;
   animation: mega-unfold 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
@@ -334,13 +368,13 @@ html:has(.hero-story) .header-chrome:not(.is-shrunk) .pop-logo > svg {
   pointer-events: none;
 }
 .mega-keyline rect {
-  x: 1px;
-  y: 1px;
-  width: calc(100% - 2px);
-  height: calc(100% - 2px);
+  x: 1.25px;
+  y: 1.25px;
+  width: calc(100% - 2.5px);
+  height: calc(100% - 2.5px);
   fill: none;
   stroke: var(--color-ink);
-  stroke-width: 2px;
+  stroke-width: 2.5px;
   stroke-dasharray: 1 1;
   stroke-dashoffset: 0;
   animation: mega-draw 460ms cubic-bezier(0.45, 0, 0.2, 1) both;
@@ -384,7 +418,7 @@ html:has(.hero-story) .header-chrome:not(.is-shrunk) .pop-logo > svg {
   display: grid;
   grid-template-columns: 264px minmax(0, 1fr);
   grid-template-rows: repeat(3, minmax(0, 1fr));
-  gap: 8px 24px;
+  gap: 16px 26px;
   padding: 24px;
 }
 .mega-tone--yellow {
@@ -434,31 +468,28 @@ html:has(.hero-story) .header-chrome:not(.is-shrunk) .pop-logo > svg {
 }
 /* Family cards: the active one stays full colour and points at its sheet */
 .mega-fam {
-  position: relative;
+  --bite: 14px;
   grid-column: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 104px;
   align-items: center;
   gap: 8px;
   min-height: 112px;
-  padding: 14px 12px 14px 18px;
-  border-radius: 16px;
-  transition:
-    background-color 180ms ease,
-    color 180ms ease;
+  padding: 14px 14px 14px 22px;
+  transition: color 160ms ease;
 }
 [dir='rtl'] .mega-fam {
-  padding: 14px 18px 14px 12px;
+  padding: 14px 22px 14px 14px;
 }
 .mega-fam.is-on {
-  background: var(--tone);
+  --face: var(--tone);
+  --off: 5px;
   color: var(--tone-ink);
 }
 .mega-fam:focus-visible,
 .mega-tile:focus-visible {
   outline: 3px solid var(--color-ink);
-  outline-offset: 2px;
-  box-shadow: none;
+  outline-offset: 3px;
 }
 .mega-fam-name {
   display: block;
@@ -494,8 +525,8 @@ html:has(.hero-story) .header-chrome:not(.is-shrunk) .pop-logo > svg {
   grid-column: 2;
   grid-row: 1 / span 3;
   display: grid;
-  gap: 12px;
-  min-height: 444px;
+  gap: 16px;
+  min-height: 452px;
   grid-auto-rows: minmax(0, 1fr);
 }
 .mega-sheet[hidden] {
@@ -519,17 +550,19 @@ html:has(.hero-story) .header-chrome:not(.is-shrunk) .pop-logo > svg {
   animation: mega-in 280ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i, 0) * 18ms) both;
 }
 .mega-tile {
-  position: relative;
+  --slab: var(--tone);
+  --off: 4px;
   display: flex;
   min-height: 140px;
   flex-direction: column;
-  padding: 8px 12px 12px;
-  border-radius: 14px;
+  padding: 10px 14px 12px;
   color: var(--color-ink);
-  transition: background-color 160ms ease;
+  transition: translate 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .mega-tile:is(:hover, :focus-visible) {
-  background: var(--tint);
+  --face: var(--tint);
+  --slab: var(--color-ink);
+  translate: calc(-2px * var(--dirx, 1)) -2px;
 }
 .mega-tile-pic {
   position: relative;
@@ -538,11 +571,11 @@ html:has(.hero-story) .header-chrome:not(.is-shrunk) .pop-logo > svg {
 }
 .mega-tile-img {
   object-fit: contain;
-  transform: scale(1.3);
+  transform: scale(1.2);
   transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .mega-tile:is(:hover, :focus-visible) .mega-tile-img {
-  transform: scale(1.4);
+  transform: scale(1.3);
 }
 .mega-tile-empty {
   display: grid;
@@ -576,8 +609,8 @@ html:has(.hero-story) .header-chrome:not(.is-shrunk) .pop-logo > svg {
 .mega-tile--finder {
   align-items: center;
   justify-content: center;
+  --face: var(--color-cream);
   gap: 6px;
-  background: var(--color-cream);
   font-weight: 700;
   text-align: center;
   text-wrap: balance;
@@ -590,11 +623,11 @@ html:has(.hero-story) .header-chrome:not(.is-shrunk) .pop-logo > svg {
   gap: 18px;
 }
 .mega-item-code {
-  margin-inline-start: 6px;
-  font-family: var(--font-retro);
-  font-size: 0.625rem;
-  font-weight: 400;
-  white-space: nowrap;
+  display: block;
+  margin-top: 2px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: rgb(11 11 18 / 0.68);
 }
 
 /* Ticket "See all" */
@@ -634,16 +667,19 @@ html:has(.hero-story) .header-chrome:not(.is-shrunk) .pop-logo > svg {
   }
   .mega-fam {
     grid-template-columns: minmax(0, 1fr) 64px;
-    padding-inline: 12px 8px;
+    padding-inline: 14px 10px;
   }
   .mega-fam-name {
     font-size: 1.0625rem;
   }
   .mega-sheet {
-    gap: 8px;
+    gap: 12px;
   }
   .mega-tile-name {
     font-size: 0.75rem;
+  }
+  .mega-tile {
+    padding-inline: 11px;
   }
 }
 .header-chrome:has(.mega-panel:not([hidden])) .pop-logo > svg {
@@ -709,7 +745,8 @@ html:has(.hero-story) .header-chrome:not(.is-shrunk) .pop-logo > svg {
   translate: calc(4px * var(--dirx, 1)) 0;
 }
 .menu-fam {
-  margin-bottom: 8px;
+  margin-bottom: 12px;
+  margin-inline-end: 5px;
 }
 .menu-family {
   display: flex;
@@ -717,21 +754,16 @@ html:has(.hero-story) .header-chrome:not(.is-shrunk) .pop-logo > svg {
   min-height: 60px;
   align-items: center;
   gap: 12px;
-  padding: 6px 12px 6px 6px;
-  border: 2px solid var(--color-ink);
-  border-radius: 14px;
-  background: var(--color-white);
+  padding: 6px 12px 6px 12px;
   font-size: 1rem;
-  transition:
-    background-color 160ms ease,
-    border-radius 160ms ease;
 }
 [dir='rtl'] .menu-family {
-  padding: 6px 6px 6px 12px;
+  padding: 6px 12px 6px 12px;
 }
 .menu-fam.is-open > .menu-family {
-  border-radius: 14px 14px 0 0;
-  background: var(--tint);
+  --face: var(--tone);
+  --off: 5px;
+  color: var(--tone-ink);
 }
 .menu-fam-caret {
   display: grid;
@@ -745,11 +777,7 @@ html:has(.hero-story) .header-chrome:not(.is-shrunk) .pop-logo > svg {
   rotate: 180deg;
 }
 .menu-fam-body {
-  padding: 6px 8px 12px;
-  border: 2px solid var(--color-ink);
-  border-top: 0;
-  border-radius: 0 0 14px 14px;
-  background: var(--color-white);
+  padding: 18px 0 8px;
   animation: mega-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 .menu-fam-body[hidden] {
@@ -758,15 +786,14 @@ html:has(.hero-story) .header-chrome:not(.is-shrunk) .pop-logo > svg {
 .menu-tiles {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  padding-top: 2px;
+  gap: 14px;
 }
 .menu-prod {
+  --slab: var(--tone);
+  --off: 4px;
   display: block;
   height: 100%;
-  padding: 8px 10px 10px;
-  border-radius: 12px;
-  background: var(--tint);
+  padding: 10px 14px 12px;
   font-size: 0.8125rem;
   font-weight: 700;
   line-height: 1.25;
@@ -776,8 +803,8 @@ html:has(.hero-story) .header-chrome:not(.is-shrunk) .pop-logo > svg {
 }
 .menu-prod:active,
 .menu-prod:focus-visible {
-  background: var(--tone);
-  color: var(--tone-ink);
+  --face: var(--tint);
+  --slab: var(--color-ink);
 }
 .menu-prod-pic {
   position: relative;
@@ -789,10 +816,7 @@ html:has(.hero-story) .header-chrome:not(.is-shrunk) .pop-logo > svg {
   text-align: center;
 }
 .menu-fam-all {
-  margin: 8px 0 0 6px;
-}
-[dir='rtl'] .menu-fam-all {
-  margin: 8px 6px 0 0;
+  margin: 12px 0 0;
 }
 @media (prefers-reduced-motion: reduce) {
   .menu-fam-body {
@@ -810,6 +834,9 @@ html:has(.hero-story) .header-chrome:not(.is-shrunk) .pop-logo > svg {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   opacity: 0.7;
+}
+.menu-fam.is-open .menu-family-count {
+  opacity: 1;
 }
 [lang='ar'] .menu-family-count {
   letter-spacing: 0;

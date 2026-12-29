@@ -506,7 +506,13 @@
 [dir='rtl'] .hm-seg-art {
   scale: -1 1;
 }
-/* On phones the widest drawings step back, so they never reach the caption */
+/* The widest drawings step back, so they never reach the title or the caption */
+.hm-seg[data-seg='hotels'] .hm-seg-art {
+  inset-inline-start: -6cqh;
+}
+.hm-seg[data-seg='home'] .hm-seg-art {
+  inset-inline-start: -3cqh;
+}
 @media (max-width: 767.98px) {
   .hm-seg[data-seg='hotels'] .hm-seg-art {
     inset-inline-start: -9cqh;
@@ -579,6 +585,12 @@
 }
 .hm-deck-btns[hidden] {
   display: none;
+}
+/* Phones swipe, and the next stamp peeks in: no arrows dropping onto a row of their own */
+@media (max-width: 479.98px) {
+  .hm-deck-btns {
+    display: none;
+  }
 }
 .hm-deck-btn {
   display: grid;

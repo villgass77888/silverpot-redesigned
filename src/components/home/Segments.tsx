@@ -47,7 +47,7 @@ function StampTitle({ id, locale }: { id: SegmentId; locale: string }) {
               x={x}
               y={y}
               direction={ar ? 'rtl' : undefined}
-              style={{ fontSize: `${size}px`, fontStretch: wdth && `${wdth}%` }}
+              style={{ fontSize: `${size}px`, fontStretch: wdth ? `${wdth}%` : undefined }}
             >
               {and ? text.slice(0, -3) : text}
               {and && <tspan className="hm-seg-and">and</tspan>}

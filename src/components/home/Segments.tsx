@@ -65,7 +65,7 @@ export function WhoWePackFor() {
             const lines = titleLines(tx(s.label, locale), locale);
             const longest = Math.max(...lines.map((l) => l.text.length + (l.and ? 4 : 0)));
             return (
-              <li key={s.id} className="hm-seg">
+              <li key={s.id} data-seg={s.id} className="hm-seg">
                 <StampFrame fill={tone.fill} wave={40} amp={7} className={cn('hm-seg-stamp', tone.ink)}>
                   <div aria-hidden className="hm-seg-art">
                     <PopArt name={`seg/${s.id}`} ratio={1.05} sizes="(min-width:1024px) 380px, 70vw" />

@@ -504,6 +504,12 @@
 [dir='rtl'] .hm-seg-art {
   scale: -1 1;
 }
+/* The trolley is the widest drawing: on phones it steps back from the caption */
+@media (max-width: 767.98px) {
+  .hm-seg[data-seg='hotels'] .hm-seg-art {
+    inset-inline-start: -9cqh;
+  }
+}
 .hm-seg-copy {
   position: absolute;
   inset-block: 9cqh 9cqh;

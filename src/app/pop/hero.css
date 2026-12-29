@@ -636,6 +636,9 @@
   .ho-line {
     display: none;
   }
+  [lang='ar'] .ho-h1 {
+    --u: min(15cqi, 9.4svh);
+  }
 }
 @media (max-width: 599.98px) {
   /* The logo hangs below the bar on phones: the poster starts under it, without the eyebrow */

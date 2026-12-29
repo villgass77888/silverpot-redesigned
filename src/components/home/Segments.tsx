@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { segments, type SegmentId } from '@/data/segments';
+import { segmentTitles, TITLE_LENGTH } from '@/data/segment-titles.generated';
 import { tx } from '@/lib/l10n';
 import { SHOW_UNCONFIRMED } from '@/lib/review-mode';
 import { cn } from '@/lib/cn';
@@ -23,18 +24,39 @@ const TONE: Record<SegmentId, { fill: PopColor; ink: string; mark: PopColor }> =
   home: { fill: 'pink', ink: 'text-ink on-light', mark: 'red' },
 };
 
-/** Set a label in two lines: "Bakeries and / sweet shops", "Cloud / kitchens", "المخابز / ومحلات الحلويات" (و belongs to its word). */
-function titleLines(label: string, locale: string): { text: string; and?: boolean }[] {
-  if (locale === 'ar') {
-    const i = label.search(/\sو(?=\S)/);
-    const parts = i > 0 ? [label.slice(0, i), label.slice(i + 1)] : label.split(' ');
-    return parts.map((text) => ({ text }));
-  }
-  if (label.includes(' and ')) {
-    const [a, b] = label.split(' and ');
-    return [{ text: a!, and: true }, { text: b! }];
-  }
-  return label.split(' ').map((text) => ({ text }));
+/**
+ * The title runs up the stamp in two lines of exactly the same length, one solid block like old
+ * poster lettering. Sizes and font widths are fitted to the ink by scripts/segment-titles.py.
+ */
+function StampTitle({ id, locale }: { id: SegmentId; locale: string }) {
+  const ar = locale === 'ar';
+  const { depth, lines } = segmentTitles[id][ar ? 'ar' : 'en'];
+  return (
+    <svg
+      aria-hidden
+      className="hm-seg-title"
+      viewBox={`0 0 ${depth} ${TITLE_LENGTH}`}
+      style={{ width: `${depth}cqh`, height: `${TITLE_LENGTH}cqh` }}
+    >
+      <g transform={`translate(0 ${TITLE_LENGTH}) rotate(-90)`}>
+        {lines.map(({ text, size, x, y, wdth }) => {
+          const and = !ar && text.endsWith(' and');
+          return (
+            <text
+              key={text}
+              x={x}
+              y={y}
+              direction={ar ? 'rtl' : undefined}
+              style={{ fontSize: `${size}px`, fontStretch: wdth && `${wdth}%` }}
+            >
+              {and ? text.slice(0, -3) : text}
+              {and && <tspan className="hm-seg-and">and</tspan>}
+            </text>
+          );
+        })}
+      </g>
+    </svg>
+  );
 }
 
 /* H8 Who we pack for: a calm rail of postage stamps, one per customer (reference (3)). */
@@ -62,25 +84,16 @@ export function WhoWePackFor() {
         >
           {items.map((s) => {
             const tone = TONE[s.id];
-            const lines = titleLines(tx(s.label, locale), locale);
-            const longest = Math.max(...lines.map((l) => l.text.length + (l.and ? 4 : 0)));
             return (
               <li key={s.id} data-seg={s.id} className="hm-seg">
                 <StampFrame fill={tone.fill} wave={40} amp={7} className={cn('hm-seg-stamp', tone.ink)}>
                   <div aria-hidden className="hm-seg-art">
                     <PopArt name={`seg/${s.id}`} ratio={1.05} sizes="(min-width:1024px) 380px, 70vw" />
                   </div>
-                  <div
-                    className="hm-seg-copy"
-                    style={{ '--len': longest, '--lines': lines.length, '--mark': `var(--color-${tone.mark})` } as CSSProperties}
-                  >
-                    <h3 className="hm-seg-title">
-                      {lines.map((l) => (
-                        <span key={l.text}>
-                          {l.text}{' '}
-                          {l.and && <span className="hm-seg-and">and </span>}
-                        </span>
-                      ))}
+                  <div className="hm-seg-copy" style={{ '--mark': `var(--color-${tone.mark})` } as CSSProperties}>
+                    <h3>
+                      <span className="sr-only">{tx(s.label, locale)}</span>
+                      <StampTitle id={s.id} locale={locale} />
                     </h3>
                     <div className="hm-seg-line">
                       <p>{tx(s.line, locale)}</p>

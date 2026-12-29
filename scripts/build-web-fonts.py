@@ -8,6 +8,7 @@ subset to the characters the UI uses, then instanced down to the axes it needs:
   Big Shoulders          opsz pinned at 72 (Display), wght 800–900
   Big Shoulders Stencil  opsz 72, wght 900 (static)
   Bricolage Grotesque    wdth pinned at 100, wght 400–800, opsz kept (12–96)
+  Bricolage Title        wdth 75–100 at opsz 96, wght 800: the stamp titles, whose lines are set to one length
   Gochi Hand             static
   Gasoek One, Shrikhand  static, the brandbook's lettering (one word per section on the home page)
   IBM Plex Sans Arabic   400 / 500 / 700, Arabic block only (Latin falls through to Bricolage)
@@ -33,6 +34,8 @@ OUT = os.path.join(os.path.dirname(__file__), "..", "src", "assets", "fonts", "w
 
 # Printable ASCII plus the typographic characters used in the copy (§9, messages/en.json).
 LATIN = "".join(chr(c) for c in range(0x20, 0x7F)) + "§©«®°·»×–—‘’“”•…→−≤≥€™"
+# The stamp titles: letters only.
+TITLE = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz &'-"
 # The Arabic block (letters, marks, Arabic-Indic digits, punctuation) plus the joiners
 # and direction marks; shaping forms come along through the GSUB closure.
 ARABIC = "".join(chr(c) for c in range(0x0600, 0x0700)) + "\u200c\u200d\u200e\u200f"
@@ -41,6 +44,7 @@ FONTS = [
     ("bigshoulders/BigShoulders%5Bopsz,wght%5D.ttf", "BigShoulders-Display-800-900.woff2", LATIN, {"opsz": 72, "wght": (800, 900)}),
     ("bigshouldersstencil/BigShouldersStencil%5Bopsz,wght%5D.ttf", "BigShouldersStencil-Display-900.woff2", LATIN, {"opsz": 72, "wght": 900}),
     ("figtree/Figtree%5Bwght%5D.ttf", "Figtree-400-900.woff2", LATIN, {"wght": (400, 900)}),
+    ("bricolagegrotesque/BricolageGrotesque%5Bopsz,wdth,wght%5D.ttf", "BricolageTitle-75-100.woff2", TITLE, {"opsz": 96, "wght": 800, "wdth": (75, 100)}),
     ("rammettoone/RammettoOne-Regular.ttf", "RammettoOne-400.woff2", LATIN, None),
     ("caveatbrush/CaveatBrush-Regular.ttf", "CaveatBrush-400.woff2", LATIN, None),
     ("gochihand/GochiHand-Regular.ttf", "GochiHand-400.woff2", LATIN, None),

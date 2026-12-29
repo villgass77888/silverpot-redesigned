@@ -56,6 +56,16 @@ export const shrikhand = localFont({
   display: 'swap',
 });
 
+/** Bricolage 800 with its width axis, letters only: the stamp titles, whose two lines are set to one length. */
+export const bricolageTitle = localFont({
+  src: '../assets/fonts/web/BricolageTitle-75-100.woff2',
+  weight: '800',
+  variable: '--font-title',
+  display: 'swap',
+  preload: false,
+  declarations: [{ prop: 'font-stretch', value: '75% 100%' }],
+});
+
 /** Marker scrawl: the one loud hand-painted word in a headline. */
 export const caveatBrush = localFont({
   src: '../assets/fonts/web/CaveatBrush-400.woff2',
@@ -106,6 +116,7 @@ export function fontVariables(locale: string) {
     gochi.variable,
     gasoek.variable,
     shrikhand.variable,
+    bricolageTitle.variable,
   ];
   return (locale === 'ar' ? [...latin, lalezar.variable, plexArabic.variable] : latin).join(' ');
 }

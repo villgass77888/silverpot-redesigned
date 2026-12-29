@@ -487,6 +487,7 @@
 .hm-seg-stamp {
   height: 100%;
   container-type: size;
+  filter: drop-shadow(5px 6px 0 var(--color-ink));
 }
 .hm-seg-art {
   position: absolute;
@@ -512,45 +513,40 @@
 }
 .hm-seg-copy {
   position: absolute;
-  inset-block: 9cqh 9cqh;
-  inset-inline-end: 7cqh;
+  inset-block: 10cqh 10cqh;
+  inset-inline-end: 8cqh;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: flex-end;
   text-align: end;
 }
+/* Both lines are the same length, so size and width are set per line (scripts/segment-titles.py) */
 .hm-seg-title {
-  font-family: var(--font-heading);
-  font-weight: 800;
-  /* Two lines that end well above the caption: 58cqh is what the caption leaves, 0.52 a letter */
-  font-size: min(11.5cqh, calc(58cqh / var(--len) / 0.52));
-  line-height: 0.98;
-  letter-spacing: -0.035em;
-  writing-mode: vertical-rl;
-  rotate: 180deg;
-  text-align: end;
-  white-space: nowrap;
-}
-.hm-seg-title > span {
   display: block;
+  overflow: visible;
+  fill: currentColor;
+  font-family: var(--font-title), var(--font-heading);
+  font-weight: 800;
+  letter-spacing: -0.022em;
 }
 .hm-seg-and {
-  color: var(--mark);
+  fill: var(--mark);
 }
 [lang='ar'] .hm-seg-title {
+  font-family: var(--font-heading);
   font-weight: 400;
   letter-spacing: 0;
-  line-height: 1.1;
-  text-align: start;
-  font-size: min(11.5cqh, calc(58cqh / var(--len) / 0.46));
 }
 .hm-seg-line {
-  width: 6.4em;
-  font-size: max(12px, 4.6cqh);
-  line-height: 1.22;
+  max-width: 8.2em;
+  font-size: max(12px, 4.8cqh);
+  line-height: 1.24;
   font-weight: 500;
   text-wrap: balance;
+}
+.hm-seg[data-seg='restaurants'] .hm-seg-line {
+  max-width: 9.6em;
 }
 .hm-deck-nav {
   display: flex;

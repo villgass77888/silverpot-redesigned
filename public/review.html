@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><title>Review strip (branch only, never merge)</title>
+<style>body{margin:0;background:#777;font:12px monospace}#r{display:flex;flex-wrap:wrap;gap:10px;padding:8px}#r>div{position:relative;overflow:hidden;background:#fff}iframe{border:0;transform-origin:0 0;position:absolute;left:0;top:0}pre{margin:0;padding:4px 8px;color:#fff;white-space:pre-wrap}</style>
+<pre id="m" style="color:#fff">loading</pre><div id="r" aria-hidden="true"></div>
+<script>
+const P=new URLSearchParams(location.search),paths=(P.get('p')||'/').split(','),w=+P.get('w')||390,h=+P.get('h')||844,n=P.has('t')?P.get('t').split(',').length:+P.get('n')||4,from=+P.get('from')||0,s=+P.get('s')||1,clicks0=(P.get('click')||'').split('|').filter(Boolean);
+if(P.has('q'))localStorage.setItem('silverpot-quote-v1',P.get('q')==='0'?JSON.stringify({state:{items:[]},version:0}):JSON.stringify({state:{items:[{productId:'c-8325',qty:20,unit:'cartons'},{productId:'p-6586',qty:5,unit:'cartons'},{productId:'f-30-75',qty:12,unit:'cartons'}].slice(0,+P.get('q'))},version:0}));
+const out=[],R=document.getElementById('r'),M=document.getElementById('m'),wait=t=>new Promise(r=>setTimeout(r,t));
+async function one(path,i){
+  const [pp,own]=path.split('~');path=pp;const clicks=own?own.split('|'):clicks0;
+  const d=document.createElement('div');d.style.cssText=`width:${w*s}px;height:${h*s}px`;
+  const f=document.createElement('iframe');f.width=w;f.height=h;f.style.transform=`scale(${s})`;f.src=path;d.append(f);R.append(d);
+  await new Promise(r=>f.onload=r);await wait(1500);
+  const D=f.contentDocument,W=f.contentWindow;
+  const st=D.createElement('style');st.textContent='html{scroll-behavior:auto!important;scrollbar-width:none}';D.head.append(st);
+  for(let c of clicks){const fo=c[0]==='!';if(fo)c=c.slice(1);const el=[...D.querySelectorAll(fo?'.mega-fam':D.querySelector('[role=dialog]')?'[role=dialog] button':'main button,main a,main label,header button')].find(e=>e.textContent.trim().startsWith(c)||e.getAttribute('aria-label')===c);if(el)fo?el.focus():el.click();else out.push('no click target '+c);await wait(700)}
+  if(P.has('sec')){const q=D.querySelector(P.get('sec')||'.hm-segments');D.querySelectorAll('.hm-deck img').forEach(i=>i.loading='eager');W.scrollTo(0,q.getBoundingClientRect().top+W.scrollY);await wait(2200);D.querySelectorAll('[data-reveal]').forEach(e=>e.dataset.revealDone='');out.push(path+' h '+Math.round(q.offsetHeight));await wait(500);return}
+  if(P.has('deck')){const k=D.createElement('style');k.textContent='.hm-deck{flex-wrap:wrap;overflow:visible!important;gap:16px;padding:16px!important}'+(P.get('deck')==='p'?'.hm-deck{--sw:'+(P.get('sw')||320)+'px!important}.hm-seg{aspect-ratio:1.3!important}.hm-seg-art{height:80cqh!important}[data-seg=hotels] .hm-seg-art{inset-inline-start:-9cqh!important}':'');D.head.append(k);D.querySelectorAll('.hm-deck img').forEach(i=>i.loading='eager');await wait(400);const q=D.querySelector('.hm-deck');W.scrollTo(0,q.getBoundingClientRect().top+W.scrollY);await wait(1800);
+out.push(path+' lines '+[...D.querySelectorAll('.hm-seg-line p')].map(p=>Math.round(p.offsetHeight/parseFloat(getComputedStyle(p).lineHeight))).join(' ')+' font '+D.fonts.check('800 20px '+getComputedStyle(D.querySelector('.hm-seg-title')).fontFamily.split(',')[0]));return}
+  if(P.has('ov')){const de=D.documentElement;let r=[];for(let y=0;y<de.scrollHeight;y+=h){W.scrollTo(0,y);await wait(60)}W.scrollTo(50,0);r=[W.scrollX,de.scrollWidth,de.clientWidth,D.body.scrollWidth,W.visualViewport.width];const o=[...D.querySelectorAll('body *')].filter(e=>getComputedStyle(e).position==='fixed').map(e=>[e,e.getBoundingClientRect()]).filter(([e,b])=>b.width&&(b.right>w+1||b.left<-1)).map(([e,b])=>String(e.className).slice(0,30)+Math.round(b.left)+'..'+Math.round(b.right));out.push(path+' scrollX,sw,cw,bsw,vv '+r.join(',')+' fixed['+o.join(';')+']');return}
+  const rv=()=>D.querySelectorAll('[data-reveal]').forEach(e=>e.dataset.revealDone='');rv();
+  if(P.has('t')){const t=+P.get('t').split(',')[i],q=W.document.querySelector('.hero-story'),r=q.offsetHeight-W.innerHeight;W.scrollTo(0,q.offsetTop+Math.max(0,(t-8)/98)*r);await wait(+P.get('hold')||2500)}else if(P.has('y')){for(const y of P.get('y').split(',')){W.scrollTo(0,+y);await wait(500)}}else
+  W.scrollTo(0,(from+i)*h*(+P.get('step')||.92));await wait(900);rv();
+  if(P.has('rm')){D.getAnimations().forEach(a=>a.cancel());const kill=L=>{for(let i=L.cssRules.length-1;i>=0;i--){const r=L.cssRules[i];if(r.media&&/scripting/.test(r.conditionText||r.media.mediaText))L.deleteRule(i);else if(r.cssRules&&r.cssRules.length)kill(r)}};for(const S of D.styleSheets)try{kill(S)}catch(e){}D.getAnimations().forEach(a=>a.cancel());delete D.querySelector('.hero-story').dataset.ready}
+  await wait(400);if(P.has('rm')){const q=D.querySelector('.hero-story');q&&q.replaceWith(q.cloneNode(true));await wait(200)}
+  if(i===0){
+    const de=D.documentElement,bad=[],small=[];
+    for(const e of D.querySelectorAll('main *')){const b=e.getBoundingClientRect();if(b.width&&(b.right>w+1||b.left<-1)&&!e.closest('[aria-hidden]')&&getComputedStyle(e).position!=='absolute'){let q=e.parentElement,cl=false;while(q&&q!==D.body){const o=getComputedStyle(q);if(/hidden|clip|auto|scroll/.test(o.overflowX)){cl=true;break}q=q.parentElement}if(!cl)bad.push(e.tagName+'.'+String(e.className.baseVal??e.className).slice(0,40)+' '+Math.round(b.left)+'..'+Math.round(b.right))}}
+    for(const e of D.querySelectorAll('main a,main button,main input,main select')){const b=e.getBoundingClientRect();if(b.width>1&&b.height>1&&b.height<40&&getComputedStyle(e).display!=='inline')small.push((e.textContent.trim()||e.name||e.tagName).slice(0,24)+' '+Math.round(b.height))}
+    out.push(`${path} @${w}: height ${de.scrollHeight}, scrollWidth ${de.scrollWidth}, h1 ${D.querySelectorAll('h1').length}, overflow [${bad.slice(0,5).join('; ')}], small targets [${small.slice(0,8).join('; ')}]`)}
+}
+(async()=>{await wait(2500);const jobs=[];if(paths.length>1)paths.forEach((p,i)=>jobs.push(one(p,0)));else for(let i=0;i<n;i++)jobs.push(one(paths[0],i));await Promise.all(jobs);M.textContent='READY '+(document.documentElement.dataset.b||'')+'\n'+out.join('\n')})();
+</script>

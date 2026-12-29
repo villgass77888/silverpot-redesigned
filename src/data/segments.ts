@@ -54,7 +54,7 @@ export const segments: Segment[] = [
   {
     id: 'hotels',
     label: l('Hotels and banquets', 'الفنادق وقاعات الولائم'),
-    line: l('Back-of-house heavy lifting.', 'العمل الشاق خلف الكواليس.'),
+    line: l('Back‑of‑house heavy lifting.', 'العمل الشاق خلف الكواليس.'),
     wholesaleLine: l('Back-of-house volume, delivered on schedule.', 'كميات للمطابخ الخلفية، تصل في موعدها.'),
     confirmed: true,
   },

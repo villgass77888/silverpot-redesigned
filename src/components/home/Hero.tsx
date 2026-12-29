@@ -120,7 +120,7 @@ export function Hero() {
                   <ol aria-hidden className="hs-pills">
                     {steps.map((s, i) => (
                       <li key={i} className="hs-mask" data-step={i}>
-                        <span data-in={String(34 + i * 0.6)} data-out={String(102.6 + i * 0.3)}>
+                        <span data-in={String(34.8 + i * 0.5)} data-out={String(102.6 + i * 0.3)}>
                           <span className="hs-pill">
                             <span className="hs-pill-n" dir="ltr">
                               {i + 1}

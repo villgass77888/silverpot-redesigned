@@ -124,7 +124,7 @@ export function buildScore({ W, H, dir, land, story, zone, flower, burst, foods,
 
   /* ── The words of the story make room for the headline ── */
   A.title = [{ t: 0, y: 0, o: 1 }, { t: 103, y: 0, o: 1, e: OUT }, { t: 109, y: -H * 1.02, o: 1, e: HOLD }, { t: 109.2, o: 0 }, { t: T, o: 0 }];
-  A.cue = [{ t: 0, y: 0, o: 1 }, { t: 32.5, y: 0, o: 1, e: SMOOTH }, { t: 37, y: 18, o: 0 }, { t: T, o: 0 }];
+  A.cue = [{ t: 0, y: 0, o: 1 }, { t: 31.6, y: 0, o: 1, e: SMOOTH }, { t: 35, y: 18, o: 0 }, { t: T, o: 0 }];
   A.chrome = [{ t: 0, y: -H * 0.3 }, { t: 115, y: -H * 0.3, e: EXPO }, { t: 124, y: 0 }, { t: T }];
   A.side = [{ t: 0, o: 0 }, { t: 116, o: 0, e: SMOOTH }, { t: 124, o: 1 }, { t: T }];
   A.strip = [{ t: 0, y: H * 0.3 }, { t: 113, y: H * 0.3, e: EXPO }, { t: 121, y: 0 }, { t: T }];

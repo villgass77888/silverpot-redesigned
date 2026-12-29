@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { segments, type SegmentId } from '@/data/segments';
-import { segmentTitles, TITLE_LENGTH } from '@/data/segment-titles.generated';
+import { segmentTitles } from '@/data/segment-titles.generated';
 import { tx } from '@/lib/l10n';
 import { SHOW_UNCONFIRMED } from '@/lib/review-mode';
 import { cn } from '@/lib/cn';
@@ -30,16 +30,16 @@ const TONE: Record<SegmentId, { fill: PopColor; ink: string; mark: PopColor }> =
  */
 function StampTitle({ id, locale }: { id: SegmentId; locale: string }) {
   const ar = locale === 'ar';
-  const { depth, lines } = segmentTitles[id][ar ? 'ar' : 'en'];
+  const { length, depth, lines } = segmentTitles[id][ar ? 'ar' : 'en'];
   return (
     <svg
       aria-hidden
       className="hm-seg-title"
-      viewBox={`0 0 ${depth} ${TITLE_LENGTH}`}
-      style={{ width: `${depth}cqh`, height: `${TITLE_LENGTH}cqh` }}
+      viewBox={`0 0 ${depth} ${length}`}
+      style={{ width: `${depth}cqh`, height: `${length}cqh` }}
     >
-      <g transform={`translate(0 ${TITLE_LENGTH}) rotate(-90)`}>
-        {lines.map(({ text, size, x, y, wdth }) => {
+      <g transform={`translate(0 ${length}) rotate(-90)`}>
+        {lines.map(({ text, size, x, y, wdth, track }) => {
           const and = !ar && text.endsWith(' and');
           return (
             <text
@@ -47,7 +47,7 @@ function StampTitle({ id, locale }: { id: SegmentId; locale: string }) {
               x={x}
               y={y}
               direction={ar ? 'rtl' : undefined}
-              style={{ fontSize: `${size}px`, fontStretch: wdth ? `${wdth}%` : undefined }}
+              style={{ fontSize: `${size}px`, fontStretch: wdth ? `${wdth}%` : undefined, letterSpacing: track && `${track}em` }}
             >
               {and ? text.slice(0, -3) : text}
               {and && <tspan className="hm-seg-and">and</tspan>}
@@ -66,9 +66,11 @@ export function WhoWePackFor() {
   const items = segments.filter((s) => s.confirmed || s.placeholder || SHOW_UNCONFIRMED);
   return (
     <section className="hm-segments lt on-yellow relative overflow-clip bg-yellow text-ink">
-      <div className="shell hm-narrow hm-head">
-        <h2 className="type-display">{t.rich('h2', markerTags('text-red'))}</h2>
-        <p className="hm-head-sub">{t('sub')}</p>
+      <div className="shell hm-narrow">
+        <div className="hm-head">
+          <h2 className="type-display">{t.rich('h2', markerTags('text-red'))}</h2>
+          <p className="hm-head-sub">{t('sub')}</p>
+        </div>
       </div>
       <div data-reveal-skip>
         <SegmentDeck

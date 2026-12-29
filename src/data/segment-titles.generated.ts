@@ -7,279 +7,307 @@ export interface TitleLine {
   x: number;
   y: number;
   wdth?: number;
+  track?: number;
 }
 export interface SegmentTitle {
+  /** Both lines are this long. All numbers are in % of the stamp's height. */
+  length: number;
   /** Top of line one to the baseline of line two. */
   depth: number;
   lines: TitleLine[];
 }
 
-/** Both lines of every title are this long, in % of the stamp's height (all numbers here are). */
-export const TITLE_LENGTH = 57;
-
 export const segmentTitles: Record<SegmentId, { en: SegmentTitle; ar: SegmentTitle }> = {
   "restaurants": {
     "en": {
-      "depth": 20.375,
+      "length": 60.0,
+      "depth": 22.279,
       "lines": [
         {
           "text": "Restaurants and",
-          "size": 11.301,
-          "x": -0.226,
-          "y": 8.306,
-          "wdth": 75.0
+          "size": 11.895,
+          "x": -0.238,
+          "y": 8.743,
+          "wdth": 75.0,
+          "track": -0.022
         },
         {
           "text": "cafeterias",
-          "size": 13.155,
-          "x": -0.289,
-          "y": 20.375,
-          "wdth": 100.0
+          "size": 15.152,
+          "x": -0.288,
+          "y": 22.279,
+          "wdth": 92.0,
+          "track": -0.022
         }
       ]
     },
     "ar": {
-      "depth": 26.287,
+      "length": 60.0,
+      "depth": 27.545,
       "lines": [
         {
           "text": "المطــاعم",
-          "size": 17.987,
-          "x": 57.719,
-          "y": 10.18
+          "size": 18.933,
+          "x": 60.757,
+          "y": 10.716
         },
         {
           "text": "والكافتيريات",
-          "size": 13.768,
-          "x": 57.234,
-          "y": 26.287
+          "size": 14.493,
+          "x": 60.246,
+          "y": 27.545
         }
       ]
     }
   },
   "cloud-kitchens": {
     "en": {
-      "depth": 35.424,
+      "length": 52.0,
+      "depth": 33.118,
       "lines": [
         {
           "text": "Cloud",
-          "size": 23.583,
-          "x": -0.613,
-          "y": 17.333,
-          "wdth": 100.0
+          "size": 22.318,
+          "x": -0.513,
+          "y": 16.403,
+          "wdth": 92.0,
+          "track": 0.012
         },
         {
           "text": "kitchens",
-          "size": 21.348,
-          "x": -0.406,
-          "y": 35.424,
-          "wdth": 75.0
+          "size": 19.476,
+          "x": -0.37,
+          "y": 33.118,
+          "wdth": 75.0,
+          "track": -0.022
         }
       ]
     },
     "ar": {
-      "depth": 33.427,
+      "length": 52.0,
+      "depth": 30.705,
       "lines": [
         {
           "text": "المطــابخ",
-          "size": 18.924,
-          "x": 57.757,
-          "y": 12.395
+          "size": 17.264,
+          "x": 52.691,
+          "y": 11.308
         },
         {
           "text": "السحابية",
-          "size": 18.334,
-          "x": 57.733,
-          "y": 33.427
+          "size": 16.726,
+          "x": 52.669,
+          "y": 30.705
         }
       ]
     }
   },
   "caterers": {
     "en": {
-      "depth": 27.736,
+      "length": 60.0,
+      "depth": 29.488,
       "lines": [
         {
           "text": "Caterers and",
-          "size": 14.463,
-          "x": -0.231,
-          "y": 10.631,
-          "wdth": 75.0
+          "size": 15.225,
+          "x": -0.244,
+          "y": 11.19,
+          "wdth": 75.0,
+          "track": -0.022
         },
         {
           "text": "events",
-          "size": 20.007,
-          "x": -0.44,
-          "y": 27.736,
-          "wdth": 100.0
+          "size": 21.629,
+          "x": -0.411,
+          "y": 29.488,
+          "wdth": 92.0,
+          "track": 0.012
         }
       ]
     },
     "ar": {
-      "depth": 19.209,
+      "length": 60.0,
+      "depth": 20.093,
       "lines": [
         {
           "text": "متعهدو الحفلات",
-          "size": 10.81,
-          "x": 57.324,
-          "y": 6.68
+          "size": 11.379,
+          "x": 60.341,
+          "y": 7.032
         },
         {
           "text": "والمناســبات",
-          "size": 13.158,
-          "x": 57.224,
-          "y": 19.209
+          "size": 13.85,
+          "x": 60.235,
+          "y": 20.093
         }
       ]
     }
   },
   "hotels": {
     "en": {
-      "depth": 23.605,
+      "length": 60.0,
+      "depth": 24.721,
       "lines": [
         {
           "text": "Hotels and",
-          "size": 14.427,
-          "x": -0.462,
-          "y": 10.604,
-          "wdth": 90.0
+          "size": 15.186,
+          "x": -0.486,
+          "y": 11.162,
+          "wdth": 90.0,
+          "track": -0.022
         },
         {
           "text": "banquets",
-          "size": 14.423,
-          "x": -0.505,
-          "y": 23.605,
-          "wdth": 98.3
+          "size": 15.182,
+          "x": -0.531,
+          "y": 24.721,
+          "wdth": 98.3,
+          "track": -0.022
         }
       ]
     },
     "ar": {
-      "depth": 24.05,
+      "length": 60.0,
+      "depth": 25.189,
       "lines": [
         {
           "text": "الفـنـــادق",
-          "size": 17.763,
-          "x": 57.711,
-          "y": 11.173
+          "size": 18.697,
+          "x": 60.748,
+          "y": 11.761
         },
         {
           "text": "وقاعات الولائم",
-          "size": 12.179,
-          "x": 57.207,
-          "y": 24.05
+          "size": 12.821,
+          "x": 60.218,
+          "y": 25.189
         }
       ]
     }
   },
   "bakeries": {
     "en": {
-      "depth": 23.424,
+      "length": 60.0,
+      "depth": 24.53,
       "lines": [
         {
           "text": "Bakeries and",
-          "size": 14.307,
-          "x": -0.286,
-          "y": 10.516,
-          "wdth": 75.0
+          "size": 15.06,
+          "x": -0.301,
+          "y": 11.069,
+          "wdth": 75.0,
+          "track": -0.022
         },
         {
           "text": "sweet shops",
-          "size": 14.296,
-          "x": -0.143,
-          "y": 23.424,
-          "wdth": 75.3
+          "size": 15.049,
+          "x": -0.15,
+          "y": 24.53,
+          "wdth": 75.3,
+          "track": -0.022
         }
       ]
     },
     "ar": {
-      "depth": 23.584,
+      "length": 60.0,
+      "depth": 24.699,
       "lines": [
         {
           "text": "المخـــابــز",
-          "size": 16.799,
-          "x": 57.672,
-          "y": 11.205
+          "size": 17.683,
+          "x": 60.707,
+          "y": 11.795
         },
         {
           "text": "ومحلات الحلويات",
-          "size": 9.979,
-          "x": 57.17,
-          "y": 23.584
+          "size": 10.504,
+          "x": 60.179,
+          "y": 24.699
         }
       ]
     }
   },
   "distributors": {
     "en": {
-      "depth": 19.382,
+      "length": 60.0,
+      "depth": 20.276,
       "lines": [
         {
           "text": "Distributors and",
-          "size": 11.548,
-          "x": -0.231,
-          "y": 8.488,
-          "wdth": 75.0
+          "size": 12.156,
+          "x": -0.243,
+          "y": 8.934,
+          "wdth": 75.0,
+          "track": -0.022
         },
         {
           "text": "supermarkets",
-          "size": 11.557,
-          "x": -0.162,
-          "y": 19.382,
-          "wdth": 83.1
+          "size": 12.165,
+          "x": -0.17,
+          "y": 20.276,
+          "wdth": 83.1,
+          "track": -0.022
         }
       ]
     },
     "ar": {
-      "depth": 22.96,
+      "length": 60.0,
+      "depth": 24.042,
       "lines": [
         {
           "text": "المـوزعـون",
-          "size": 16.12,
-          "x": 57.645,
-          "y": 9.124
+          "size": 16.968,
+          "x": 60.679,
+          "y": 9.604
         },
         {
           "text": "والسوبرماركت",
-          "size": 12.203,
-          "x": 57.207,
-          "y": 22.96
+          "size": 12.845,
+          "x": 60.218,
+          "y": 24.042
         }
       ]
     }
   },
   "home": {
     "en": {
-      "depth": 34.984,
+      "length": 52.0,
+      "depth": 32.992,
       "lines": [
         {
           "text": "Home",
-          "size": 22.984,
-          "x": -0.919,
-          "y": 16.893,
-          "wdth": 100.0
+          "size": 22.147,
+          "x": -0.753,
+          "y": 16.278,
+          "wdth": 92.0,
+          "track": 0.012
         },
         {
           "text": "kitchens",
-          "size": 21.348,
-          "x": -0.406,
-          "y": 34.984,
-          "wdth": 75.0
+          "size": 19.476,
+          "x": -0.37,
+          "y": 32.992,
+          "wdth": 75.0,
+          "track": -0.022
         }
       ]
     },
     "ar": {
-      "depth": 38.081,
+      "length": 52.0,
+      "depth": 34.951,
       "lines": [
         {
           "text": "مطــابخ",
-          "size": 23.256,
-          "x": 57.698,
-          "y": 15.233
+          "size": 21.216,
+          "x": 52.636,
+          "y": 13.896
         },
         {
           "text": "البيــوت",
-          "size": 21.789,
-          "x": 57.872,
-          "y": 38.081
+          "size": 19.878,
+          "x": 52.795,
+          "y": 34.951
         }
       ]
     }

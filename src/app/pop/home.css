@@ -26,6 +26,7 @@
 }
 .hm-head-sub {
   max-width: 26ch;
+  text-wrap: balance;
   font-size: 1rem;
   line-height: 1.3;
   font-weight: 500;
@@ -487,7 +488,7 @@
 .hm-seg-stamp {
   height: 100%;
   container-type: size;
-  filter: drop-shadow(5px 6px 0 var(--color-ink));
+  filter: drop-shadow(4px 5px 0 var(--color-ink));
 }
 .hm-seg-art {
   position: absolute;
@@ -505,10 +506,14 @@
 [dir='rtl'] .hm-seg-art {
   scale: -1 1;
 }
-/* The trolley is the widest drawing: on phones it steps back from the caption */
+/* On phones the widest drawings step back, so they never reach the caption */
 @media (max-width: 767.98px) {
   .hm-seg[data-seg='hotels'] .hm-seg-art {
     inset-inline-start: -9cqh;
+  }
+  .hm-seg:is([data-seg='restaurants'], [data-seg='home']) .hm-seg-art {
+    inset-inline-start: -6cqh;
+    height: 77cqh;
   }
 }
 .hm-seg-copy {
@@ -528,7 +533,6 @@
   fill: currentColor;
   font-family: var(--font-title), var(--font-heading);
   font-weight: 800;
-  letter-spacing: -0.022em;
 }
 .hm-seg-and {
   fill: var(--mark);
@@ -536,7 +540,6 @@
 [lang='ar'] .hm-seg-title {
   font-family: var(--font-heading);
   font-weight: 400;
-  letter-spacing: 0;
 }
 .hm-seg-line {
   max-width: 8.2em;
@@ -545,8 +548,15 @@
   font-weight: 500;
   text-wrap: balance;
 }
+/* Where each caption breaks: two lines, no word left alone */
 .hm-seg[data-seg='restaurants'] .hm-seg-line {
   max-width: 9.6em;
+}
+.hm-seg[data-seg='distributors'] .hm-seg-line {
+  max-width: 7em;
+}
+[lang='ar'] .hm-seg[data-seg='hotels'] .hm-seg-line {
+  max-width: 6.6em;
 }
 .hm-deck-nav {
   display: flex;

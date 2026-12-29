@@ -1,12 +1,12 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { BEATS, INTRO, LANDED, STEPS, T, buildScore, type Frame, type Rect } from './score';
+import { BEATS, INTRO, T, buildScore, type Frame, type Rect } from './score';
 
 /** Same test as the CSS that turns the static label into the story (pop/hero.css). */
 const LIVE = '(scripting: enabled) and (prefers-reduced-motion: no-preference)';
-/** How long the opening plays by itself, ms (it hurries when the visitor is already scrolling). */
-const OPENING = 3400;
+/** How long the parts take to drift in on arrival, ms (hurried when the visitor is already scrolling). */
+const OPENING = 1300;
 
 type Key = { x: number; y: number; r: number; sx: number; sy: number; o: number };
 
@@ -32,6 +32,7 @@ function film(el: HTMLElement, frames: Frame[]) {
       rotate: `${+cur.r.toFixed(2)}deg`,
       scale: `${+cur.sx.toFixed(4)} ${+cur.sy.toFixed(4)}`,
       ...(usesO ? { opacity: cur.o } : null),
+      ...(f.z !== undefined ? { zIndex: f.z } : null),
       easing: f.e ?? 'linear',
     };
   });
@@ -54,8 +55,8 @@ function place(el: HTMLElement, root: HTMLElement): Rect {
 }
 
 /**
- * Plays the opening by time, then scrubs the rest of the story with the scroll position: one passive listener, one rAF that eases towards
- * the target and stops when it gets there, nothing at all while the hero is off screen.
+ * Lets the parts drift in by time, then scrubs the whole story with the scroll position (both ways):
+ * one passive listener, one rAF that eases towards the target and stops when it gets there, nothing at all while the hero is off screen.
  * Dev only: `?hero=0..1` freezes the story at that progress.
  */
 export function HeroDirector() {
@@ -82,18 +83,17 @@ export function HeroDirector() {
       const burger = layers[0]?.parentElement;
       const flower = q('[data-h="flower"]');
       const burst = q('[data-h="burst"]');
-      const steps = qa('[data-step]');
 
       let films: Animation[] = [];
       let cur = -1;
       let target = 0;
-      /* The opening's own clock, 0…INTRO; it waits for the burger's art */
+      /* The opening's own clock, 0…INTRO; it waits for the food's art */
       let clock = 0;
       let go = false;
       let raf = 0;
       let seen = true;
       let beat = -1;
-      let step = -2;
+      let float = -1;
 
       const dev = process.env.NODE_ENV !== 'production';
       let fixed: number | null = null;
@@ -176,12 +176,12 @@ export function HeroDirector() {
           section.dataset.beat = String(b);
           if (seen) root.dataset.heroBeat = String(b);
         }
-        const s = Math.max(0, STEPS.filter((x) => t >= x).length - 1);
-        if (s !== step) {
-          step = s;
-          steps.forEach((el, i) => el.toggleAttribute('data-on', i === s));
+        /* The parts bob a little while they hang apart; the first bit of scroll steadies them */
+        const f = Math.round(Math.min(1, Math.max(0, (12 - t) / 4)) * 50) / 50;
+        if (f !== float) {
+          float = f;
+          section.style.setProperty('--float', String(f));
         }
-        steps.forEach((el, i) => el.toggleAttribute('data-done', t >= LANDED[i]));
       };
 
       /*
@@ -229,7 +229,7 @@ export function HeroDirector() {
         const from = window.scrollY;
         const to = top() + range();
         if (to - from < 4) return;
-        const dur = Math.max(1200, 15000 * ((to - from) / range()));
+        const dur = Math.max(1200, 13000 * ((to - from) / range()));
         const t0 = performance.now();
         const step = (now: number) => {
           const k = Math.min(1, (now - t0) / dur);
@@ -250,7 +250,7 @@ export function HeroDirector() {
       const onFocus = (e: FocusEvent) => {
         if (!(e.target as HTMLElement).matches(':focus-visible')) return;
         const opening = !!(e.target as HTMLElement).closest('.hs-cue');
-        if (opening ? target < 0.02 : target > 0.95) return;
+        if (opening ? target < 0.65 : target > 0.95) return;
         window.scrollTo({ top: opening ? top() : top() + range(), behavior: 'instant' });
         clock = INTRO;
         read();
@@ -317,13 +317,13 @@ export function HeroDirector() {
       imgs.forEach((i) => i.addEventListener('load', onImg, { once: true }));
       window.addEventListener('scroll', onScroll, { passive: true });
 
-      /* The opening starts once the burger can be drawn, or after a moment without it */
+      /* The opening starts once the food can be drawn, or after a moment without it */
       const begin = () => {
         if (!alive || go) return;
         go = true;
         kick();
       };
-      const art = layers.map((l) => l.querySelector('img')).filter((i): i is HTMLImageElement => !!i);
+      const art = [...layers, ...foods.slice(1)].map((l) => l.querySelector('img')).filter((i): i is HTMLImageElement => !!i);
       const late = setTimeout(begin, 1500);
       Promise.allSettled(art.map((i) => i.decode())).then(begin);
 
@@ -340,10 +340,7 @@ export function HeroDirector() {
         btn?.removeEventListener('click', play);
         label?.removeEventListener('focusin', onFocus);
         films.forEach((f) => f.cancel());
-        steps.forEach((el) => {
-          el.removeAttribute('data-on');
-          el.removeAttribute('data-done');
-        });
+        section.style.removeProperty('--float');
         if (dev) delete (window as unknown as { __heroSeek?: unknown }).__heroSeek;
         delete root.dataset.heroBeat;
         delete section.dataset.beat;

@@ -16,7 +16,7 @@ const BURGER = [
   ['bun-top', 1.6],
 ] as const;
 
-/** Foods in step order (food1…food5). Their slots in the tray live in pop/hero.css. */
+/** The foods: the burger in the middle, the other four fly round it. Their slots in the tray live in pop/hero.css. */
 const FOODS = ['burger', 'pizza', 'biryani', 'salad', 'fries'] as const;
 
 /** Six soft petals, centred in a 500 × 500 box: the brandbook's cover shape. */
@@ -35,7 +35,7 @@ function Food({ k }: { k: (typeof FOODS)[number] }) {
           ))}
         </span>
       ) : (
-        <PopArt name={`hero/${k}`} sizes="(min-width:900px) 18vw, 40vw" />
+        <PopArt name={`hero/${k}`} sizes="(min-width:900px) 18vw, 40vw" loading="eager" />
       )}
     </span>
   );
@@ -45,9 +45,11 @@ function Food({ k }: { k: (typeof FOODS)[number] }) {
  * Home hero (docs/POP_DESIGN.md, choreography after references/ (1).mp4). One move, one box:
  *
  *  1. The page arrives on the story: a red field, "We can seal anything." in the brandbook's
- *     lettering, and a burger that builds itself. A SCROLL ticket and a way straight to the products.
- *  2. On scroll the other foods join it, and Silverpot's own container (model 8325, the product
- *     photo) comes up under them. They settle in, the printed lid closes, SEALED lands.
+ *     lettering, a burger hanging in parts with the other foods round it, a SCROLL ticket and a way
+ *     straight to the products.
+ *  2. On scroll the burger stacks while the other foods fly round it and close in; then all of it goes
+ *     down at once into Silverpot's own container (model 8325, the product photo). The printed lid
+ *     closes, SEALED lands.
  *  3. A yellow flower opens from behind the box until it is the page. The same box glides to the
  *     chef's counter while he rises behind it, and the headline takes the words' place: the poster.
  *
@@ -62,22 +64,21 @@ export function Hero() {
   /* data-up: the moment a line rises into place (score units) */
   const h1 = t.rich('h1', {
     big: (chunks: ReactNode) => (
-      <span className="ho-big" data-up="108.6" data-rise="70">
+      <span className="ho-big" data-up="80.6" data-rise="70">
         {chunks}
       </span>
     ),
     mid: (chunks: ReactNode) => (
-      <span className="ho-mid" data-up="110.4" data-rise="50">
+      <span className="ho-mid" data-up="82.4" data-rise="50">
         {chunks}
       </span>
     ),
     hot: (chunks: ReactNode) => (
-      <span className="ho-hot-line" data-up="112" data-rise="70">
+      <span className="ho-hot-line" data-up="84" data-rise="70">
         <span className="ho-hot">{chunks}</span>
       </span>
     ),
   });
-  const steps = (['food1', 'food2', 'food3', 'food4', 'food5'] as const).map((k) => t(k));
   const potSizes = '(min-width:900px) 46vw, 92vw';
 
   return (
@@ -117,22 +118,6 @@ export function Hero() {
                       {tc('browseProducts')}
                     </Link>
                   </div>
-                  <ol aria-hidden className="hs-pills">
-                    {steps.map((s, i) => (
-                      <li key={i} className="hs-mask" data-step={i}>
-                        <span data-in={String(34.8 + i * 0.5)} data-out={String(102.6 + i * 0.3)}>
-                          <span className="hs-pill">
-                            <span className="hs-pill-n" dir="ltr">
-                              {i + 1}
-                            </span>
-                            <span className="hs-pill-name">
-                              <span>{s}</span>
-                            </span>
-                          </span>
-                        </span>
-                      </li>
-                    ))}
-                  </ol>
                 </div>
               </div>
             </div>
@@ -157,10 +142,10 @@ export function Hero() {
                   <h1 id="hero-h1" className="ho-h1">
                     {h1}
                   </h1>
-                  <p className="ho-sub" data-up="114.5">
+                  <p className="ho-sub" data-up="86.5">
                     {t('sub')}
                   </p>
-                  <div className="hs-cta" data-up="116">
+                  <div className="hs-cta" data-up="88">
                     <Link href="/products" className="tix tix-red tix-press hs-btn">
                       {tc('browseProducts')}
                     </Link>
@@ -168,7 +153,7 @@ export function Hero() {
                       {tc('getBulkQuote')}
                     </Link>
                   </div>
-                  <p className="ho-line" data-up="118">
+                  <p className="ho-line" data-up="90">
                     {t.rich('end', { hot: (c: ReactNode) => <span className="ho-luggage">{c}</span> })}
                   </p>
                 </div>

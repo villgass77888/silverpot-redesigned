@@ -4,28 +4,27 @@
  * and this file only decides the timing. One box carries the whole thing: it catches the food, is
  * closed and stamped, and lands on the chef's counter as the picture of the poster.
  *
- *    0– 30  THE OPENING, played by time as the page arrives: red field, the big words, and a burger
- *           that builds itself, a layer every 3.9
- *   30– 34  held; from here the scroll drives
- *   33– 41  the scroll ticket leaves, the step pills come up, the burger sinks to its place
- *   44– 67  pizza, biryani, salad, fries join, 6 apart
- *   70– 79  the real Silverpot tray comes up under them       79– 86  they settle into it
- *   87– 94  the printed lid comes down, holds a moment, closes and is crimped
- *   95–102  the packed box comes closer, light runs over the lid     101–104  SEALED
- *  103–113  the field opens: a yellow flower grows from behind the box until it is the page
- *  105–121  the counter opens, the chef rises behind it, the box glides home and lands at 120
- *  109–124  the headline line by line, then the copy, the tickets and the label's frame
- *  124–134  held
+ *    0–  8  THE OPENING, played by time as the page arrives: the burger's parts and the foods drift
+ *           in and hang there, apart. Nothing is stacked yet; from here the scroll drives everything
+ *    9– 45  the burger stacks, a part every 6; in the same stretch the other foods fly a lap round it
+ *   36– 47  the real Silverpot tray comes up under them
+ *   48– 56  all five foods go down into it at once, one landing
+ *   58– 66  the printed lid comes down, holds a moment, closes and is crimped
+ *   67– 74  the packed box comes closer, light runs over the lid      73– 76  SEALED
+ *   75– 85  the field opens: a yellow flower grows from behind the box until it is the page
+ *   77– 93  the counter opens, the chef rises behind it, the box glides home and lands at 92
+ *   81– 96  the headline line by line, then the copy, the tickets and the label's frame
+ *   96–106  held
  */
-export const T = 134;
+export const T = 106;
 /** The part that plays by itself on arrival (story units). The scroll carries the rest. */
-export const INTRO = 30;
+export const INTRO = 8;
 
 /** Beats for the header and the page: 1 the scroll has started, 2 the story, 3 the poster. */
-export const BEATS = [32, 38, 116];
-/** When each step (food) takes the stage, and when it has landed. */
-export const STEPS = [5, 44, 50, 56, 62];
-export const LANDED = [26, 49, 55, 61, 67];
+export const BEATS = [9.5, 13, 88];
+/** The burger's first and last landing, and the lap of the other foods: the same stretch of scroll. */
+const STACK = [9, 45];
+const LAP = [INTRO, 48];
 
 export type Frame = {
   t: number;
@@ -36,6 +35,8 @@ export type Frame = {
   sx?: number;
   sy?: number;
   o?: number;
+  /** Stacking order; back to the stylesheet's own when left out. */
+  z?: number;
   /** Easing from this frame to the next. */
   e?: string;
 };
@@ -60,7 +61,6 @@ export type Geo = {
   layers: Rect[];
 };
 
-const FALL = 'cubic-bezier(.45,0,.75,.4)'; // a soft gravity, no snap
 const SINK = 'cubic-bezier(.22,.7,.3,1)'; // into place, no overshoot
 const SMOOTH = 'cubic-bezier(.65,0,.35,1)'; // ease-in-out
 const EXPO = 'cubic-bezier(.16,1,.3,1)'; // expo out
@@ -75,18 +75,18 @@ export function buildScore({ W, H, dir, land, story, zone, flower, burst, foods,
   const j = Math.max(1.5, W * 0.0014);
   A.cam = [
     { t: 0, x: 0, y: 0, s: 1 },
-    { t: 34, s: 1, e: 'linear' },
-    { t: 102, s: 1.035, x: 0, y: 0, e: 'cubic-bezier(.3,0,.7,1)' },
-    { t: 102.6, x: -j, y: j, e: 'cubic-bezier(.3,0,.7,1)' },
-    { t: 103.3, x: j * 0.5, y: -j * 0.5, e: 'cubic-bezier(.3,0,.7,1)' },
-    { t: 104, x: 0, y: 0, s: 1.035, e: SMOOTH },
-    { t: 118, s: 1 },
+    { t: 10, s: 1, e: 'linear' },
+    { t: 74, s: 1.035, x: 0, y: 0, e: 'cubic-bezier(.3,0,.7,1)' },
+    { t: 74.6, x: -j, y: j, e: 'cubic-bezier(.3,0,.7,1)' },
+    { t: 75.3, x: j * 0.5, y: -j * 0.5, e: 'cubic-bezier(.3,0,.7,1)' },
+    { t: 76, x: 0, y: 0, s: 1.035, e: SMOOTH },
+    { t: 90, s: 1 },
     { t: T },
   ];
 
   /* ── The field: red, with a tone-on-tone flower turning slowly behind the food ── */
-  A.red = [{ t: 0, o: 1, e: HOLD }, { t: 113, o: 0 }, { t: T, o: 0 }];
-  A.halo = [{ t: 0, r: 0, s: 0.86, o: 1, e: EXPO }, { t: 26, r: 8 * dir, s: 1, e: 'linear' }, { t: 113, r: 38 * dir, s: 1.06, o: 1, e: HOLD }, { t: 113.1, o: 0 }, { t: T, o: 0 }];
+  A.red = [{ t: 0, o: 1, e: HOLD }, { t: 85, o: 0 }, { t: T, o: 0 }];
+  A.halo = [{ t: 0, r: 0, s: 0.86, o: 1, e: EXPO }, { t: 8, r: 6 * dir, s: 1, e: 'linear' }, { t: 85, r: 38 * dir, s: 1.06, o: 1, e: HOLD }, { t: 85.1, o: 0 }, { t: T, o: 0 }];
 
   /* ── Tray poses, anchored at the box's bottom centre ── */
   const k = story.w / land.w;
@@ -106,132 +106,157 @@ export function buildScore({ W, H, dir, land, story, zone, flower, burst, foods,
   const by = cy - (burst.y + burst.h / 2);
   A.burst = [
     { t: 0, x: bx, y: by, s: 0.001, r: 0, o: 0, e: HOLD },
-    { t: 103, x: bx, y: by, s: 0.02, r: -30 * dir, o: 1, e: 'cubic-bezier(.6,0,.4,1)' },
-    { t: 113, x: bx, y: by, s: 2.05, r: 20 * dir, o: 1, e: HOLD },
-    { t: 113.5, o: 0 },
+    { t: 75, x: bx, y: by, s: 0.02, r: -30 * dir, o: 1, e: 'cubic-bezier(.6,0,.4,1)' },
+    { t: 85, x: bx, y: by, s: 2.05, r: 20 * dir, o: 1, e: HOLD },
+    { t: 85.5, o: 0 },
     { t: T, o: 0 },
   ];
   const fx = cx - (flower.x + flower.w / 2);
   const fy = cy - (flower.y + flower.h / 2);
   A.flower = [
     { t: 0, x: fx, y: fy, s: 0.001, r: -70 * dir, o: 0, e: HOLD },
-    { t: 105, x: fx, y: fy, s: 0.02, r: -70 * dir, o: 1, e: 'cubic-bezier(.4,0,.2,1)' },
-    { t: 119, x: 0, y: 0, s: 1, r: 0 },
+    { t: 77, x: fx, y: fy, s: 0.02, r: -70 * dir, o: 1, e: 'cubic-bezier(.4,0,.2,1)' },
+    { t: 91, x: 0, y: 0, s: 1, r: 0 },
     { t: T },
   ];
-  A.counter = [{ t: 0, sx: 0, o: 0, e: HOLD }, { t: 104.6, sx: 0, o: 1, e: EXPO }, { t: 109.6, sx: 1 }, { t: T }];
-  A.scene = [{ t: 0, y: H * 0.95 }, { t: 107.6, y: H * 0.95, e: 'cubic-bezier(.2,.8,.25,1)' }, { t: 120, y: 0 }, { t: T }];
+  A.counter = [{ t: 0, sx: 0, o: 0, e: HOLD }, { t: 76.6, sx: 0, o: 1, e: EXPO }, { t: 81.6, sx: 1 }, { t: T }];
+  A.scene = [{ t: 0, y: H * 0.95 }, { t: 79.6, y: H * 0.95, e: 'cubic-bezier(.2,.8,.25,1)' }, { t: 92, y: 0 }, { t: T }];
 
   /* ── The words of the story make room for the headline ── */
-  A.title = [{ t: 0, y: 0, o: 1 }, { t: 103, y: 0, o: 1, e: OUT }, { t: 109, y: -H * 1.02, o: 1, e: HOLD }, { t: 109.2, o: 0 }, { t: T, o: 0 }];
-  A.cue = [{ t: 0, y: 0, o: 1 }, { t: 31.6, y: 0, o: 1, e: SMOOTH }, { t: 35, y: 18, o: 0 }, { t: T, o: 0 }];
-  A.chrome = [{ t: 0, y: -H * 0.3 }, { t: 115, y: -H * 0.3, e: EXPO }, { t: 124, y: 0 }, { t: T }];
-  A.side = [{ t: 0, o: 0 }, { t: 116, o: 0, e: SMOOTH }, { t: 124, o: 1 }, { t: T }];
-  A.strip = [{ t: 0, y: H * 0.3 }, { t: 113, y: H * 0.3, e: EXPO }, { t: 121, y: 0 }, { t: T }];
+  A.title = [{ t: 0, y: 0, o: 1 }, { t: 75, y: 0, o: 1, e: OUT }, { t: 81, y: -H * 1.02, o: 1, e: HOLD }, { t: 81.2, o: 0 }, { t: T, o: 0 }];
+  A.cue = A.title;
+  A.chrome = [{ t: 0, y: -H * 0.3 }, { t: 87, y: -H * 0.3, e: EXPO }, { t: 96, y: 0 }, { t: T }];
+  A.side = [{ t: 0, o: 0 }, { t: 88, o: 0, e: SMOOTH }, { t: 96, o: 1 }, { t: T }];
+  A.strip = [{ t: 0, y: H * 0.3 }, { t: 85, y: H * 0.3, e: EXPO }, { t: 93, y: 0 }, { t: T }];
 
   /* ── The box ── */
   const from = { x: S.x + dir * W * 0.1, y: S.y + H * 1.05 };
   A.tray = [
     { t: 0, ...from, s: k * 1.06, r: 11 * dir, o: 0, e: HOLD },
-    { t: 70, ...from, s: k * 1.06, r: 11 * dir, o: 1, e: EXPO },
-    { t: 79, ...S, s: k, r: 0 },
-    { t: 93.2, ...S, s: k, e: SINK },
-    { t: 93.8, y: S.y + land.h * k * 0.012, sx: k * 1.012, sy: k * 0.965, e: SMOOTH },
-    { t: 95.4, ...S, s: k, r: 0, e: SMOOTH },
-    { t: 101, ...C, s: kc, r: 0 },
-    { t: 101.6, ...C, sx: kc, sy: kc, e: SINK },
-    { t: 102.4, sx: kc * 1.008, sy: kc * 0.98, e: SMOOTH },
-    { t: 104, ...C, s: kc, r: 0 },
-    { t: 106, ...C, s: kc, r: 0, e: 'cubic-bezier(.5,0,.6,.6)' },
-    { t: 113, x: C.x * 0.42, y: C.y * 0.5 - H * 0.07, s: 1 + (kc - 1) * 0.42, r: -5 * dir, e: 'cubic-bezier(.4,.4,.7,1)' },
-    { t: 119.6, x: 0, y: 0, s: 1, r: 0, e: SINK },
-    { t: 120.4, sx: 1.015, sy: 0.96, e: SETTLE },
-    { t: 122.4, x: 0, y: 0, s: 1, r: 0 },
+    { t: 36, ...from, s: k * 1.06, r: 11 * dir, o: 1, e: EXPO },
+    { t: 47, ...S, s: k, r: 0 },
+    { t: 55.9, ...S, s: k, e: SINK },
+    { t: 56.6, y: S.y + land.h * k * 0.02, sx: k * 1.02, sy: k * 0.95, e: SETTLE },
+    { t: 58.4, ...S, s: k, r: 0 },
+    { t: 65.2, ...S, s: k, e: SINK },
+    { t: 65.8, y: S.y + land.h * k * 0.012, sx: k * 1.012, sy: k * 0.965, e: SMOOTH },
+    { t: 67.4, ...S, s: k, r: 0, e: SMOOTH },
+    { t: 73, ...C, s: kc, r: 0 },
+    { t: 73.6, ...C, sx: kc, sy: kc, e: SINK },
+    { t: 74.4, sx: kc * 1.008, sy: kc * 0.98, e: SMOOTH },
+    { t: 76, ...C, s: kc, r: 0 },
+    { t: 78, ...C, s: kc, r: 0, e: 'cubic-bezier(.5,0,.6,.6)' },
+    { t: 85, x: C.x * 0.42, y: C.y * 0.5 - H * 0.07, s: 1 + (kc - 1) * 0.42, r: -5 * dir, e: 'cubic-bezier(.4,.4,.7,1)' },
+    { t: 91.6, x: 0, y: 0, s: 1, r: 0, e: SINK },
+    { t: 92.4, sx: 1.015, sy: 0.96, e: SETTLE },
+    { t: 94.4, x: 0, y: 0, s: 1, r: 0 },
     { t: T },
   ];
   /* Its own soft shadow while it stands on nothing */
-  A.shadow = [{ t: 0, o: 0 }, { t: 74, o: 0, e: SMOOTH }, { t: 80, o: 1 }, { t: 105, o: 1, e: SMOOTH }, { t: 109, o: 0 }, { t: T }];
+  A.shadow = [{ t: 0, o: 0 }, { t: 41, o: 0, e: SMOOTH }, { t: 48, o: 1 }, { t: 77, o: 1, e: SMOOTH }, { t: 81, o: 0 }, { t: T }];
 
-  /* ── Foods: they float as a bigger cluster over the tray's mouth until it arrives ── */
+  /* ── Foods. While the burger stacks, the other four fly a full lap round it, behind it over the top
+     and in front of it underneath, closing in. Then all five go down into the container as one ── */
   const m = 1.16;
   const fk = k * m;
   const mid = toStage(land.w / 2, land.h * 0.3);
-  const q = { x: mid.x, y: mid.y - land.h * k * 0.3 };
+  const q = { x: mid.x, y: mid.y - land.h * k * 0.4 };
   const at = (f: Rect, p: { x: number; y: number }) => ({ x: p.x - (f.x + f.w / 2), y: p.y - (f.y + f.h / 2) });
   const slot = (f: Rect) => toStage(f.x - land.x + f.w / 2, f.y - land.y + f.h / 2);
   const inCluster = (f: Rect) => {
     const p = slot(f);
     return { x: q.x + (p.x - mid.x) * m, y: q.y + (p.y - mid.y) * m };
   };
-  const settle = (f: Rect, i: number): Frame[] => {
-    const s0 = 79 + i * 0.9;
-    const sl = at(f, slot(f));
+  /* The same moments for every food: a breath up together, down together, one landing */
+  const drop = (f: Rect): Frame[] => {
     const cl = at(f, inCluster(f));
+    const sl = at(f, slot(f));
     return [
-      { t: s0, ...cl, s: fk, r: 0, e: SMOOTH },
-      { t: s0 + 2.8, ...sl, s: k },
-      { t: 92.4, ...sl, s: k, e: 'cubic-bezier(.5,0,.9,.6)' },
-      { t: 93.3, y: sl.y + land.h * k * 0.05, sx: k * 1.02, sy: k * 0.72, o: 1, e: HOLD },
-      { t: 93.35, o: 0 },
+      { t: LAP[1], ...cl, s: fk, r: 0, e: SMOOTH },
+      { t: 51.4, x: cl.x, y: cl.y - land.h * k * 0.07, s: fk * 1.02, r: 0, e: 'cubic-bezier(.5,0,.8,.45)' },
+      { t: 56, ...sl, sx: k, sy: k, e: SINK },
+      { t: 56.7, y: sl.y + land.h * k * 0.03, sx: k * 1.04, sy: k * 0.9, e: SETTLE },
+      { t: 58.4, ...sl, s: k },
+      { t: 64.4, ...sl, s: k, e: 'cubic-bezier(.5,0,.9,.6)' },
+      { t: 65.3, y: sl.y + land.h * k * 0.05, sx: k * 1.02, sy: k * 0.72, o: 1, e: HOLD },
+      { t: 65.35, o: 0 },
       { t: T, o: 0 },
     ];
   };
 
-  foods.forEach((f, i) => {
-    const cl = at(f, inCluster(f));
-    const w = i % 2 ? 1 : -1;
-    if (i === 0) {
-      /* The burger is the opening picture: big, in the middle of its field, then it takes its place */
-      const bw = Math.min(zone.w * 0.62, zone.h * 0.62);
-      const bs = bw / f.w;
-      const big = at(f, { x: cx, y: zone.y + zone.h * 0.5 });
-      A.food0 = [
-        { t: 0, ...big, s: bs, r: 0 },
-        { t: 33, ...big, s: bs, e: SMOOTH },
-        { t: 42, ...cl, s: fk },
-        ...settle(f, i),
-      ];
-      const high = -(zone.y + bw * 1.6) / bs;
-      layers.forEach((l, n) => {
-        const lt = 6 + n * 3.9;
-        A[`layer${n}`] = [
-          { t: 0, y: high - l.y, r: (n % 2 ? 1 : -1) * 7, o: 0, e: HOLD },
-          { t: Math.max(0.1, lt - 3.4), y: high - l.y, r: (n % 2 ? 1 : -1) * 7, o: 1, e: FALL },
-          { t: lt, y: 0, r: 0, sx: 1.05, sy: 0.9, e: SETTLE },
-          { t: lt + 1.8, s: 1 },
-          { t: T },
-        ];
-      });
-      return;
-    }
-    const a = STEPS[i];
-    const above = { x: cl.x, y: -(f.y + f.h / 2) - f.h * fk - 40 };
-    A[`food${i}`] = [
-      { t: 0, ...above, s: fk, r: 10 * w, o: 0, e: HOLD },
-      { t: a, ...above, s: fk, r: 10 * w, o: 1, e: 'cubic-bezier(.4,0,.6,.75)' },
-      { t: a + 4, ...cl, sx: fk * 1.03, sy: fk * 0.94, r: 0, e: SETTLE },
-      { t: a + 5.6, ...cl, sx: fk, sy: fk },
-      ...settle(f, i),
+  /* The burger: its parts hang apart, then come down one on the other with the scroll */
+  const f0 = foods[0];
+  const bw = Math.min(zone.w * 0.56, zone.h * 0.5);
+  const bs = bw / f0.w;
+  const centre = { x: cx, y: zone.y + zone.h * 0.5 };
+  const big = at(f0, centre);
+  A.food0 = [{ t: 0, ...big, s: bs, r: 0 }, { t: STACK[1] - 3, ...big, s: bs, e: SMOOTH }, ...drop(f0)];
+  const gap = Math.min(zone.h * 0.092, bw * 0.24) / bs;
+  layers.forEach((_, n) => {
+    const w = n % 2 ? 1 : -1;
+    const y = (2.5 - n) * gap;
+    const x = w * (f0.w * 0.05);
+    const lands = STACK[0] + ((n + 1) * (STACK[1] - STACK[0])) / layers.length;
+    A[`layer${n}`] = [
+      { t: 0, x: x * 4, y: y * 1.9, r: w * 16, s: 0.9, o: 0, e: EXPO },
+      { t: INTRO, x, y, r: w * 6, s: 1, o: 1, e: 'cubic-bezier(.45,.1,.75,.6)' },
+      { t: lands, x: 0, y: 0, r: 0, sx: 1.05, sy: 0.9, e: SETTLE },
+      { t: lands + 2, s: 1 },
+      { t: T },
     ];
+  });
+
+  /* The lap: a tilted ring, sampled; near is bigger and in front, far is smaller and behind */
+  const N = 48;
+  const quarter = [0, 225, 135, 45, 315]; // each food's place on the ring: pizza, biryani, salad, fries
+  const rest = [6, 6, 7, 7, 6]; // the stacking order in the tray, as in the stylesheet
+  foods.forEach((f, i) => {
+    if (i === 0) return;
+    const half = (f.w * fk) / 2;
+    const rx = Math.max(zone.w * 0.3, zone.w * 0.5 - half * 0.62);
+    const ry = zone.h * 0.37;
+    const cl = inCluster(f);
+    const ring = (deg: number, k0: number) => {
+      const a = ((dir < 0 ? 180 - deg : deg) * Math.PI) / 180;
+      return { x: centre.x + Math.cos(a) * rx * k0, y: centre.y + Math.sin(a) * ry * k0, near: Math.sin(a) };
+    };
+    const lap: Frame[] = [];
+    for (let n = 0; n <= N; n++) {
+      const u = n / N;
+      const p = ring(quarter[i] + 360 * u, 1 - 0.12 * u);
+      const c = Math.max(0, (u - 0.72) / 0.28);
+      const w = c * c * (3 - 2 * c); // the last quarter draws them in
+      const size = fk * (1 + 0.16 * p.near);
+      lap.push({
+        t: LAP[0] + (LAP[1] - LAP[0]) * u,
+        ...at(f, { x: p.x + (cl.x - p.x) * w, y: p.y + (cl.y - p.y) * w }),
+        s: size + (fk - size) * w,
+        r: Math.sin(u * Math.PI * 4 + i) * 14 * (1 - w),
+        o: 1,
+        z: w > 0.5 ? rest[i] : p.near < 0 ? 5 : 8,
+      });
+    }
+    const far = ring(quarter[i] - 40, 1.9);
+    A[`food${i}`] = [{ t: 0, ...at(f, far), s: fk * 0.8, r: -30, o: 0, z: lap[0].z, e: EXPO }, ...lap.slice(0, -1), ...drop(f)];
   });
 
   /* ── The lid: down from above, a held moment over the food, closed; the crimped box takes over ── */
   const lfrom = -(story.y + story.h) / k - 40;
   A.lid = [
     { t: 0, y: lfrom, r: -8 * dir, o: 0, e: HOLD },
-    { t: 86, y: lfrom, r: -8 * dir, o: 1, e: EXPO },
-    { t: 90.4, y: -land.h * 0.92, r: 2 * dir, e: 'linear' },
-    { t: 91.8, y: -land.h * 0.96, r: 1 * dir, e: 'cubic-bezier(.5,0,.85,.5)' },
-    { t: 93.3, y: 0, r: 0, o: 1, e: HOLD },
-    { t: 93.4, o: 0 },
+    { t: 58, y: lfrom, r: -8 * dir, o: 1, e: EXPO },
+    { t: 62.4, y: -land.h * 0.92, r: 2 * dir, e: 'linear' },
+    { t: 63.8, y: -land.h * 0.96, r: 1 * dir, e: 'cubic-bezier(.5,0,.85,.5)' },
+    { t: 65.3, y: 0, r: 0, o: 1, e: HOLD },
+    { t: 65.4, o: 0 },
     { t: T, o: 0 },
   ];
-  A.shell = [{ t: 0, o: 1, e: HOLD }, { t: 93.4, o: 0 }, { t: T, o: 0 }];
-  A.sealed = [{ t: 0, o: 0, e: HOLD }, { t: 93.3, o: 1 }, { t: T, o: 1 }];
-  A.glint = [{ t: 0, x: -land.w * 0.9, o: 0, e: HOLD }, { t: 95, x: -land.w * 0.9, o: 1, e: SMOOTH }, { t: 101, x: land.w * 1.05, o: 1, e: HOLD }, { t: 101.2, o: 0 }, { t: T, o: 0 }];
+  A.shell = [{ t: 0, o: 1, e: HOLD }, { t: 65.4, o: 0 }, { t: T, o: 0 }];
+  A.sealed = [{ t: 0, o: 0, e: HOLD }, { t: 65.3, o: 1 }, { t: T, o: 1 }];
+  A.glint = [{ t: 0, x: -land.w * 0.9, o: 0, e: HOLD }, { t: 67, x: -land.w * 0.9, o: 1, e: SMOOTH }, { t: 73, x: land.w * 1.05, o: 1, e: HOLD }, { t: 73.2, o: 0 }, { t: T, o: 0 }];
 
   /* ── SEALED: a rubber stamp pressed down, one gentle settle ── */
-  A.stamp = [{ t: 0, s: 1.9, o: 0, e: HOLD }, { t: 100.6, s: 1.9, o: 1, e: 'cubic-bezier(.5,0,.75,0)' }, { t: 102, s: 0.95, e: SETTLE }, { t: 103.8, s: 1 }, { t: T }];
+  A.stamp = [{ t: 0, s: 1.9, o: 0, e: HOLD }, { t: 72.6, s: 1.9, o: 1, e: 'cubic-bezier(.5,0,.75,0)' }, { t: 74, s: 0.95, e: SETTLE }, { t: 75.8, s: 1 }, { t: T }];
 
   return A;
 }

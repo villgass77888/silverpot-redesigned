@@ -50,7 +50,14 @@ const nextConfig: NextConfig = {
       : [],
   },
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      // REVIEW ONLY (branch polish-ux): lets /review.html frame this site. Removed before merge.
+      {
+        source: '/review.html',
+        headers: [{ key: 'Content-Security-Policy', value: "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src 'self'" }],
+      },
+    ];
   },
 };
 

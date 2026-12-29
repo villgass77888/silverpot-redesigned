@@ -540,7 +540,7 @@
   font-size: min(11.5cqh, calc(58cqh / var(--len) / 0.46));
 }
 .hm-seg-line {
-  width: 27cqh;
+  width: 6.4em;
   font-size: max(12px, 4.6cqh);
   line-height: 1.22;
   font-weight: 500;

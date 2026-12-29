@@ -23,7 +23,7 @@ const TONE: Record<SegmentId, { fill: PopColor; ink: string; mark: PopColor }> =
   home: { fill: 'pink', ink: 'text-ink on-light', mark: 'red' },
 };
 
-/** Stack a label into vertical lines: "Hotels / and banquets", "Cloud / kitchens", "المخابز / ومحلات الحلويات". */
+/** Set a label in two lines: "Bakeries and / sweet shops", "Cloud / kitchens", "المخابز / ومحلات الحلويات" (و belongs to its word). */
 function titleLines(label: string, locale: string): { text: string; and?: boolean }[] {
   if (locale === 'ar') {
     const i = label.search(/\sو(?=\S)/);
@@ -32,7 +32,7 @@ function titleLines(label: string, locale: string): { text: string; and?: boolea
   }
   if (label.includes(' and ')) {
     const [a, b] = label.split(' and ');
-    return [{ text: a! }, { text: b!, and: true }];
+    return [{ text: a!, and: true }, { text: b! }];
   }
   return label.split(' ').map((text) => ({ text }));
 }
@@ -60,10 +60,10 @@ export function WhoWePackFor() {
             </Ticket>
           }
         >
-          {items.map((s, i) => {
+          {items.map((s) => {
             const tone = TONE[s.id];
             const lines = titleLines(tx(s.label, locale), locale);
-            const longest = Math.max(...lines.map((l) => l.text.length + (l.and ? 3.4 : 0)));
+            const longest = Math.max(...lines.map((l) => l.text.length + (l.and ? 4 : 0)));
             return (
               <li key={s.id} className="hm-seg">
                 <StampFrame fill={tone.fill} wave={40} amp={7} className={cn('hm-seg-stamp', tone.ink)}>
@@ -77,15 +77,12 @@ export function WhoWePackFor() {
                     <h3 className="hm-seg-title">
                       {lines.map((l) => (
                         <span key={l.text}>
-                          {l.and && <span className="hm-seg-and">and </span>}
                           {l.text}{' '}
+                          {l.and && <span className="hm-seg-and">and </span>}
                         </span>
                       ))}
                     </h3>
                     <div className="hm-seg-line">
-                      <span aria-hidden className="hm-seg-no">
-                        {String(i + 1).padStart(2, '0')}
-                      </span>
                       <p>{tx(s.line, locale)}</p>
                       {s.confirmed ? null : s.placeholder ? (
                         <Placeholder note={s.note} className="mt-2 !text-[0.6875rem]" />

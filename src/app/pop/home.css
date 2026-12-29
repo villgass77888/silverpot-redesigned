@@ -517,8 +517,8 @@
 .hm-seg-title {
   font-family: var(--font-heading);
   font-weight: 800;
-  /* Two lines that end well above the caption: 58cqh is what the caption leaves, 0.57 a wide letter */
-  font-size: min(13cqh, calc(58cqh / var(--len) / 0.57));
+  /* Two lines that end well above the caption: 58cqh is what the caption leaves, 0.52 a letter */
+  font-size: min(11.5cqh, calc(58cqh / var(--len) / 0.52));
   line-height: 0.98;
   letter-spacing: -0.035em;
   writing-mode: vertical-rl;
@@ -537,10 +537,10 @@
   letter-spacing: 0;
   line-height: 1.1;
   text-align: start;
-  font-size: min(13cqh, calc(58cqh / var(--len) / 0.48));
+  font-size: min(11.5cqh, calc(58cqh / var(--len) / 0.46));
 }
 .hm-seg-line {
-  width: 34cqh;
+  width: 27cqh;
   font-size: max(12px, 4.6cqh);
   line-height: 1.22;
   font-weight: 500;

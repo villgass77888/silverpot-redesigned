@@ -6,8 +6,8 @@
  *
  *    0–  8  THE OPENING, played by time as the page arrives: the burger's parts and the foods drift
  *           in and hang there, apart. Nothing is stacked yet; from here the scroll drives everything
- *    9– 45  the burger stacks, a part every 6; in the same stretch the other foods fly a lap round it
- *   36– 47  the real Silverpot tray comes up under them
+ *    9– 42  the burger stacks, a part every 5.5; in the same stretch the other foods fly a lap round it
+ *   41– 50  the real Silverpot tray comes up under them
  *   48– 56  all five foods go down into it at once, one landing
  *   58– 66  the printed lid comes down, holds a moment, closes and is crimped
  *   67– 74  the packed box comes closer, light runs over the lid      73– 76  SEALED
@@ -23,7 +23,7 @@ export const INTRO = 8;
 /** Beats for the header and the page: 1 the scroll has started, 2 the story, 3 the poster. */
 export const BEATS = [9.5, 13, 88];
 /** The burger's first and last landing, and the lap of the other foods: the same stretch of scroll. */
-const STACK = [9, 45];
+const STACK = [9, 42];
 const LAP = [INTRO, 48];
 
 export type Frame = {
@@ -133,8 +133,8 @@ export function buildScore({ W, H, dir, land, story, zone, flower, burst, foods,
   const from = { x: S.x + dir * W * 0.1, y: S.y + H * 1.05 };
   A.tray = [
     { t: 0, ...from, s: k * 1.06, r: 11 * dir, o: 0, e: HOLD },
-    { t: 36, ...from, s: k * 1.06, r: 11 * dir, o: 1, e: EXPO },
-    { t: 47, ...S, s: k, r: 0 },
+    { t: 41, ...from, s: k * 1.06, r: 11 * dir, o: 1, e: 'cubic-bezier(.25,.75,.3,1)' },
+    { t: 50, ...S, s: k, r: 0 },
     { t: 55.9, ...S, s: k, e: SINK },
     { t: 56.6, y: S.y + land.h * k * 0.02, sx: k * 1.02, sy: k * 0.95, e: SETTLE },
     { t: 58.4, ...S, s: k, r: 0 },
@@ -153,14 +153,14 @@ export function buildScore({ W, H, dir, land, story, zone, flower, burst, foods,
     { t: T },
   ];
   /* Its own soft shadow while it stands on nothing */
-  A.shadow = [{ t: 0, o: 0 }, { t: 41, o: 0, e: SMOOTH }, { t: 48, o: 1 }, { t: 77, o: 1, e: SMOOTH }, { t: 81, o: 0 }, { t: T }];
+  A.shadow = [{ t: 0, o: 0 }, { t: 45, o: 0, e: SMOOTH }, { t: 51, o: 1 }, { t: 77, o: 1, e: SMOOTH }, { t: 81, o: 0 }, { t: T }];
 
   /* ── Foods. While the burger stacks, the other four fly a full lap round it, behind it over the top
      and in front of it underneath, closing in. Then all five go down into the container as one ── */
   const m = 1.16;
   const fk = k * m;
   const mid = toStage(land.w / 2, land.h * 0.3);
-  const q = { x: mid.x, y: mid.y - land.h * k * 0.4 };
+  const q = { x: mid.x, y: mid.y - land.h * k * 0.62 };
   const at = (f: Rect, p: { x: number; y: number }) => ({ x: p.x - (f.x + f.w / 2), y: p.y - (f.y + f.h / 2) });
   const slot = (f: Rect) => toStage(f.x - land.x + f.w / 2, f.y - land.y + f.h / 2);
   const inCluster = (f: Rect) => {
@@ -190,7 +190,7 @@ export function buildScore({ W, H, dir, land, story, zone, flower, burst, foods,
   const bs = bw / f0.w;
   const centre = { x: cx, y: zone.y + zone.h * 0.5 };
   const big = at(f0, centre);
-  A.food0 = [{ t: 0, ...big, s: bs, r: 0 }, { t: STACK[1] - 3, ...big, s: bs, e: SMOOTH }, ...drop(f0)];
+  A.food0 = [{ t: 0, ...big, s: bs, r: 0 }, { t: STACK[1], ...big, s: bs, e: SMOOTH }, ...drop(f0)];
   const gap = Math.min(zone.h * 0.092, bw * 0.24) / bs;
   layers.forEach((_, n) => {
     const w = n % 2 ? 1 : -1;
@@ -213,8 +213,8 @@ export function buildScore({ W, H, dir, land, story, zone, flower, burst, foods,
   foods.forEach((f, i) => {
     if (i === 0) return;
     const half = (f.w * fk) / 2;
-    const rx = Math.max(zone.w * 0.3, zone.w * 0.5 - half * 0.62);
-    const ry = zone.h * 0.37;
+    const rx = Math.max(zone.w * 0.3, zone.w * 0.5 - half * 0.8);
+    const ry = zone.h * 0.34;
     const cl = inCluster(f);
     const ring = (deg: number, k0: number) => {
       const a = ((dir < 0 ? 180 - deg : deg) * Math.PI) / 180;
